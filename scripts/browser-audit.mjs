@@ -29,6 +29,7 @@ const port = server.address().port;
 const browser = await puppeteer.launch({ executablePath, headless: true });
 const failures = [];
 const internalTargets = new Map();
+const projectTargets = new Map();
 const anchorTargets = new Map();
 const origin = `http://127.0.0.1:${port}`;
 const firstFoldSelectors = {
@@ -655,6 +656,11 @@ try {
       if (/^https?:/i.test(link.href) && !link.href.startsWith(SEO.siteUrl) && (link.target !== "_blank" || !link.rel.split(/\s+/).includes("noreferrer"))) failures.push(`${route}: external link missing target/rel safety: ${link.href}`);
       const target = new URL(link.href, `${origin}${route}`);
       if (target.origin !== origin && target.origin !== SEO.siteUrl) continue;
+      // AutoResearchAgent publishes its own project site on the same Pages origin.
+      if (target.origin === SEO.siteUrl && target.pathname.startsWith("/AutoResearchAgent/")) {
+        projectTargets.set(target.href, route);
+        continue;
+      }
       internalTargets.set(target.pathname, route);
       if (target.hash) anchorTargets.set(`${target.pathname}${target.hash}`, route);
     }
@@ -766,6 +772,16 @@ try {
       if (!(await page.$eval(".work-dropdown", (details) => details.open))) failures.push(`${route}: no-JavaScript Work disclosure did not open natively`);
     }
     await page.close();
+  }
+
+  for (const [url, source] of projectTargets) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) failures.push(`${source}: project site ${url} returned HTTP ${response.status}`);
+      await response.body?.cancel();
+    } catch (error) {
+      failures.push(`${source}: could not check project site ${url}: ${error.message}`);
+    }
   }
 } finally {
   await browser.close();
