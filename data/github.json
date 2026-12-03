@@ -1,44 +1,44 @@
 {
-  "checkedAt": "2026-11-12T15:16:25.203Z",
+  "checkedAt": "2026-12-03T06:37:57.406Z",
   "owner": "WenyuChiou",
   "repositories": {
     "awesome-agentic-ai-zh": {
-      "stars": 8747,
-      "forks": 1084,
+      "stars": 9009,
+      "forks": 1104,
       "url": "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
     },
     "ai-research-skills": {
-      "stars": 651,
-      "forks": 45,
+      "stars": 715,
+      "forks": 50,
       "url": "https://github.com/WenyuChiou/ai-research-skills"
     },
     "academic-writing-skills": {
-      "stars": 422,
-      "forks": 23,
+      "stars": 529,
+      "forks": 34,
       "url": "https://github.com/WenyuChiou/academic-writing-skills"
     },
     "zotero-skills": {
-      "stars": 78,
-      "forks": 7,
+      "stars": 84,
+      "forks": 9,
       "url": "https://github.com/WenyuChiou/zotero-skills"
     },
     "research-hub": {
-      "stars": 67,
-      "forks": 15,
+      "stars": 74,
+      "forks": 17,
       "url": "https://github.com/WenyuChiou/research-hub"
     },
     "codex-delegate": {
-      "stars": 62,
-      "forks": 6,
+      "stars": 63,
+      "forks": 7,
       "url": "https://github.com/WenyuChiou/codex-delegate"
     },
     "agent-board": {
-      "stars": 58,
+      "stars": 63,
       "forks": 7,
       "url": "https://github.com/WenyuChiou/agent-board"
     },
     "agent-collab-skills": {
-      "stars": 34,
+      "stars": 38,
       "forks": 7,
       "url": "https://github.com/WenyuChiou/agent-collab-skills"
     }
