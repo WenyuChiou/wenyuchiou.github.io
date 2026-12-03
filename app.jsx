@@ -199,6 +199,7 @@ function FlagshipCards({ content, locale, full = false }) {
       <div className="flagship-list">{F.items.map((item, index) => {
         const { role, Icon } = CASE_ROLES[item.slug];
         const source = content.evidenceSlices[item.slug]?.sources?.[0];
+        const repository = content.caseStudies[item.slug]?.links.find((link) => link.href.startsWith("https://github.com/"));
         return (
         <article className={`flagship-record case-${role}`} key={item.slug}>
           <header className="flagship-head">
@@ -213,6 +214,7 @@ function FlagshipCards({ content, locale, full = false }) {
           </dl>
           <p className="flagship-links">
             <SmartLink className="text-link flagship-case-link" href={item.href} locale={locale}>{content.labels.details}<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink>
+            {repository ? <SmartLink className="text-link" href={repository.href} locale={locale}>GitHub<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink> : null}
             {source ? <span className="flagship-source"><span>{E.sourceLabel}</span><SmartLink className="text-link" href={source.href} locale={locale}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></span> : null}
           </p>
           <details className={`flagship-entry case-${role}`} name="selected-work-projects" open={index === 0}>

@@ -475,8 +475,13 @@ const auditHomepage = async (route, width) => {
     const fits = await page.$eval(researchTabs, (row) => row.scrollWidth <= row.clientWidth);
     if (!fits) failures.push(label + ": the research tabs do not fit their row");
     await page.click(researchTabs + ' [data-k="side"]');
-    if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-v114.pdf"]')) {
+    if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-v116.pdf"]')) {
       failures.push(label + ": opening Side Projects did not show the household spending PDF link");
+    }
+    const householdCode = await page.$$eval(householdCard + " a", (links) =>
+      links.find((link) => link.textContent.trim().startsWith("GitHub"))?.href);
+    if (householdCode !== "https://github.com/WenyuChiou/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final") {
+      failures.push(label + ": the household spending GitHub button did not link to the pinned project code");
     }
     await page.keyboard.press("ArrowLeft");
     if (await visible()) failures.push(label + ": household spending stayed visible when switching to Conferences");
@@ -723,7 +728,14 @@ try {
     await themePage.close();
   }
 
-  for (const route of ["/work/", "/zh/work/"]) await auditWorkDropdown(route);
+  for (const route of ["/work/", "/zh/work/"]) {
+    await auditWorkDropdown(route);
+    const page = await openPage(route);
+    if (!await page.$('.flagship-record.case-simulation .flagship-links a[href="https://github.com/WenyuChiou/FLOODABM"]')) {
+      failures.push(`${route}: the FLOODABM card lacks a direct GitHub link`);
+    }
+    await page.close();
+  }
   await auditWebMcp("/about/", 3);
   await auditWebMcp("/zh/about/", 3);
   for (const prefix of ["", "/zh"]) for (const slug of ["human-grounded-llm-evaluation", "floodabm"]) {

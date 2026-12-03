@@ -9,7 +9,7 @@ const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.googl
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, RES = `${A}/Wenyu_Chiou_Industry_Resume_EN.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
 const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
 const FLOOD_CODE = `${GHU}/FLOODABM`;
-const HOUSEHOLD_PAPER = `${A}/household-spending-v114.pdf`;
+const HOUSEHOLD_PAPER = `${A}/household-spending-v116.pdf`;
 const HOUSEHOLD_DEMO = "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/household-spending/";
 const HOUSEHOLD_CODE = `${GHU}/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final`;
 const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
@@ -89,7 +89,7 @@ ${conferenceGroup("Talks", "口頭發表", talks)}
 <h3>${t("Simulating U.S. Household Spending Under Population Aging Using Large Language Models", "用大型語言模型模擬美國人口老化下的家戶支出")}</h3>
 <p class="what">${t("I worked with Hongyu Deng to build the AutoResearchAgent harness for a course at Lehigh University. The harness proposed this study’s question and initial plan. We compared simulated spending with U.S. household survey data and tested scenarios for population aging and gasoline price feedback.", "我和 Hongyu Deng 在 Lehigh University 的課程中開發了 AutoResearchAgent Harness。這套工具提出了研究問題和初步計畫。我們用美國家戶調查比對模擬支出，再分析人口老化和汽油價格回饋的情境。")}</p>
 <p class="cite"><a href="${HOUSEHOLD_COURSE}">${t("CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季")}</a></p>
-<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF · v114", "閱讀論文 PDF · v114")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">GitHub${arr}</a></div></div>
+<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF · v116", "閱讀論文 PDF · v116")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">GitHub${arr}</a></div></div>
 <div class="mine"><h4>${t("What we found", "研究發現")}</h4><ul>
 <li>${t("The model came close to typical spending in some groups and missed much of the quarter-to-quarter variation.", "模型能重現部分群體的典型支出，但低估了各組的單季波動。")}</li>
 <li>${t("Under the scenarios we tested, a larger share of older households slowed spending growth. Gasoline price feedback added a smaller effect.", "在測試的情境下，老年家戶占比增加會放慢支出成長，油價回饋帶來的影響相對較小。")}</li>
