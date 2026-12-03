@@ -9,6 +9,7 @@ const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_A
 const HOUSEHOLD_PAPER = `${A}/household-spending-working-paper.pdf`;
 const HOUSEHOLD_DEMO = "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/household-spending/";
 const HOUSEHOLD_CODE = `${GHU}/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final`;
+const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
 
 /* locale: "en" | "zh-TW"; repos: data/github.json; year: assets/commit-maps/year.json */
 function renderHome({ locale, repos: site, year: YEAR }) {
@@ -57,7 +58,11 @@ const rcard = (k, on, cls, ch, q, what, cite, mine, btns, ic) => `<article class
 const research = `<section id="research"><div class="wrap">
 <p class="eb">01 · ${t("Research", "研究")}</p>
 <div class="sec-h"><h2>${t(`How do people ${em("decide")} under flood risk, and what do those decisions ${em("change")}?`, `人在洪災風險下怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
-${tabs("rs", [["wrr", `${icon("paper", 18)}${t("WRR paper", "WRR 論文")}`], ["abm", `${icon("env", 18)}FLOODABM`]], zhPage ? "研究成果" : "Research work")}</div>
+${tabs("rs", [
+  ["wrr", `${icon("paper", 18)}${t("WRR paper", "WRR 論文")}`],
+  ["abm", `${icon("env", 18)}FLOODABM`],
+  ["side", `${icon("board", 18)}${t("Side Projects", "其他專案")}`],
+], zhPage ? "研究成果" : "Research work")}</div>
 ${rcard("wrr", 1, "sand", chip("Published · Water Resources Research, 2026", "已發表 · Water Resources Research，2026"),
     t("Can LLM agents stand in for households in a human–water simulation?", "在人水系統模擬裡，LLM 代理能扮演家戶嗎？"),
     t("The paper tests large language models as the decision-making part of a human–water simulation.", "這篇論文測試：把大型語言模型放進人水系統模擬，當成做決定的那一部分，行不行。"),
@@ -70,11 +75,11 @@ ${rcard("abm", 0, "aqua", chip("In revision · Water Resources Research", "修�
     "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S. Household Flood Adaptation and Financial Outcomes.",
     [["Designed and fielded the household survey (Passaic River Basin, NJ)", "設計並發放家戶問卷（紐澤西 Passaic 河流域）"], ["Built the pipeline that turns survey answers into agent parameters", "建立把問卷答案轉成代理參數的流程"], ["Built the coupled model, with NFIP premium, payout and deductible rules", "建立耦合模型，含 NFIP 保費、理賠與自負額機制"], ["First author", "第一作者"]],
     `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a><a class="btn" href="${POSTER}">${t("AGU25 poster", "AGU25 海報")}</a>`, "env")}
-<article id="household-spending" class="blk sand rcard">
-<div>${chip("Working paper · 2026", "工作論文 · 2026")}
+<article id="household-spending" class="blk sand rcard" data-panel="rs:side">
+<div>${chip("Side project · Working paper", "其他專案 · 工作論文")}
 <h3>${t("Simulating U.S. Household Spending Under Population Aging Using Large Language Models", "用大型語言模型模擬美國人口老化下的家戶支出")}</h3>
-<p class="what">${t("Our AutoResearchAgent harness generated the research idea and initial study plan. We used that plan to compare simulated household spending with U.S. survey data and examine how aging and gasoline prices could affect spending.", "這項研究的構想和初步計畫由我們的 AutoResearchAgent Harness 提出。我們依據這份計畫，將模擬支出與美國家戶調查比較，並分析人口老化和油價可能如何影響支出。")}</p>
-<p class="cite">${t("Wenyu Chiou and Hongyu Deng", "Wenyu Chiou 與 Hongyu Deng")}</p>
+<p class="what">${t("Hongyu Deng and I built the AutoResearchAgent harness for a course at Lehigh University. The harness proposed this study’s question and initial plan. We compared simulated spending with U.S. household survey data and tested scenarios for population aging and gasoline price feedback.", "我和 Hongyu Deng 在 Lehigh University 的課程中開發了 AutoResearchAgent Harness。這套工具提出了研究問題和初步計畫。我們用美國家戶調查比對模擬支出，再分析人口老化和汽油價格回饋的情境。")}</p>
+<p class="cite"><a href="${HOUSEHOLD_COURSE}">${t("CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季")}</a></p>
 <div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF", "閱讀論文 PDF")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">${t("Project code", "研究程式碼")}</a></div></div>
 <div class="mine"><h4>${t("What we found", "研究發現")}</h4><ul>
 <li>${t("The model came close to typical spending in some groups and missed much of the quarter-to-quarter variation.", "模型能重現部分群體的典型支出，但低估了各組的單季波動。")}</li>
