@@ -73,6 +73,8 @@ a.blk{display:block;text-decoration:none}a.blk:hover{transform:translateY(-6px);
 .tabs button{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:999px;background:none;font:500 14px var(--body);color:var(--fg2,var(--mut));white-space:nowrap;transition:color .45s var(--ease)}
 .tabs button[aria-selected=true]{color:var(--on,#06282c)}
 .tabs .ind{position:absolute;left:0;top:5px;height:44px;width:0;border-radius:999px;background:var(--pill,var(--aqua));transition:transform .6s var(--ease),width .6s var(--ease)}
+@media (max-width:520px){.tabs[data-tabs=rs] button{padding-inline:10px}.tabs[data-tabs=rs] .ic{display:none}}
+@media (max-width:360px){.tabs[data-tabs=rs] button{padding-inline:5px}}
 .blk.sand .tabs,.blk.aqua .tabs,.blk.sun .tabs,.blk.iris .tabs{--pill:var(--fg);--on:#fff}
 .scripted [data-panel]:not(.on){display:none!important}[data-panel].on{animation:pin .7s var(--ease)}
 @keyframes pin{from{opacity:0;transform:translateY(14px);filter:blur(8px)}}

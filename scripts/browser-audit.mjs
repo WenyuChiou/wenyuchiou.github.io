@@ -458,6 +458,28 @@ const auditHomepage = async (route, width) => {
   if (cspViolations.length) failures.push(`${label}: CSP violations: ${cspViolations.join(" | ")}`);
   for (const problem of problems) failures.push(`${label}: ${problem}`);
   if (offHost.length) failures.push(`${label}: homepage requested hosts other than the local server: ${offHost.join(", ")}`);
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  const researchTabs = '[data-tabs="rs"]';
+  const householdCard = "#household-spending";
+  const tabOrder = await page.$$eval(researchTabs + " button", (buttons) => buttons.map((button) => button.dataset.k).join(","));
+  if (tabOrder !== "wrr,abm,side") {
+    failures.push(label + ": the side-project tab must come third");
+  } else {
+    const visible = () => page.$eval(householdCard, (card) => card.getClientRects().length > 0);
+    if (await visible()) failures.push(label + ": household spending is visible under the default WRR tab");
+    const fits = await page.$eval(researchTabs, (row) => row.scrollWidth <= row.clientWidth);
+    if (!fits) failures.push(label + ": the research tabs do not fit their row");
+    await page.click(researchTabs + ' [data-k="side"]');
+    if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-working-paper.pdf"]')) {
+      failures.push(label + ": opening Side Projects did not show the household spending PDF link");
+    }
+    await page.keyboard.press("ArrowLeft");
+    if (await visible()) failures.push(label + ": household spending stayed visible when switching to FLOODABM");
+    await page.goto(origin + route + householdCard, { waitUntil: "load" });
+    await page.waitForSelector(householdCard, { visible: true, timeout: 4000 }).catch(() => {
+      failures.push(label + ": the household spending bookmark did not open the side-project tab");
+    });
+  }
   const langPath = await page.$eval("a#lang", (link) => new URL(link.href).pathname);
   if (langPath !== otherRoute) failures.push(`${label}: a#lang points to ${langPath}, expected ${otherRoute}`);
   const [navigation] = await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click("a#lang")]);

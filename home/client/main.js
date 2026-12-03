@@ -16,6 +16,16 @@ bs.forEach(function(b){b.addEventListener("click",function(){pick(b,true)})});
 tb.addEventListener("keydown",function(e){var i=bs.indexOf(doc.activeElement);if(i<0||(e.key!=="ArrowRight"&&e.key!=="ArrowLeft"))return;e.preventDefault();var n=bs[(i+(e.key==="ArrowRight"?1:-1)+bs.length)%bs.length];n.focus();pick(n,true)});
 tb.pick=function(k,user){var b=bs.filter(function(x){return x.dataset.k===String(k)})[0];if(b)pick(b,user)}});
 
+/* Open the project tab before scrolling to its bookmarked card. */
+var sideProject=one("#household-spending"),researchTabs=one('.tabs[data-tabs="rs"]');
+function openLinkedProject(){
+  if(location.hash!=="#"+sideProject.id)return;
+  researchTabs.pick("side");
+  requestAnimationFrame(function(){if(sideProject.classList.contains("on"))sideProject.scrollIntoView()})
+}
+openLinkedProject();
+addEventListener("hashchange",openLinkedProject);
+
 /* publications, posters and talks: hovering a row, focusing inside it or pressing its Details button shows that row's card */
 $(".pk").forEach(function(pk){var rows=$(".pkr",pk),cards=$(".pkd",pk),stacked=matchMedia("(max-width:980px)");
 /* stacked layout: the card sits under its row, so closing the card above would move the row away from the pointer;
