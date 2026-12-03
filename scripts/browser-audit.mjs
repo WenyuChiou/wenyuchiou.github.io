@@ -462,19 +462,35 @@ const auditHomepage = async (route, width) => {
   const researchTabs = '[data-tabs="rs"]';
   const householdCard = "#household-spending";
   const tabOrder = await page.$$eval(researchTabs + " button", (buttons) => buttons.map((button) => button.dataset.k).join(","));
-  if (tabOrder !== "wrr,abm,side") {
-    failures.push(label + ": the side-project tab must come third");
+  if (tabOrder !== "papers,conferences,side") {
+    failures.push(label + ": the research tabs are not ordered by category");
   } else {
     const visible = () => page.$eval(householdCard, (card) => card.getClientRects().length > 0);
-    if (await visible()) failures.push(label + ": household spending is visible under the default WRR tab");
+    if (await visible()) failures.push(label + ": household spending is visible under Papers");
+    const paperCode = await page.$$eval('[data-panel="rs:papers"] .rcard a', (links) =>
+      links.filter((link) => link.hostname === "github.com").map((link) => link.pathname).sort());
+    if (paperCode.join(",") !== "/WenyuChiou/FLOODABM,/ethanyang28/LLM_ABM_Flood") {
+      failures.push(label + ": the two papers must link to their respective GitHub repositories");
+    }
     const fits = await page.$eval(researchTabs, (row) => row.scrollWidth <= row.clientWidth);
     if (!fits) failures.push(label + ": the research tabs do not fit their row");
     await page.click(researchTabs + ' [data-k="side"]');
-    if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-working-paper.pdf"]')) {
+    if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-working-paper.pdf?v=113"]')) {
       failures.push(label + ": opening Side Projects did not show the household spending PDF link");
     }
     await page.keyboard.press("ArrowLeft");
-    if (await visible()) failures.push(label + ": household spending stayed visible when switching to FLOODABM");
+    if (await visible()) failures.push(label + ": household spending stayed visible when switching to Conferences");
+    const conference = await page.$eval("#research-conferences", (panel) => ({
+      visible: panel.getClientRects().length > 0,
+      entries: panel.querySelectorAll("li").length,
+      hasPoster: !!panel.querySelector('a[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
+      compact: Array.from(panel.querySelectorAll(".research-record")).every((section) =>
+        getComputedStyle(section).paddingTop === "0px"),
+    }));
+    if (!conference.visible || conference.entries !== 4 || !conference.hasPoster) {
+      failures.push(label + ": the conference tab did not show the poster, talks, and abstract");
+    }
+    if (!conference.compact) failures.push(label + ": conference groups carry the top-level section spacing");
     await page.goto(origin + route + householdCard, { waitUntil: "load" });
     await page.waitForSelector(householdCard, { visible: true, timeout: 4000 }).catch(() => {
       failures.push(label + ": the household spending bookmark did not open the side-project tab");

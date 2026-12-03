@@ -6,7 +6,9 @@ const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
 const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", GHU = "https://github.com/WenyuChiou", LI = "https://www.linkedin.com/in/wenyu-chiou", MAIL = "wec324@lehigh.edu";
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, RES = `${A}/Wenyu_Chiou_Industry_Resume_EN.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
-const HOUSEHOLD_PAPER = `${A}/household-spending-working-paper.pdf`;
+const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
+const FLOOD_CODE = `${GHU}/FLOODABM`;
+const HOUSEHOLD_PAPER = `${A}/household-spending-working-paper.pdf?v=113`;
 const HOUSEHOLD_DEMO = "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/household-spending/";
 const HOUSEHOLD_CODE = `${GHU}/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final`;
 const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
@@ -51,36 +53,42 @@ const mqItems = [["Human–water interaction", "人水互動"], ["Decision-makin
 const mq = `<div class="mq" aria-hidden="true"><div>${[0, 1].map(() => mqItems.map(([e, z]) => `<span>${t(e, z)}</span><b>✦</b>`).join("")).join("")}</div></div>`;
 
 /* ---------- research ---------- */
-const rcard = (k, on, cls, ch, q, what, cite, mine, btns, ic) => `<article class="blk ${cls} rcard${on ? " on" : ""}" data-panel="rs:${k}">
+const rcard = (cls, ch, q, what, cite, mine, btns, ic) => `<article class="blk ${cls} rcard">
 <div>${ch}<h3>${q}</h3><p class="what">${what}</p><p class="cite">${cite}</p><div class="btns">${btns}</div></div>
 <div class="mine"><h4>${t("My part", "我做的部分")}</h4><ul>${mine.map(([e, z]) => `<li>${t(e, z)}</li>`).join("")}</ul></div>
 <span class="deco">${icon(ic, 260)}</span></article>`;
-const research = `<section id="research"><div class="wrap">
+const research = () => `<section id="research"><div class="wrap">
 <p class="eb">01 · ${t("Research", "研究")}</p>
-<div class="sec-h"><h2>${t(`How do people ${em("decide")} under flood risk, and what do those decisions ${em("change")}?`, `人在洪災風險下怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
+<div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
 ${tabs("rs", [
-  ["wrr", `${icon("paper", 18)}${t("WRR paper", "WRR 論文")}`],
-  ["abm", `${icon("env", 18)}FLOODABM`],
+  ["papers", `${icon("paper", 18)}${t("Papers", "論文")}`],
+  ["conferences", `${icon("person", 18)}${t("Conferences", "研討會")}`],
   ["side", `${icon("board", 18)}${t("Side Projects", "其他專案")}`],
 ], zhPage ? "研究成果" : "Research work")}</div>
-${rcard("wrr", 1, "sand", chip("Published · Water Resources Research, 2026", "已發表 · Water Resources Research，2026"),
+<div data-panel="rs:papers" class="on">
+${rcard("sand", chip("Published · Water Resources Research, 2026", "已發表 · Water Resources Research，2026"),
     t("Can LLM agents stand in for households in a human–water simulation?", "在人水系統模擬裡，LLM 代理能扮演家戶嗎？"),
     t("The paper tests large language models as the decision-making part of a human–water simulation.", "這篇論文測試：把大型語言模型放進人水系統模擬，當成做決定的那一部分，行不行。"),
     "Yang, Y. C. E., &amp; Chiou, W. (2026). <i>Water Resources Research</i>, 62(6), e2025WR042111.",
     [["Co-author, second of two authors", "共同作者（兩位作者中的第二作者）"]],
-    `<a class="btn pri" href="${DOI}">${t("Read the paper", "讀論文")}${arr}</a><a class="btn" href="${SCH}">${t("Scholar record", "Scholar 紀錄")}</a>`, "robot")}
-${rcard("abm", 0, "aqua", chip("In revision · Water Resources Research", "修改中 · Water Resources Research"),
+    `<a class="btn pri" href="${DOI}">${t("Read the paper", "讀論文")}${arr}</a><a class="btn" href="${WRR_CODE}">GitHub${arr}</a><a class="btn" href="${SCH}">${t("Scholar record", "Scholar 紀錄")}</a>`, "robot")}
+${rcard("aqua", chip("In revision · Water Resources Research", "修改中 · Water Resources Research"),
     t("What do household flood choices cost over time?", "家戶面對洪災的選擇，長期下來要付出什麼？"),
     t("A coupled household and flood-catastrophe model that follows each choice through to flood damage, insurance payouts and out-of-pocket cost. The households here are rule-based agents, not LLM.", "把家戶和洪災巨災模型接在一起，將每個選擇一路追到洪水損失、保險理賠和自付金額。這裡的家戶是規則式代理，不是 LLM。"),
     "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S. Household Flood Adaptation and Financial Outcomes.",
     [["Designed and fielded the household survey (Passaic River Basin, NJ)", "設計並發放家戶問卷（紐澤西 Passaic 河流域）"], ["Built the pipeline that turns survey answers into agent parameters", "建立把問卷答案轉成代理參數的流程"], ["Built the coupled model, with NFIP premium, payout and deductible rules", "建立耦合模型，含 NFIP 保費、理賠與自負額機制"], ["First author", "第一作者"]],
-    `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a><a class="btn" href="${POSTER}">${t("AGU25 poster", "AGU25 海報")}</a>`, "env")}
+    `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a><a class="btn" href="${FLOOD_CODE}">GitHub${arr}</a>`, "env")}
+</div>
+<div id="research-conferences" class="blk sand cv" data-panel="rs:conferences">
+${conferenceGroup("Posters", "海報", refs.pub.filter((r) => r.kind === "Poster"))}
+${conferenceGroup("Talks and abstracts", "口頭發表與摘要", refs.talk)}
+</div>
 <article id="household-spending" class="blk sand rcard" data-panel="rs:side">
 <div>${chip("Side project · Working paper", "其他專案 · 工作論文")}
 <h3>${t("Simulating U.S. Household Spending Under Population Aging Using Large Language Models", "用大型語言模型模擬美國人口老化下的家戶支出")}</h3>
-<p class="what">${t("Hongyu Deng and I built the AutoResearchAgent harness for a course at Lehigh University. The harness proposed this study’s question and initial plan. We compared simulated spending with U.S. household survey data and tested scenarios for population aging and gasoline price feedback.", "我和 Hongyu Deng 在 Lehigh University 的課程中開發了 AutoResearchAgent Harness。這套工具提出了研究問題和初步計畫。我們用美國家戶調查比對模擬支出，再分析人口老化和汽油價格回饋的情境。")}</p>
+<p class="what">${t("I worked with Hongyu Deng to build the AutoResearchAgent harness for a course at Lehigh University. The harness proposed this study’s question and initial plan. We compared simulated spending with U.S. household survey data and tested scenarios for population aging and gasoline price feedback.", "我和 Hongyu Deng 在 Lehigh University 的課程中開發了 AutoResearchAgent Harness。這套工具提出了研究問題和初步計畫。我們用美國家戶調查比對模擬支出，再分析人口老化和汽油價格回饋的情境。")}</p>
 <p class="cite"><a href="${HOUSEHOLD_COURSE}">${t("CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季")}</a></p>
-<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF", "閱讀論文 PDF")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">${t("Project code", "研究程式碼")}</a></div></div>
+<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF · v113", "閱讀論文 PDF · v113")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">GitHub${arr}</a></div></div>
 <div class="mine"><h4>${t("What we found", "研究發現")}</h4><ul>
 <li>${t("The model came close to typical spending in some groups and missed much of the quarter-to-quarter variation.", "模型能重現部分群體的典型支出，但低估了各組的單季波動。")}</li>
 <li>${t("Under the scenarios we tested, a larger share of older households slowed spending growth. Gasoline price feedback added a smaller effect.", "在測試的情境下，老年家戶占比增加會放慢支出成長，油價回饋帶來的影響相對較小。")}</li>
@@ -155,10 +163,10 @@ const refs = {
   pub: [
     { k: "wrr", when: "2026", kind: "Journal article", title: "Leveraging Large Language Models for Agent-Based Simulation of Human–Water System Interactions", where: "Water Resources Research, 62(6), e2025WR042111", href: DOI,
       by: "Yang, Y. C. E., &amp; Chiou, W.", note: ["Tests large language models as the decision-making part of a human–water simulation.", "測試把大型語言模型放進人水系統模擬，當成做決定的那一部分。"],
-      links: [["DOI", "DOI", DOI], ["Scholar record", "Scholar 紀錄", SCH]] },
+      links: [["DOI", "DOI", DOI], ["GitHub", "GitHub", WRR_CODE], ["Scholar record", "Scholar 紀錄", SCH]] },
     { k: "hfa", when: "In revision", kind: "Manuscript", title: "Household Flood Adaptation and Financial Outcomes: A Coupled Human–Flood Modeling Analysis of Homeowners and Renters", where: "Water Resources Research",
       by: "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S.", note: ["A household agent-based model coupled to catastrophe, insurance and financial mechanics in New Jersey census tracts.", "紐澤西州普查區的家戶代理人模型，與巨災、保險及財務機制耦合。"],
-      links: [["Read the case", "看案例", `${base}work/floodabm/`]] },
+      links: [["Read the case", "看案例", `${base}work/floodabm/`], ["GitHub", "GitHub", FLOOD_CODE]] },
     { k: "agu25", when: "2025", kind: "Poster", title: "Modeling Long-Term Flood Adaptation Action Across Marginalized and Non-Marginalized Groups: A Coupled Agent-Based Model", where: "AGU25, New Orleans · NH41E-0449", href: POSTER,
       by: "Chiou, W., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S.", note: ["Abstract 1890827. Homeowners and renters in the Passaic River Basin, simulated for 2011–2023.", "摘要編號 1890827。模擬 Passaic 河流域的屋主與租屋者，2011–2023。"],
       img: ["agu25-poster.webp", 960, 776, "First page of the AGU25 poster", "AGU25 海報第一頁"], links: [["Poster PDF", "海報 PDF", POSTER], ["Official program", "大會議程", "https://agu.confex.com/agu/f/ScienceNexusAGU25"]] },
@@ -171,6 +179,19 @@ const refs = {
     { k: "agu23", when: "2023", kind: "Conference abstract", title: "Submarine groundwater discharge study combining electrical resistivity tomography, field observation, and numerical simulation", where: "AGU Fall Meeting 2023", links: [] },
   ],
 };
+const conferenceTypes = {
+  "Poster": "海報",
+  "Paper presentation": "論文發表",
+  "Oral presentation": "口頭發表",
+  "Conference abstract": "研討會摘要",
+};
+const conferenceGroup = (en, zh, entries) => `<section class="research-record">
+<h3>${t(en, zh)}</h3><ul>
+${entries.map((r) => `<li class="ln"><time>${EN(r.when)}</time><div>
+<b>${EN(r.title)}</b><span>${t(r.kind, conferenceTypes[r.kind])} · ${EN(r.where)}</span>
+${r.links.length ? `<div class="btns">${r.links.map(([e, z, href]) => `<a class="btn sm" href="${href}">${t(e, z)}${arr}</a>`).join("")}</div>` : ""}
+</div></li>`).join("\n")}
+</ul></section>`;
 const refRow = (r, i) => `<div class="ln pkr${i ? "" : " on"}" data-pk="${r.k}" style="order:${i * 2}"><time>${EN(r.when)}</time><div><b>${r.href ? `<a href="${r.href}">${EN(r.title)}</a>` : EN(r.title)}</b><span>${EN(`${r.kind} · ${r.where}`)}</span></div><button class="pkx" type="button" aria-pressed="${!i}" aria-controls="pk-${r.k}">${t("Details", "細節")}</button></div>`;
 const refCard = (r, i) => `<div class="pkd${i ? "" : " on"}" id="pk-${r.k}" data-pk="${r.k}" style="order:${i * 2 + 1}">${r.img ? `<a class="pki" href="${r.href}"><img src="${PV}/${r.img[0]}" alt="${zhPage ? r.img[4] : r.img[3]}" width="${r.img[1]}" height="${r.img[2]}" loading="lazy" decoding="async"><span>${t("Open the PDF", "打開 PDF")}${arr}</span></a>` : ""}<p class="pkk">${EN(r.kind)}<i>${EN(r.when)}</i></p><p class="pkt">${EN(r.title)}</p>${r.by ? `<p class="pkb">${EN(r.by)}</p>` : ""}<p class="pkw">${EN(r.where)}</p>${r.note ? `<p class="pkn">${t(...r.note)}</p>` : ""}${r.links.length ? `<div class="btns">${r.links.map(([e, z, h]) => `<a class="btn sm" href="${h}">${t(e, z)}${arr}</a>`).join("")}</div>` : ""}</div>`;
 const refPanel = (k) => `<div class="pk"><div class="pkl">${refs[k].map(refRow).join("")}<p class="pkh">${t("Hover over a row, or press Details, to see more.", "滑過一列或按「細節」，看更多資訊。")}</p></div><div class="pkv">${refs[k].map(refCard).join("")}</div></div>`;
@@ -249,7 +270,7 @@ const inner = [["work/", "Work", "專案作品"], ["research/", "Research notes"
 return offSite(`<a class="skip" href="#main">${zhPage ? "跳至主要內容" : "Skip to content"}</a>
 <svg id="under" aria-hidden="true"></svg>
 <header class="nav"><a class="brand" href="#top" aria-label="${zhPage ? "回到頁首" : "Top"}">WC</a><nav aria-label="${zhPage ? "頁面區塊" : "Sections"}"><span class="ind"></span><a href="#research">${t("Research", "研究")}</a><a href="#cv">${t("Experience", "經歷")}</a><a href="#projects">${t("Projects", "專案")}</a><a href="#activity">${t("Activity", "動態")}</a><a href="#contact">${t("Contact", "聯絡")}</a></nav><a id="lang" href="${zhPage ? "/" : "/zh/"}" hreflang="${zhPage ? "en" : "zh-Hant-TW"}" lang="${zhPage ? "en" : "zh-Hant-TW"}" aria-label="${zhPage ? "Switch to English" : "切換到繁體中文"}">${zhPage ? "EN" : "中文"}</a></header>
-<main id="main">${hero}${mq}${research}${cv}${projects}${activity}${contact}</main>
+<main id="main">${hero}${mq}${research()}${cv}${projects}${activity}${contact}</main>
 <footer><div class="wrap"><nav aria-label="${zhPage ? "其他頁面" : "More pages"}">${inner.map(([p, e, z]) => `<a href="${base}${p}">${zhPage ? z : e}</a>`).join("")}</nav><p>© 2026 Wenyu Chiou · ${t("Design method: unslop by Damir Sokolovsky (CC BY 4.0)", "設計方法：Damir Sokolovsky 的 unslop（CC BY 4.0）")}</p></div></footer>`);
 }
 
