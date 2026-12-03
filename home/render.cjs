@@ -6,6 +6,9 @@ const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
 const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", GHU = "https://github.com/WenyuChiou", LI = "https://www.linkedin.com/in/wenyu-chiou", MAIL = "wec324@lehigh.edu";
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, RES = `${A}/Wenyu_Chiou_Industry_Resume_EN.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
+const HOUSEHOLD_PAPER = `${A}/household-spending-working-paper.pdf`;
+const HOUSEHOLD_DEMO = "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/household-spending/";
+const HOUSEHOLD_CODE = `${GHU}/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final`;
 
 /* locale: "en" | "zh-TW"; repos: data/github.json; year: assets/commit-maps/year.json */
 function renderHome({ locale, repos: site, year: YEAR }) {
@@ -67,6 +70,16 @@ ${rcard("abm", 0, "aqua", chip("In revision · Water Resources Research", "修�
     "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S. Household Flood Adaptation and Financial Outcomes.",
     [["Designed and fielded the household survey (Passaic River Basin, NJ)", "設計並發放家戶問卷（紐澤西 Passaic 河流域）"], ["Built the pipeline that turns survey answers into agent parameters", "建立把問卷答案轉成代理參數的流程"], ["Built the coupled model, with NFIP premium, payout and deductible rules", "建立耦合模型，含 NFIP 保費、理賠與自負額機制"], ["First author", "第一作者"]],
     `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a><a class="btn" href="${POSTER}">${t("AGU25 poster", "AGU25 海報")}</a>`, "env")}
+<article id="household-spending" class="blk sand rcard">
+<div>${chip("Working paper · 2026", "工作論文 · 2026")}
+<h3>${t("Simulating U.S. Household Spending Under Population Aging Using Large Language Models", "用大型語言模型模擬美國人口老化下的家戶支出")}</h3>
+<p class="what">${t("Our AutoResearchAgent harness generated the research idea and initial study plan. We used that plan to compare simulated household spending with U.S. survey data and examine how aging and gasoline prices could affect spending.", "這項研究的構想和初步計畫由我們的 AutoResearchAgent Harness 提出。我們依據這份計畫，將模擬支出與美國家戶調查比較，並分析人口老化和油價可能如何影響支出。")}</p>
+<p class="cite">${t("Wenyu Chiou and Hongyu Deng", "Wenyu Chiou 與 Hongyu Deng")}</p>
+<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF", "閱讀論文 PDF")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">${t("Project code", "研究程式碼")}</a></div></div>
+<div class="mine"><h4>${t("What we found", "研究發現")}</h4><ul>
+<li>${t("The model came close to typical spending in some groups and missed much of the quarter-to-quarter variation.", "模型能重現部分群體的典型支出，但低估了各組的單季波動。")}</li>
+<li>${t("Under the scenarios we tested, a larger share of older households slowed spending growth. Gasoline price feedback added a smaller effect.", "在測試的情境下，老年家戶占比增加會放慢支出成長，油價回饋帶來的影響相對較小。")}</li>
+</ul></div></article>
 </div></section>`;
 
 /* ---------- projects ---------- */
