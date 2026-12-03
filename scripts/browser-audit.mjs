@@ -475,20 +475,28 @@ const auditHomepage = async (route, width) => {
     const fits = await page.$eval(researchTabs, (row) => row.scrollWidth <= row.clientWidth);
     if (!fits) failures.push(label + ": the research tabs do not fit their row");
     await page.click(researchTabs + ' [data-k="side"]');
-    if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-working-paper.pdf?v=113"]')) {
+    if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-v114.pdf"]')) {
       failures.push(label + ": opening Side Projects did not show the household spending PDF link");
     }
     await page.keyboard.press("ArrowLeft");
     if (await visible()) failures.push(label + ": household spending stayed visible when switching to Conferences");
     const conference = await page.$eval("#research-conferences", (panel) => ({
       visible: panel.getClientRects().length > 0,
-      entries: panel.querySelectorAll("li").length,
+      records: Array.from(panel.querySelectorAll(".research-record"), (group) =>
+        Array.from(group.querySelectorAll("li[data-conference]"), (record) =>
+          `${record.dataset.conference}:${record.querySelector("time").dateTime}`)),
       hasPoster: !!panel.querySelector('a[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
+      showsScheduled: /Scheduled poster|已排定海報/.test(panel.querySelector('[data-conference="agu26"]')?.textContent || ""),
       compact: Array.from(panel.querySelectorAll(".research-record")).every((section) =>
         getComputedStyle(section).paddingTop === "0px"),
     }));
-    if (!conference.visible || conference.entries !== 4 || !conference.hasPoster) {
-      failures.push(label + ": the conference tab did not show the poster, talks, and abstract");
+    const dateOrder = [
+      ["agu26:2026-12-09", "cercat26:2026-02-05", "agu25:2025-12-18", "agu23:2023-12-11"],
+      ["isdsa:2026-07-28", "ishc:2025-07-19"],
+    ];
+    if (!conference.visible || !conference.hasPoster || !conference.showsScheduled ||
+        JSON.stringify(conference.records) !== JSON.stringify(dateOrder)) {
+      failures.push(label + ": the conference list did not show the verified posters, talks, dates, and scheduled status");
     }
     if (!conference.compact) failures.push(label + ": conference groups carry the top-level section spacing");
     await page.goto(origin + route + householdCard, { waitUntil: "load" });

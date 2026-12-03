@@ -1,3 +1,4 @@
 assets/vendor/*.mjs text eol=lf
 assets/vendor/onnxruntime/*.mjs text eol=lf
 assets/household-spending-working-paper.pdf binary
+assets/household-spending-v114.pdf binary
