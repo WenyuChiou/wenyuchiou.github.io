@@ -1,0 +1,67 @@
+[
+  {
+    "id": "agu26",
+    "group": "posters",
+    "date": "2026-12-09",
+    "dates": ["Dec 9, 2026", "2026 年 12 月 9 日"],
+    "format": ["Scheduled poster", "已排定海報"],
+    "title": "Flood Adaptation Decision Pathways across Social Groups in Human and Large Language Model Survey Responses",
+    "venue": ["AGU26, San Francisco · GC33C", "AGU26，舊金山 · GC33C"],
+    "links": [["Meeting website", "大會網站", "https://www.agu.org/annual-meeting"]]
+  },
+  {
+    "id": "isdsa",
+    "group": "talks",
+    "date": "2026-07-28",
+    "dates": ["Jul 28–31, 2026", "2026 年 7 月 28–31 日"],
+    "format": ["Recorded paper presentation", "錄影論文發表"],
+    "title": "What Makes AI Believable? Comparing AI and Human Responses in Mental Health Risk Assessment",
+    "venue": ["2026 ISDSA Meeting on Data Science and Analytics, Beijing", "2026 ISDSA 資料科學與分析年會，北京"],
+    "authors": "Chiou, W., and Chiou, H.",
+    "links": [["Meeting website", "大會網站", "https://isdsa.org/meeting/2026"], ["Institutional record", "機構紀錄", "https://www.mgt.ntnu.edu.tw/%E9%82%B1%E7%9A%93%E6%94%BF"]]
+  },
+  {
+    "id": "cercat26",
+    "group": "posters",
+    "date": "2026-02-05",
+    "dates": ["Feb 5, 2026", "2026 年 2 月 5 日"],
+    "format": ["Poster", "海報"],
+    "title": "Household Flood Adaptation and Financial Outcomes under Social Heterogeneity: A Coupled Agent-Based and Catastrophe Modeling Framework",
+    "venue": ["CERCat Poster Session, Rice University, Houston", "CERCat 海報場次，休士頓萊斯大學"],
+    "authors": "Chiou, W., Yang, Y. C. E., Tanaka, T., Jamrussri, S., and Feng, S.",
+    "links": [["Consortium event record", "主辦單位紀錄", "https://www.catmodeling.org/news"], ["Lehigh University coverage", "理海大學紀錄", "https://news.lehigh.edu/lehigh-partners-with-global-industry-leaders-to-revolutionize-catastrophe-modeling"]]
+  },
+  {
+    "id": "agu25",
+    "group": "posters",
+    "date": "2025-12-18",
+    "dates": ["Dec 18, 2025", "2025 年 12 月 18 日"],
+    "format": ["Poster", "海報"],
+    "title": "Modeling Long-Term Flood Adaptation Action Across Marginalized and Non-Marginalized Groups: A Coupled Agent-Based Model",
+    "venue": ["AGU25, New Orleans · NH41E-0449", "AGU25，紐奧良 · NH41E-0449"],
+    "authors": "Chiou, W., Yang, Y. C. E., Tanaka, T., Jamrussri, S., and Feng, S.",
+    "note": ["Abstract 1890827. Homeowners and renters in the Passaic River Basin, simulated for 2011–2023.", "摘要編號 1890827。模擬 Passaic 河流域的屋主與租屋者，2011–2023。"],
+    "links": [["Poster PDF", "海報 PDF", "/assets/AGU2025_poster_Wenyu_Chiou.pdf"], ["Session notice", "場次公告", "https://www.catmodeling.org/news"], ["Official program", "大會議程", "https://agu.confex.com/agu/f/ScienceNexusAGU25"]]
+  },
+  {
+    "id": "ishc",
+    "group": "talks",
+    "date": "2025-07-19",
+    "dates": ["Jul 19–21, 2025", "2025 年 7 月 19–21 日"],
+    "format": ["Oral presentation (co-author)", "口頭發表（共同作者）"],
+    "title": "Investigating the Decision-Making Process and Causal Relationships between Flood Risk Perception and Adaptation Actions",
+    "venue": ["2nd International Sociohydrology Conference, Tokyo · 38-03", "第二屆國際社會水文學會議，東京 · 38-03"],
+    "links": [["Official program", "大會議程", "https://ishc2025.t.u-tokyo.ac.jp/program/overall-program/"]]
+  },
+  {
+    "id": "agu23",
+    "group": "posters",
+    "date": "2023-12-11",
+    "dates": ["Dec 11–15, 2023", "2023 年 12 月 11–15 日"],
+    "format": ["Poster (co-author)", "海報（共同作者）"],
+    "title": "Integrating Electrical Resistivity Tomography Techniques, Field Observations, and Numerical Simulations to Investigate Dynamics of Submarine Groundwater Discharge of the Taoyuan Tableland, Taiwan",
+    "venue": ["AGU Fall Meeting 2023, San Francisco · H53I-1455", "AGU 2023 年會，舊金山 · H53I-1455"],
+    "authors": "Li, M.-H., Chiou, W.-Y., and Chen, C.-C.",
+    "links": [["Meeting archive", "大會紀錄", "https://www.agu.org/Fall-Meeting-2023/Pages/About/FAQs"]]
+  }
+]

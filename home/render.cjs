@@ -2,13 +2,14 @@
    One language per page; the two commit maps are drawn in the browser by home/client/activity.js. */
 const { icon, bi, valley } = require("./lib.cjs");
 const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
+const conferenceRecords = require("../data/conferences.json");
 
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
 const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", GHU = "https://github.com/WenyuChiou", LI = "https://www.linkedin.com/in/wenyu-chiou", MAIL = "wec324@lehigh.edu";
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, RES = `${A}/Wenyu_Chiou_Industry_Resume_EN.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
 const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
 const FLOOD_CODE = `${GHU}/FLOODABM`;
-const HOUSEHOLD_PAPER = `${A}/household-spending-working-paper.pdf?v=113`;
+const HOUSEHOLD_PAPER = `${A}/household-spending-v114.pdf`;
 const HOUSEHOLD_DEMO = "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/household-spending/";
 const HOUSEHOLD_CODE = `${GHU}/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final`;
 const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
@@ -80,15 +81,15 @@ ${rcard("aqua", chip("In revision · Water Resources Research", "修改中 · Wa
     `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a><a class="btn" href="${FLOOD_CODE}">GitHub${arr}</a>`, "env")}
 </div>
 <div id="research-conferences" class="blk sand cv" data-panel="rs:conferences">
-${conferenceGroup("Posters", "海報", refs.pub.filter((r) => r.kind === "Poster"))}
-${conferenceGroup("Talks and abstracts", "口頭發表與摘要", refs.talk)}
+${conferenceGroup("Posters", "海報", posters)}
+${conferenceGroup("Talks", "口頭發表", talks)}
 </div>
 <article id="household-spending" class="blk sand rcard" data-panel="rs:side">
 <div>${chip("Side project · Working paper", "其他專案 · 工作論文")}
 <h3>${t("Simulating U.S. Household Spending Under Population Aging Using Large Language Models", "用大型語言模型模擬美國人口老化下的家戶支出")}</h3>
 <p class="what">${t("I worked with Hongyu Deng to build the AutoResearchAgent harness for a course at Lehigh University. The harness proposed this study’s question and initial plan. We compared simulated spending with U.S. household survey data and tested scenarios for population aging and gasoline price feedback.", "我和 Hongyu Deng 在 Lehigh University 的課程中開發了 AutoResearchAgent Harness。這套工具提出了研究問題和初步計畫。我們用美國家戶調查比對模擬支出，再分析人口老化和汽油價格回饋的情境。")}</p>
 <p class="cite"><a href="${HOUSEHOLD_COURSE}">${t("CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季")}</a></p>
-<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF · v113", "閱讀論文 PDF · v113")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">GitHub${arr}</a></div></div>
+<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF · v114", "閱讀論文 PDF · v114")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">GitHub${arr}</a></div></div>
 <div class="mine"><h4>${t("What we found", "研究發現")}</h4><ul>
 <li>${t("The model came close to typical spending in some groups and missed much of the quarter-to-quarter variation.", "模型能重現部分群體的典型支出，但低估了各組的單季波動。")}</li>
 <li>${t("Under the scenarios we tested, a larger share of older households slowed spending growth. Gasoline price feedback added a smaller effect.", "在測試的情境下，老年家戶占比增加會放慢支出成長，油價回饋帶來的影響相對較小。")}</li>
@@ -156,9 +157,27 @@ const cvTabs = {
     ["2020", "Best Undergraduate Student Project and Report in Earth Sciences", "地球科學系最佳大學部專題與報告", "National Central University", "中央大學"],
     ["2020–21", "Undergraduate Student Research Project Grant", "大專學生研究計畫", "National Science and Technology Council, Taiwan", "國科會"]],
 };
-/* Publications, posters and talks, every entry from cv/academic.html. Titles, authors and venues stay in English on both
-   locales. Each row has a detail card (with the PDF's first page where the site holds the PDF) shown on hover, focus or tap. */
+/* Papers and conference contributions. Rows retain the poster preview where the site holds the PDF. */
 const PV = `${A}/previews`, EN = (s) => t(s, s);
+const eventLocale = zhPage ? 1 : 0;
+const eventRows = conferenceRecords.map((record) => ({
+  k: record.id,
+  group: record.group,
+  date: record.date,
+  when: record.dates[eventLocale],
+  kind: record.format[eventLocale],
+  title: record.title,
+  where: record.venue[eventLocale],
+  by: record.authors,
+  note: record.note,
+  links: record.links,
+  ...(record.id === "agu25" ? {
+    href: POSTER,
+    img: ["agu25-poster.webp", 960, 776, "First page of the AGU25 poster", "AGU25 海報第一頁"],
+  } : {}),
+}));
+const posters = eventRows.filter((r) => r.group === "posters");
+const talks = eventRows.filter((r) => r.group === "talks");
 const refs = {
   pub: [
     { k: "wrr", when: "2026", kind: "Journal article", title: "Leveraging Large Language Models for Agent-Based Simulation of Human–Water System Interactions", where: "Water Resources Research, 62(6), e2025WR042111", href: DOI,
@@ -167,28 +186,14 @@ const refs = {
     { k: "hfa", when: "In revision", kind: "Manuscript", title: "Household Flood Adaptation and Financial Outcomes: A Coupled Human–Flood Modeling Analysis of Homeowners and Renters", where: "Water Resources Research",
       by: "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S.", note: ["A household agent-based model coupled to catastrophe, insurance and financial mechanics in New Jersey census tracts.", "紐澤西州普查區的家戶代理人模型，與巨災、保險及財務機制耦合。"],
       links: [["Read the case", "看案例", `${base}work/floodabm/`], ["GitHub", "GitHub", FLOOD_CODE]] },
-    { k: "agu25", when: "2025", kind: "Poster", title: "Modeling Long-Term Flood Adaptation Action Across Marginalized and Non-Marginalized Groups: A Coupled Agent-Based Model", where: "AGU25, New Orleans · NH41E-0449", href: POSTER,
-      by: "Chiou, W., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S.", note: ["Abstract 1890827. Homeowners and renters in the Passaic River Basin, simulated for 2011–2023.", "摘要編號 1890827。模擬 Passaic 河流域的屋主與租屋者，2011–2023。"],
-      img: ["agu25-poster.webp", 960, 776, "First page of the AGU25 poster", "AGU25 海報第一頁"], links: [["Poster PDF", "海報 PDF", POSTER], ["Official program", "大會議程", "https://agu.confex.com/agu/f/ScienceNexusAGU25"]] },
+    ...posters,
   ],
-  talk: [
-    { k: "isdsa", when: "2026", kind: "Paper presentation", title: "What Makes AI Believable? Comparing AI and Human Responses in Mental Health Risk Assessment", where: "2026 ISDSA Meeting on Data Science and Analytics, Beijing",
-      by: "Chiou, W., &amp; Chiou, H.", note: ["July 28–31, 2026. International Society for Data Science and Analytics.", "2026 年 7 月 28–31 日，International Society for Data Science and Analytics 年會。"], links: [] },
-    { k: "ishc", when: "2025", kind: "Oral presentation", title: "Investigating the Decision-Making Process and Causal Relationships between Flood Risk Perception and Adaptation Actions", where: "2nd International Sociohydrology Conference, Tokyo · 38-03",
-      note: ["July 2025. Co-authored with collaborators across Lehigh, FAU, Kyoto and UTokyo.", "2025 年 7 月。與 Lehigh、FAU、Kyoto、UTokyo 的合作者共同發表。"], links: [] },
-    { k: "agu23", when: "2023", kind: "Conference abstract", title: "Submarine groundwater discharge study combining electrical resistivity tomography, field observation, and numerical simulation", where: "AGU Fall Meeting 2023", links: [] },
-  ],
-};
-const conferenceTypes = {
-  "Poster": "海報",
-  "Paper presentation": "論文發表",
-  "Oral presentation": "口頭發表",
-  "Conference abstract": "研討會摘要",
+  talk: talks,
 };
 const conferenceGroup = (en, zh, entries) => `<section class="research-record">
 <h3>${t(en, zh)}</h3><ul>
-${entries.map((r) => `<li class="ln"><time>${EN(r.when)}</time><div>
-<b>${EN(r.title)}</b><span>${t(r.kind, conferenceTypes[r.kind])} · ${EN(r.where)}</span>
+${entries.map((r) => `<li class="ln" data-conference="${r.k}"><time datetime="${r.date}">${EN(r.when)}</time><div>
+<b>${EN(r.title)}</b><span>${EN(r.kind)} · ${EN(r.where)}</span>
 ${r.links.length ? `<div class="btns">${r.links.map(([e, z, href]) => `<a class="btn sm" href="${href}">${t(e, z)}${arr}</a>`).join("")}</div>` : ""}
 </div></li>`).join("\n")}
 </ul></section>`;

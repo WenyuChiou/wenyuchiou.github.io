@@ -1,3 +1,5 @@
+import { conferenceEntries } from "./conference-content.js";
+
 export const EN = {
   locale: "en",
   lang: "en",
@@ -369,13 +371,12 @@ export const EN = {
         ],
       },
       {
-        title: "Conference presentations",
-        entries: [
-          { year: "2026", status: "Paper presentation", title: "What Makes AI Believable? Comparing AI and Human Responses in Mental Health Risk Assessment", citation: "Chiou, W., & Chiou, H. 2026 ISDSA Meeting on Data Science and Analytics, Beijing, China, July 28–31, 2026.", links: [{ label: "Institutional record", href: "https://www.mgt.ntnu.edu.tw/%E9%82%B1%E7%9A%93%E6%94%BF" }] },
-          { year: "2025", status: "Poster", title: "Modeling Long-Term Flood Adaptation Action Across Marginalized and Non-Marginalized Groups: A Coupled Agent-Based Model", citation: "Chiou, W., Yang, Y. C. E., Tanaka, T., Jamrussri, S., & Feng, S. AGU25, New Orleans. Abstract 1890827; poster NH41E-0449.", links: [{ label: "Official program", href: "https://agu.confex.com/agu/f/ScienceNexusAGU25" }, { label: "Poster PDF", href: "/assets/AGU2025_poster_Wenyu_Chiou.pdf" }] },
-          { year: "2025", status: "Oral presentation 38-03", title: "Investigating the Decision-Making Process and Causal Relationships between Flood Risk Perception and Adaptation Actions", citation: "The 2nd International Sociohydrology Conference, Tokyo, Japan.", links: [] },
-          { year: "2023", status: "Conference abstract", title: "Submarine groundwater discharge study combining electrical resistivity tomography, field observation, and numerical simulation", citation: "AGU Fall Meeting 2023.", links: [] },
-        ],
+        title: "Conference posters",
+        entries: conferenceEntries("posters", 0),
+      },
+      {
+        title: "Conference talks",
+        entries: conferenceEntries("talks", 0),
       },
     ],
   },
