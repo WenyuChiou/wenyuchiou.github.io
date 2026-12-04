@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import os from "node:os";
 import { DEPLOYMENT_CONFIG } from "./deployment-config.mjs";
+import { CONTENT } from "./content.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const tmp = mkdtempSync(path.join(os.tmpdir(), "wy-prerender-"));
@@ -61,7 +62,7 @@ const { extractStyles, styleRules, VALLEY_CSS } = require("./home/lib.cjs");
 const readText = (file) => readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
 const homeData = { repos: JSON.parse(readText("data/github.json")), year: JSON.parse(readText("assets/commit-maps/year.json")) };
 const homeClasses = new Map();
-const HOME_HTML = Object.fromEntries(["en", "zh-TW"].map((locale) => [locale, extractStyles(renderHome({ locale, ...homeData }), homeClasses)]));
+const HOME_HTML = Object.fromEntries(["en", "zh-TW"].map((locale) => [locale, extractStyles(renderHome({ locale, resumeHref: CONTENT[locale].documents.items[0].href, ...homeData }), homeClasses)]));
 const homeCssSource = [...["fonts", "base", "blocks", "tiles"].map((name) => readText(`home/css/${name}.css`)), VALLEY_CSS, readText("home/css/site.css"), styleRules(homeClasses)].join("\n");
 const homeCss = (await esbuild.transform(homeCssSource, { loader: "css", minify: true, legalComments: "none" })).code;
 const homeJsSource = ["main", "activity", "path"].map((name) => readText(`home/client/${name}.js`)).join("\n");

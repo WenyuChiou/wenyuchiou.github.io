@@ -41,6 +41,12 @@ if (CONTENT.en.observatory.stages.length !== 6 || CONTENT["zh-TW"].observatory.s
 if (routes.some(({ page }) => page === "articles" || page.startsWith("article:"))) errors.push("withdrawn generated articles must not be indexed");
 for (const file of ["index.html", "zh/index.html"]) {
   const html = readFileSync(file, "utf8");
+  const locale = file === "index.html" ? "en" : "zh-TW";
+  const actions = html.match(/<div class="btns hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const workHref = localizedPath("/work/", locale);
+  if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
+  const resumeHref = CONTENT[locale].documents.items[0].href;
+  if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
   const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
   if (["937 human profiles", "52,141 simulated households", "50 runs per", "937 份人類", "52,141 戶", "50 次模擬"].some((value) => visibleCopy.includes(value.toLowerCase()))) errors.push(`${file}: research scale leaked onto homepage`);
   for (const id of ["research", "cv", "projects", "activity", "contact", "act5", "main"]) if (!html.includes(` id="${id}"`)) errors.push(`${file}: missing homepage section ${id}`);
