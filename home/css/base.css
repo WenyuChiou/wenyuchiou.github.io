@@ -93,7 +93,10 @@ a.blk{display:block;text-decoration:none}a.blk:hover{transform:translateY(-6px);
 html[data-lang=zh] .hero h1{letter-spacing:0;line-height:1.02;font-size:clamp(64px,9vw,128px)}
 .lead{margin-top:28px;font:500 clamp(22px,2.5vw,34px)/1.22 var(--display);letter-spacing:-.025em;max-width:17em;text-wrap:balance}
 html[data-lang=zh] .lead{letter-spacing:0;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.hero-actions{margin-top:24px}
+.hero-feature{margin-top:14px;font:500 14px/1.4 var(--body)}
+.hero-feature a{display:inline-flex;align-items:center;min-height:44px;color:var(--aqua);text-underline-offset:3px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .ib{display:inline-flex;align-items:center;height:52px;min-width:52px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);text-decoration:none;color:var(--ink);background:rgba(236,244,242,.04);transition:background-color .45s var(--ease),color .45s var(--ease),border-color .45s,transform .5s var(--ease)}
 .ib span{max-width:0;overflow:hidden;white-space:nowrap;font:500 14px var(--body);opacity:0;transition:max-width .6s var(--ease),opacity .4s,margin .6s var(--ease)}
 .ib:hover,.ib:focus-visible{background:var(--aqua);color:#06282c;border-color:transparent;transform:translateY(-3px)}

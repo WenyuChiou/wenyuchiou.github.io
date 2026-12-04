@@ -14,8 +14,8 @@ const HOUSEHOLD_DEMO = "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/h
 const HOUSEHOLD_CODE = `${GHU}/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final`;
 const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
 
-/* locale: "en" | "zh-TW"; repos: data/github.json; year: assets/commit-maps/year.json */
-function renderHome({ locale, repos: site, year: YEAR }) {
+/* locale: "en" | "zh-TW"; résumé link: recruiter documents; repos and year: public snapshots */
+function renderHome({ locale, resumeHref, repos: site, year: YEAR }) {
 const zhPage = locale === "zh-TW", lang = zhPage ? "zh" : "en", base = zhPage ? "/zh/" : "/";
 const t = (en, zh) => `<span class="${lang}">${zhPage ? zh : en}</span>`;
 const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span>`;
@@ -25,7 +25,7 @@ const starsOf = (r) => { const v = site.repositories[r] && site.repositories[r].
 const forks = site.repositories["awesome-agentic-ai-zh"].forks, asOf = site.checkedAt.slice(0, 10);
 
 /* ---------- hero ---------- */
-const links = [["github", "GitHub", GHU], ["linkedin", "LinkedIn", LI], ["scholar", "Google Scholar", SCH], ["mail", "Email", "mailto:" + MAIL], ["cv", "CV", "#cv"]];
+const links = [["github", "GitHub", GHU], ["linkedin", "LinkedIn", LI], ["scholar", "Google Scholar", SCH], ["mail", "Email", "mailto:" + MAIL]];
 const phases = [
   ["Ask", "問", "It starts with a survey: what would your household do before the next flood?", "從問卷開始：下一次淹水前，你家會怎麼做？", "Household survey I designed and fielded", "問卷由我設計、發放"],
   ["Decide", "決定", "Agents carry those choices into the model: adapt, insure, or wait.", "代理把這些選擇帶進模型：調適、買保險，或先等等。", "Rule-based agents in FLOODABM · LLM agents in the WRR paper", "FLOODABM 用規則式代理 · WRR 論文用 LLM 代理"],
@@ -36,7 +36,12 @@ const hero = `<div class="wrap hero">
 <div class="intro">
 <span class="who"><img src="${A}/portrait.jpg" alt="" width="72" height="72">${t("Hydrologist who builds AI agents", "水文出身，做 AI 代理")}</span>
 <h1>${zhPage ? `<span class="zh"><span>邱文昱</span></span>` : `<span class="en"><span>Wenyu</span><span class="l2">Chiou</span></span>`}</h1>
-<p class="lead">${t(`I study how people ${em("decide")} under flood risk, using surveys, simulation and ${em("LLM agents")}.`, `我研究人在洪災風險下怎麼${em("做決定")}，用問卷、模擬，還有 ${em("LLM 代理")}。`)}</p>
+<p class="lead">${t(`I test ${em("AI-generated answers")} against household surveys and model how flood decisions affect household losses.`, `我用家戶問卷檢驗${em("AI 生成的回答")}，並模擬家戶的防洪選擇如何影響損失。`)}</p>
+<div class="btns hero-actions">
+  <a class="btn pri" href="${base}work/">${t("Selected Work", "精選作品")}</a>
+  <a class="btn" href="${resumeHref}">${icon("paper", 18)}${t("Résumé PDF", "英文履歷 PDF")}</a>
+</div>
+<p class="hero-feature"><a href="${base}work/floodabm/">${t("FLOODABM · Household flood losses", "FLOODABM · 家戶洪災損失")}</a></p>
 <div class="links">${links.map(([k, l, h]) => `<a class="ib" href="${h}" aria-label="${l}" title="${l}">${bi(k, 22)}<span>${l}</span></a>`).join("")}</div>
 ${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
 </div>
