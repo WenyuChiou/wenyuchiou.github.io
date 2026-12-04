@@ -16,7 +16,7 @@ const kfmt = (s) => (s >= 100000 ? Math.round(s / 1000) + "k" : s >= 1000 ? (s /
 const groups = Object.keys(DID).map((repo) => {
   const prs = data.items.filter((p) => p.repo === repo).sort((a, b) => a.merged.localeCompare(b.merged));
   if (!prs.length || !(data.stars[repo] > 0)) throw new Error(`home: no merged PR or star count for ${repo}`);
-  return { repo, stars: data.stars[repo], starsK: kfmt(data.stars[repo]), didEn: DID[repo][0], didZh: DID[repo][1], prs, list: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3AWenyuChiou` };
+  return { repo, stars: data.stars[repo], starsK: kfmt(data.stars[repo]), didEn: DID[repo][0], didZh: DID[repo][1], prs };
 });
 if (groups.reduce((s, g) => s + g.prs.length, 0) !== data.items.length) throw new Error("home: a merged PR belongs to a project with no summary in home/prs.cjs");
 module.exports = { groups, asOf: data.asOf };

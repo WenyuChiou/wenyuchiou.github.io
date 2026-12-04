@@ -241,20 +241,21 @@ function OpenSource({ content, locale }) {
       <div className="repo-list">{O.repos.map((repo) => {
         const stats = githubData.repositories[repo.key];
         return (
-          <article className="repo-row" key={repo.key}>
+          <article className="repo-row" key={repo.key} data-repo-key={repo.key}>
             <div className="repo-lead">
               <Github className="repo-glyph" aria-hidden="true" size={20} />
               <h3><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
               <p className="repo-desc">{repo.desc}</p>
               {stats ? <p className="repo-stats"><strong>{formatCount(stats.stars, locale)}</strong> {content.labels.stars} <span aria-hidden="true">·</span> <strong>{formatCount(stats.forks, locale)}</strong> {content.labels.forks}</p> : null}
-              <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button>
+              {repo.audience ? <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button> : null}
             </div>
-            <dl className="repo-fields">
-              <div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div>
-              <div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div>
-              <div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div>
+            <details className="repo-details">
+              <summary>{O.detailsLabel}</summary>
+              <dl className="repo-fields">
+              {repo.audience ? <><div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div><div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div><div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div></> : null}
               <div><dt>{F.start}</dt><dd><SmartLink className="text-link" href={repo.start.href} locale={locale}>{repo.start.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></dd></div>
-            </dl>
+              </dl>
+            </details>
           </article>
         );
       })}</div>

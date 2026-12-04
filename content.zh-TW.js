@@ -266,8 +266,9 @@ export const ZH_TW = {
   openSource: {
     eyebrow: "AI 研究工作流與開源",
     title: "公開維護的研究工具與學習路線",
-    intro: "這些儲存庫支援研究流程、多代理協作與多語言學習；star 與 fork 數取自每日更新的 GitHub 快照，經審查後才發布。",
+    intro: "這裡收錄 AI 代理學習路線、研究工具與協作工具。",
     fieldLabels: { audience: "誰會用", problem: "解決什麼", contribution: "我的貢獻", start: "從哪開始" },
+    detailsLabel: "專案細節",
     repos: [
       { name: "awesome-agentic-ai-zh", key: "awesome-agentic-ai-zh", desc: "維護中的三語 AI 代理發展藍圖，具備自動化跨語言檢查。", href: "https://github.com/WenyuChiou/awesome-agentic-ai-zh",
         audience: "想從 AI agent 基礎一路學到建立可靠系統的學習者", problem: "連結零散，沒有從概念到實作的順序", contribution: "維護這份路線圖，以及讓三種語言版本保持一致的檢查",
@@ -284,6 +285,9 @@ export const ZH_TW = {
       { name: "codex-delegate", key: "codex-delegate", desc: "跨平台委派封裝工具，透過儲存庫狀態驗證任務完成度。", href: "https://github.com/WenyuChiou/codex-delegate",
         audience: "把程式工作交給 Codex CLI 的 Claude Code 使用者", problem: "委派執行沒有結果紀錄，也沒有審查步驟", contribution: "維護封裝腳本、結果格式及其測試",
         start: { label: "閱讀核心流程", href: "https://github.com/WenyuChiou/codex-delegate#core-pattern" } },
+      { name: "academic-writing-skills", key: "academic-writing-skills", desc: "協助撰寫與審查學術論文的技能。", href: "https://github.com/WenyuChiou/academic-writing-skills", start: { label: "查看儲存庫", href: "https://github.com/WenyuChiou/academic-writing-skills" } },
+      { name: "zotero-skills", key: "zotero-skills", desc: "用代理搜尋、整理和更新 Zotero 文獻。", href: "https://github.com/WenyuChiou/zotero-skills", start: { label: "查看儲存庫", href: "https://github.com/WenyuChiou/zotero-skills" } },
+      { name: "agent-board", key: "agent-board", desc: "在本機查看各個代理正在做什麼、哪個正在等你回覆。", href: "https://github.com/WenyuChiou/agent-board", start: { label: "查看儲存庫", href: "https://github.com/WenyuChiou/agent-board" } },
     ],
   },
   talksPreview: {

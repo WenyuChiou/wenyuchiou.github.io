@@ -21,7 +21,7 @@ const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span
 const tabs = (id, items, aria) => `<div class="tabs" role="tablist" data-tabs="${id}" aria-label="${aria}"><span class="ind"></span>${items.map(([k, l], i) => `<button role="tab" data-k="${k}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${l}</button>`).join("")}</div>`;
 const chip = (en, zh, live) => `<span class="chip${live ? " live" : ""}">${live ? "<i></i>" : ""}${t(en, zh)}</span>`;
 const starsOf = (r) => { const v = site.repositories[r] && site.repositories[r].stars; if (!(v >= 0)) throw new Error(`home: data/github.json has no star count for ${r}`); return v; };
-const forks = site.repositories["awesome-agentic-ai-zh"].forks, asOf = site.checkedAt.slice(0, 10);
+const asOf = site.checkedAt.slice(0, 10);
 
 /* ---------- hero ---------- */
 const links = [["github", "GitHub", GHU], ["linkedin", "LinkedIn", LI], ["scholar", "Google Scholar", SCH], ["mail", "Email", "mailto:" + MAIL]];
@@ -114,47 +114,35 @@ ${findings([
 
 /* ---------- projects ---------- */
 const repos = [
-  ["awesome-agentic-ai-zh", "learn", "map", "A learning map for agentic AI, in three languages", "三種語言的 AI agent 學習地圖"],
-  ["agent-board", "multi", "board", "One board that shows what every agent is doing", "一個看板，看到每個代理正在做什麼"],
-  ["agent-collab-skills", "multi", "person", "Split, merge and accept multi-agent work", "多代理工作的拆分、整合與驗收"],
-  ["codex-delegate", "multi", "robot", "Hand coding work to Codex CLI and get a checked result back", "把程式工作交給 Codex CLI，拿回可檢查的結果"],
-  ["research-hub", "research", "book", "Zotero, Obsidian and NotebookLM in one workspace", "把 Zotero、Obsidian、NotebookLM 接成一個工作區"],
-  ["ai-research-skills", "research", "book", "A catalog of skills for research workflows", "研究流程用的技能目錄"],
-  ["academic-writing-skills", "research", "paper", "Paper writing and revision with claims tied to evidence", "論文寫作與修訂，主張都對得上證據"],
-  ["zotero-skills", "research", "paper", "Manage Zotero references by script", "用程式管理 Zotero 文獻"],
+  ["awesome-agentic-ai-zh", "map", "A trilingual roadmap for learning to build AI agents.", "一份三語的 AI 代理學習路線圖。"],
+  ["ai-research-skills", "book", "Skills for finding research gaps, designing studies, and drafting papers.", "協助找研究缺口、設計研究及撰寫論文的技能。"],
+  ["research-hub", "book", "A workspace that brings Zotero, Obsidian, and NotebookLM together.", "把 Zotero、Obsidian 和 NotebookLM 整合成一個研究工作區。"],
 ];
-/* the learning map's own route, as its README lays it out (read 2026-11-12): Stages 0-2 are shared, then Track A (A1, A2, 5, A3, 8)
-   or Track B (3, 4, 5, 6, 7, 7.5, 8); Stages 5 and 8 are shared by both tracks. Drawn in the empty half of the flagship tile. */
-const routeMap = (() => { const LA = 42, LB = 114, stop = (x, y, s) => `<g class="rs"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y + 4.5}">${s}</text></g>`,
-  hub = (x, s) => `<g class="rs hub"><rect x="${x - 15}" y="${LA - 15}" width="30" height="${LB - LA + 30}" rx="15"/><text x="${x}" y="${(LA + LB) / 2 + 5}">${s}</text></g>`;
-  return `<svg class="rmap" viewBox="0 0 520 160" width="520" height="160" role="img" aria-label="${zhPage ? "這張地圖的路線：Stage 0 到 2 是共用基礎；Track A 依序是 A1、A2、Stage 5、A3、Stage 8；Track B 依序是 Stage 3、4、5、6、7、7.5、8。" : "The map’s route: Stages 0 to 2 are shared; Track A goes A1, A2, Stage 5, A3, Stage 8; Track B goes Stages 3, 4, 5, 6, 7, 7.5, 8."}">
-<path class="rl" d="M20 78H104C128 78 128 ${LA} 152 ${LA}H490"/><path class="rl" d="M104 78C128 78 128 ${LB} 152 ${LB}H490"/>
-${stop(20, 78, "0")}${stop(62, 78, "1")}${stop(104, 78, "2")}${stop(192, LA, "A1")}${stop(246, LA, "A2")}${stop(395, LA, "A3")}${stop(182, LB, "3")}${stop(236, LB, "4")}${stop(352, LB, "6")}${stop(398, LB, "7")}${stop(444, LB, "7.5")}${hub(300, "5")}${hub(490, "8")}
-<text class="rc" x="6" y="50">${zhPage ? "共用基礎" : "Shared base"}</text><text class="rc" x="152" y="14">${zhPage ? "Track A · 使用 CLI Agent 把工作做完" : "Track A · get work done with CLI agents"}</text><text class="rc" x="152" y="152">${zhPage ? "Track B · 從零打造 Agent" : "Track B · build an agent from scratch"}</text></svg>`; })();
-/* repo tiles: area and colour follow stars (square-root scale for the area) */
-const repoTiles = T5.layout(repos.map(([r, g, ic, e, z]) => ({ r, g, ic, e, z, v: starsOf(r) })), [1, 2, 99], 590);
-const tileHtml = (x, i) => { const [bg, fg, f2] = T5.starTone(x.v, repoTiles.max), top = i === 0;
-  return `<a class="tl5 tile${top ? " t1" : ""}" data-g="${x.g}" data-r="${x.r}" href="${GHU}/${x.r}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}"><span class="tp"><span class="ic1">${icon(x.ic, top ? 26 : 20)}</span><b class="nm">${x.r}</b>${top ? `<span class="go">↗</span>` : `<span class="sn"><b>${n(x.v)}</b><small>★</small></span>`}</span>
-<span class="ds">${top ? t("A learning map for agentic AI that I write and maintain in three languages.", "我自己寫、自己維護的 AI agent 學習地圖，三種語言。") : t(x.e, x.z)}</span>${top ? `<span class="lg3"><i>繁體中文</i><i>简体中文</i><i>English</i></span>` : ""}
-${top ? `<span class="bt"><span class="sn"><b>${n(x.v)}</b><small>★ · ${t(`${n(forks)} forks`, `${n(forks)} 個 fork`)}</small></span>${routeMap}</span>` : ""}</a>`; };
-const repoBlock = `<div class="stm">${repoTiles.rows.map((row, k) => `<div class="tr" style="--h:${row.h}px">${row.items.map((x) => tileHtml(x, k === 0 ? 0 : 1)).join("")}</div>`).join("")}</div>
-<p class="tmn">${t(`Tile size and colour follow stars · as of ${asOf}`, `面板大小和顏色跟著星數 · ${asOf} 的數字`)}</p>`;
+const repoTiles = T5.layout(repos.map(([r, ic, e, z]) => ({ r, ic, e, z, v: starsOf(r) })), [1, 2], 340);
+const tileHtml = (x, top) => {
+  const [bg, fg, f2] = T5.starTone(x.v, repoTiles.max);
+  return `<a class="tl5 tile${top ? " t1" : ""}" data-r="${x.r}" href="${GHU}/${x.r}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}">
+  <span class="tp"><span class="ic1">${icon(x.ic, top ? 26 : 20)}</span><b class="nm">${x.r}</b><span class="go" aria-hidden="true">↗</span></span>
+  <span class="ds">${t(x.e, x.z)}</span>
+  <span class="sn"><b>${n(x.v)}</b><small>${t("stars", "顆星")}</small></span></a>`;
+};
+const repoBlock = `<div class="stm">${repoTiles.rows.map((row, index) => `<div class="tr" style="--h:${row.h}px">${row.items.map((item) => tileHtml(item, index === 0)).join("")}</div>`).join("")}</div>
+<p class="tmn">${t(`GitHub star snapshot · ${asOf}`, `GitHub 星數快照 · ${asOf}`)}</p>
+<p class="project-more"><a class="btn" href="${base}work/#open-source">${t("All open-source projects", "全部開源專案")}${arr}</a></p>`;
 
 /* pull requests merged into other people's projects: how many, and what they did. Size = PRs, colour = the project's stars */
 const prTiles = T5.layout(PR.groups.map((g) => ({ g, v: g.prs.length })), [2, 99], 530);
 const prMax = Math.max(...PR.groups.map((g) => g.stars));
 const prTile = (x) => { const g = x.g, [bg, fg, f2] = T5.irisTone(g.stars, prMax), k = g.prs.length;
-  return `<a class="tl5 ptile" href="${k > 1 ? g.list : g.prs[0].url}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}"><span class="tp"><b class="nm">${g.repo.replace("/", "/<wbr>")}</b></span><span class="us">★ ${g.starsK}</span>
+  return `<a class="tl5 ptile" href="${g.prs.at(-1).url}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}"><span class="tp"><b class="nm">${g.repo.replace("/", "/<wbr>")}</b></span><span class="us">★ ${g.starsK}</span>
 <span class="pn"><b>${k}</b><small>${t(k > 1 ? "PRs merged" : "PR merged", "個 PR 已合併")}</small></span><span class="ds">${t(g.didEn, g.didZh)}</span></a>`; };
-const prBlock = `<div class="prh"><div><h3>${t(`Merged into ${em("other people’s")} projects`, `合併進${em("別人專案")}的 PR`)}</h3></div></div>
+const prBlock = `<details class="prh"><summary>${t("Contributions to other projects", "對其他開源專案的貢獻")}</summary>
 <div class="stm ptm">${prTiles.rows.map((row) => `<div class="tr" style="--h:${row.h}px">${row.items.map(prTile).join("")}</div>`).join("")}</div>
-<p class="tmn">${t(`Tile size follows how many PRs were merged; colour follows that project’s stars · public PRs only, as of ${PR.asOf}`, `面板大小跟著合併的 PR 數，顏色跟著該專案的星數 · 只算公開的 PR，${PR.asOf} 的數字`)}</p>`;
-const pipe = [["person", "I plan", "我規劃", "agent-collab-skills"], ["robot", "Agents execute", "代理執行", "codex-delegate"], ["gate", "I review", "我審查", "agent-collab-skills"], ["board", "The board keeps watch", "看板盯進度", "agent-board"]];
+<p class="tmn">${t(`Public PR snapshot · ${PR.asOf}. Each tile opens the latest merged PR for that project.`, `公開 PR 快照 · ${PR.asOf}。點選專案可開啟當時最新一筆已合併的 PR。`)}</p></details>`;
 const projects = `<section id="projects"><div class="wrap">
 <p class="eb">03 · ${t("Projects", "專案")}</p>
-<div class="sec-h"><div><h2>${t(`Open-source tools I ${em("build")} and use every day`, `我自己做、每天在用的${em("開源工具")}`)}</h2><p class="sub">${t("I plan and review. Agents do the legwork. Nothing ships unchecked.", "我規劃、我審查，苦工交給代理；沒檢查過的不出門。")}</p></div>${tabs("pj", [["all", t("All", "全部")], ["multi", t("Multi-agent", "多代理")], ["research", t("Research tools", "研究工具")]], zhPage ? "專案篩選" : "Project filter")}</div>
+<div class="sec-h"><h2>${t("Open-source tools", "開源工具")}</h2></div>
 ${repoBlock}
-<div class="blk glass flow band"><h3>${t("How I work with agents", "我怎麼跟代理合作")}</h3><ol id="flow">${pipe.map(([ic, e, z, r]) => `<li><button data-r="${r}"><span class="fi">${icon(ic, 24)}</span><b>${t(e, z)}</b><code>${r}</code></button></li>`).join("")}</ol></div>
 ${prBlock}
 </div></section>`;
 
