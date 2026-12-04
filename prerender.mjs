@@ -62,7 +62,10 @@ const { extractStyles, styleRules, VALLEY_CSS } = require("./home/lib.cjs");
 const readText = (file) => readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
 const homeData = { repos: JSON.parse(readText("data/github.json")), year: JSON.parse(readText("assets/commit-maps/year.json")) };
 const homeClasses = new Map();
-const HOME_HTML = Object.fromEntries(["en", "zh-TW"].map((locale) => [locale, extractStyles(renderHome({ locale, resumeHref: CONTENT[locale].documents.items[0].href, ...homeData }), homeClasses)]));
+const HOME_HTML = Object.fromEntries(Object.entries(CONTENT).map(([locale, content]) => {
+  const home = renderHome({ locale, nav: content.nav, menuLabel: content.labels.menu, resumeHref: content.documents.items[0].href, ...homeData });
+  return [locale, extractStyles(home, homeClasses)];
+}));
 const homeCssSource = [...["fonts", "base", "blocks", "tiles"].map((name) => readText(`home/css/${name}.css`)), VALLEY_CSS, readText("home/css/site.css"), styleRules(homeClasses)].join("\n");
 const homeCss = (await esbuild.transform(homeCssSource, { loader: "css", minify: true, legalComments: "none" })).code;
 const homeJsSource = ["main", "activity", "path"].map((name) => readText(`home/client/${name}.js`)).join("\n");

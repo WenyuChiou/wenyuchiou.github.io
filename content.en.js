@@ -13,7 +13,7 @@ export const EN = {
   nav: [
     { id: "work", label: "Work", href: "/work/" },
     { id: "research", label: "Research", href: "/research/" },
-    { id: "publications", label: "Publications & Talks", href: "/publications/" },
+    { id: "publications", label: "Publications", href: "/publications/" },
     { id: "hire", label: "Recruiter brief", href: "/hire/" },
     { id: "about", label: "About", href: "/about/" },
   ],

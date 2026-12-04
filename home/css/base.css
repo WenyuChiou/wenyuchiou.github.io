@@ -26,10 +26,16 @@ header,main,footer{position:relative;z-index:1}
 /* nav */
 .nav{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;border:1px solid var(--line);background:rgba(10,24,28,.62);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 40px -18px #000;max-width:calc(100% - 24px)}
 .nav .brand{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--aqua);color:#06282c;font:700 15px var(--display);letter-spacing:-.04em;text-decoration:none;flex:none}
-.nav nav{position:relative;display:flex}
-.nav nav a{position:relative;z-index:1;display:grid;place-items:center;height:44px;padding:0 16px;border-radius:999px;font:500 14px var(--body);color:var(--mut);text-decoration:none;transition:color .4s var(--ease);white-space:nowrap}
-.nav nav a:hover,.nav nav a.cur{color:var(--ink)}
-.nav .ind{position:absolute;left:0;top:0;height:44px;width:0;border-radius:999px;background:rgba(236,244,242,.1);transition:transform .6s var(--ease),width .6s var(--ease),opacity .4s}
+.home-nav-links{display:flex}
+.nav nav a{display:grid;place-items:center;min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:500 14px var(--body);color:var(--mut);text-decoration:none;transition:color .4s var(--ease);white-space:nowrap}
+.nav nav a:hover,.nav nav a:focus-visible{color:var(--ink)}
+.home-menu{display:none}
+.home-menu summary{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;font:500 14px var(--body);color:var(--ink);cursor:pointer;list-style:none}
+.home-menu summary::-webkit-details-marker{display:none}
+.home-menu summary:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.home-menu[open] summary:after{transform:translateY(1px) rotate(225deg)}
+.home-menu-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;padding:6px;border:1px solid var(--line2);border-radius:16px;background:var(--base);box-shadow:0 12px 30px -12px #000}
+@media (max-width:480px){.home-nav-links{display:none}.home-menu{display:block}}
 .nav #lang{height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:none;font:500 13px var(--mono);flex:none;transition:background-color .3s,color .3s}
 .nav #lang:hover{background:var(--ink);color:var(--base)}
 
@@ -227,7 +233,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 footer{margin-top:110px;border-top:1px solid var(--line);padding:28px 0 44px;font:400 12px var(--mono);color:var(--faint)}
 
 @media (max-width:1000px){.hero{gap:24px;padding-top:104px}.fig .tabs button{padding:0 6px;font-size:12px}.fig .tabs button b{display:none}.nav nav a{padding:0 11px;font-size:13px}.rcard,.pgrid,.act{grid-template-columns:minmax(0,1fr)}.row,.rowh{grid-template-columns:44px minmax(0,1fr) 78px 22px}.row .rd{grid-column:2/-1;grid-row:2;margin-top:-10px}.row .rw,.rowh span:nth-child(3),.rowh span:nth-child(4){display:none}.cc,.cc.w4,.cc.w5,.cc.w6{grid-column:span 6}}
-@media (max-width:720px){.wrap{width:calc(100% - 32px)}.hero{grid-template-columns:minmax(0,1fr)}.blk{padding:22px;--r:22px}.fig{padding:0}.rcard,.cv,.flag{padding:24px}.nav nav a:nth-child(n+5){display:none}.nav nav a{padding:0 9px}.ib span{display:none}.cv .ln{grid-template-columns:minmax(0,1fr)}.only-wide{display:none}.only-narrow{display:block}.agrid{gap:5px}.cc,.cc.w4,.cc.w5,.cc.w6{grid-column:span 12;min-height:170px}.fig .tabs button{padding:0 6px;font-size:12px}.fig .tabs button b{display:none}.mq div{font-size:18px}.act{padding:22px;gap:22px}.listb{padding:20px 4px 6px}input[type=range]{width:130px}}
+@media (max-width:720px){.wrap{width:calc(100% - 32px)}.hero{grid-template-columns:minmax(0,1fr)}.blk{padding:22px;--r:22px}.fig{padding:0}.rcard,.cv,.flag{padding:24px}.nav nav a{padding:0 9px}.ib span{display:none}.cv .ln{grid-template-columns:minmax(0,1fr)}.only-wide{display:none}.only-narrow{display:block}.agrid{gap:5px}.cc,.cc.w4,.cc.w5,.cc.w6{grid-column:span 12;min-height:170px}.fig .tabs button{padding:0 6px;font-size:12px}.fig .tabs button b{display:none}.mq div{font-size:18px}.act{padding:22px;gap:22px}.listb{padding:20px 4px 6px}input[type=range]{width:130px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;filter:none}}
 
 a.blk.cc,a.blk.flag{display:flex}

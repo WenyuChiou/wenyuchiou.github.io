@@ -17,11 +17,10 @@ test('homepage tile colours keep their text at 4.5:1 or better for every star co
   }
 });
 
-test('both locales keep three primary destinations and two application contexts', () => {
+test('both locales keep four primary destinations and two application contexts', () => {
   for (const content of Object.values(CONTENT)) {
-    assert.deepEqual(content.nav.map(item => item.id), ['work', 'research', 'about']);
+    assert.deepEqual(content.nav.map(item => item.href), ['/work/', '/research/', '/publications/', '/about/']);
     assert.equal(content.editorial.contexts.length, 2);
-    assert.equal(content.editorial.researchLinks.length, 2);
     assert.equal(content.hero.primary.href, '#selected-work');
     assert.equal(content.hero.secondary.href, '#decision-provenance');
     assert.doesNotMatch(JSON.stringify(content.hero), /937|52,141|\bCPT\b/);

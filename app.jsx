@@ -102,19 +102,19 @@ function SiteHeader({ content, locale, page, basePath }) {
           <Menu className="menu-open-icon" aria-hidden="true" />
           <X className="menu-close-icon" aria-hidden="true" />
         </button>
-        <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label="Primary">
+        <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label={locale === "zh-TW" ? "主要導覽" : "Primary"}>
           <ul>
             {content.nav.map((item) => {
-              const isCurrent = page === item.id || (page.startsWith("case:") && item.id === "work") || (page.startsWith("article:") && item.id === "articles") || (page === "publications" && item.id === "research");
-              if (!["work", "research"].includes(item.id)) return <li key={item.id}><a href={localizedPath(item.href, locale)} aria-current={isCurrent ? "page" : undefined}>{item.label}</a></li>;
+              const isCurrent = page === item.id || (page.startsWith("case:") && item.id === "work");
+              if (item.id !== "work") return <li key={item.id}><a href={localizedPath(item.href, locale)} aria-current={isCurrent ? "page" : undefined}>{item.label}</a></li>;
               return (
                 <li className="work-dropdown-item" key={item.id}>
-                  <details className="work-dropdown" data-work-dropdown={item.id === "work" || undefined} data-nav-group={item.id}>
+                  <details className="work-dropdown" data-work-dropdown>
                     <summary aria-current={isCurrent ? "page" : undefined}>
                       <span>{item.label}</span><ChevronDown className="work-dropdown-chevron" aria-hidden="true" size={16} />
                     </summary>
                     <div className="work-dropdown-panel">
-                      {item.id === "research" ? content.editorial.researchLinks.map(link => <SmartLink className="work-dropdown-all" href={link.href} locale={locale} key={link.href}><span>{link.label}</span><ArrowUpRight aria-hidden="true" size={15} /></SmartLink>) : <><SmartLink className="work-dropdown-all" href={item.href} locale={locale}>
+                      <SmartLink className="work-dropdown-all" href={item.href} locale={locale}>
                         <span>{content.labels.allWork}</span><ArrowUpRight aria-hidden="true" size={15} />
                       </SmartLink>
                       {content.flagship.items.map((project) => (
@@ -122,7 +122,7 @@ function SiteHeader({ content, locale, page, basePath }) {
                           <span className="work-dropdown-index">{project.index}</span>
                           <span><strong>{project.title}</strong><small>{project.line}</small></span>
                         </SmartLink>
-                      ))}</>}
+                      ))}
                     </div>
                   </details>
                 </li>

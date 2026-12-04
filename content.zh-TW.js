@@ -11,9 +11,9 @@ export const ZH_TW = {
   name: "邱文昱 Wenyu Chiou",
   initials: "WC",
   nav: [
-    { id: "work", label: "專案作品", href: "/work/" },
-    { id: "research", label: "研究計畫", href: "/research/" },
-    { id: "publications", label: "著作與演講", href: "/publications/" },
+    { id: "work", label: "作品", href: "/work/" },
+    { id: "research", label: "研究", href: "/research/" },
+    { id: "publications", label: "著作與發表", href: "/publications/" },
     { id: "hire", label: "招募摘要", href: "/hire/" },
     { id: "about", label: "關於我", href: "/about/" },
   ],

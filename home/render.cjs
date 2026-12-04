@@ -14,7 +14,7 @@ const FLOOD_CODE = `${GHU}/FLOODABM`;
 const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
 
 /* locale: "en" | "zh-TW"; résumé link: recruiter documents; repos and year: public snapshots */
-function renderHome({ locale, resumeHref, repos: site, year: YEAR }) {
+function renderHome({ locale, nav, menuLabel, resumeHref, repos: site, year: YEAR }) {
 const zhPage = locale === "zh-TW", lang = zhPage ? "zh" : "en", base = zhPage ? "/zh/" : "/";
 const t = (en, zh) => `<span class="${lang}">${zhPage ? zh : en}</span>`;
 const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span>`;
@@ -255,12 +255,13 @@ ${cc("sand w4", SCH, "scholar", "Google Scholar", t("Papers and citations", "論
 
 /* links that leave the site open in a new tab without handing over the referrer, the same as on the inner pages */
 const offSite = (html) => html.replace(/<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"([^>]*)>/g, (m, a, u, b) => /\btarget=/.test(a + b) || u.startsWith("https://wenyuchiou.github.io/") ? m : `<a${a}href="${u}"${b} target="_blank" rel="noopener noreferrer">`);
-const inner = [["work/", "Work", "專案作品"], ["research/", "Research notes", "研究計畫"], ["publications/", "Publications & talks", "著作與演講"], ["hire/", "Recruiter brief", "招募摘要"], ["about/", "About", "關於我"]];
+const primaryLinks = nav.map(({ href, label }) => `<a href="${base}${href.slice(1)}">${label}</a>`).join("");
+const footerLinks = [["#cv", "Experience", "經歷"], ["#activity", "Activity", "動態"], ["#contact", "Contact", "聯絡"], [`${base}hire/`, "Recruiter brief", "招募摘要"]];
 return offSite(`<a class="skip" href="#main">${zhPage ? "跳至主要內容" : "Skip to content"}</a>
 <svg id="under" aria-hidden="true"></svg>
-<header class="nav"><a class="brand" href="#top" aria-label="${zhPage ? "回到頁首" : "Top"}">WC</a><nav aria-label="${zhPage ? "頁面區塊" : "Sections"}"><span class="ind"></span><a href="#research">${t("Research", "研究")}</a><a href="#cv">${t("Experience", "經歷")}</a><a href="#projects">${t("Projects", "專案")}</a><a href="#activity">${t("Activity", "動態")}</a><a href="#contact">${t("Contact", "聯絡")}</a></nav><a id="lang" href="${zhPage ? "/" : "/zh/"}" hreflang="${zhPage ? "en" : "zh-Hant-TW"}" lang="${zhPage ? "en" : "zh-Hant-TW"}" aria-label="${zhPage ? "Switch to English" : "切換到繁體中文"}">${zhPage ? "EN" : "中文"}</a></header>
+<header class="nav"><a class="brand" href="#top" aria-label="${zhPage ? "回到頁首" : "Top"}">WC</a><nav aria-label="${zhPage ? "主要導覽" : "Primary"}"><div class="home-nav-links">${primaryLinks}</div><details class="home-menu"><summary>${menuLabel}</summary><div class="home-menu-panel">${primaryLinks}</div></details></nav><a id="lang" href="${zhPage ? "/" : "/zh/"}" hreflang="${zhPage ? "en" : "zh-Hant-TW"}" lang="${zhPage ? "en" : "zh-Hant-TW"}" aria-label="${zhPage ? "Switch to English" : "切換到繁體中文"}">${zhPage ? "EN" : "中文"}</a></header>
 <main id="main">${hero}${mq}${research()}${cv}${projects}${activity}${contact}</main>
-<footer><div class="wrap"><nav aria-label="${zhPage ? "其他頁面" : "More pages"}">${inner.map(([p, e, z]) => `<a href="${base}${p}">${zhPage ? z : e}</a>`).join("")}</nav><p>© 2026 Wenyu Chiou · ${t("Design method: unslop by Damir Sokolovsky (CC BY 4.0)", "設計方法：Damir Sokolovsky 的 unslop（CC BY 4.0）")}</p></div></footer>`);
+<footer><div class="wrap"><nav aria-label="${zhPage ? "其他頁面" : "More pages"}">${footerLinks.map(([href, en, zh]) => `<a href="${href}">${zhPage ? zh : en}</a>`).join("")}</nav><p>© 2026 Wenyu Chiou · ${t("Design method: unslop by Damir Sokolovsky (CC BY 4.0)", "設計方法：Damir Sokolovsky 的 unslop（CC BY 4.0）")}</p></div></footer>`);
 }
 
 module.exports = { renderHome };

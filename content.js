@@ -7,7 +7,7 @@ import { GUIDE_COPY } from "./portfolio-guide-data.js";
 function composeContent(base, feature) {
   const editorial = EDITORIAL[base.locale];
   const { articlesNav, ...verifiedFeatures } = feature;
-  const nav = [base.nav.find(item => item.id === "work"), base.nav.find(item => item.id === "research"), base.nav.find(item => item.id === "about")];
+  const nav = base.nav.filter(({ id }) => ["work", "research", "publications", "about"].includes(id));
   return { ...base, ...verifiedFeatures, nav, editorial, navigator: { ...base.navigator, ...GUIDE_COPY[base.locale] } };
 }
 
