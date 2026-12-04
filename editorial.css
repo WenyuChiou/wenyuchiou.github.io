@@ -66,14 +66,6 @@ h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
 :root:lang(zh-Hant-TW) .hero-headline{font-family:var(--body);font-weight:650;line-height:1.6;max-width:21em}
 
 /* ---- Selected work ---- */
-.application-contexts{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;border-top:1px solid var(--line-strong)}
-.application-contexts>div{padding:32px 48px 8px 0}
-.application-contexts>div+div{padding-left:48px;padding-right:0;border-left:1px solid var(--line)}
-.application-contexts h3{font-size:1.5rem;margin:6px 0 12px}
-.application-contexts p:not(.section-label){font-size:1.0625rem;line-height:1.65;margin-bottom:8px;max-width:50ch}
-.application-contexts .text-link{min-height:44px}
-.application-contexts>div:first-child .section-label{color:var(--human)}
-.application-contexts>div:last-child .section-label{color:var(--model)}
 
 .roles-legend{margin-top:48px;padding-top:32px;border-top:1px solid var(--line)}
 .roles-title{font-size:1.25rem;font-weight:560}
@@ -173,12 +165,14 @@ h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
 .prose p{line-height:1.7}
 .prose p+p{margin-top:24px}
 .repo-stats,.data-note,.record-year,.breadcrumbs ol,.case-status,.document-link small,.education-list span,.trajectory-list span{font-size:.875rem}
+.case-resources{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 0}
+.case-resources .text-link{min-height:44px}
 .case-overview p,.case-method p,.case-method li,.evidence-slice dd{font-size:1.125rem;line-height:1.75}
 .navigator-privacy,.evidence-slice dt,.case-study .eyebrow{font-size:1rem}
 :root:lang(zh-Hant-TW) .flagship-head h3,:root:lang(zh-Hant-TW) .curated-note h3{font-family:var(--body);font-weight:700}
 .primary-nav,.header-inner{gap:20px}
 :root:lang(zh-Hant-TW) .hero-intro,:root:lang(zh-Hant-TW) .section-intro,:root:lang(zh-Hant-TW) .prose p{line-height:1.75;max-width:32em}
-:root:lang(zh-Hant-TW) .application-contexts p:not(.section-label),:root:lang(zh-Hant-TW) .about-teaser-layout p{max-width:32em}
+:root:lang(zh-Hant-TW) .about-teaser-layout p{max-width:32em}
 
 /* ---- Tablet ---- */
 @media(max-width:980px){
@@ -258,10 +252,6 @@ h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
   .chain-number:after,.decision-chain li:not(:last-child) .chain-number:after{display:none}
   .decision-chain strong{grid-column:2}
   .chain-text{grid-column:2;max-width:none;font-size:1rem}
-  .application-contexts{grid-template-columns:1fr}
-  .application-contexts>div,.application-contexts>div+div{padding:24px 0 8px;border-left:0}
-  .application-contexts>div+div{border-top:1px solid var(--line)}
-  .application-contexts h3{font-size:1.375rem}
   .roles-grid{grid-template-columns:1fr;gap:20px}
   .flagship-list{margin-top:40px}
   .flagship-record{padding:28px 0 24px}

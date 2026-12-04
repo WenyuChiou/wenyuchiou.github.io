@@ -188,15 +188,13 @@ function RolesLegend({ content }) {
   );
 }
 
-function FlagshipCards({ content, locale, full = false }) {
+function FlagshipCards({ content, locale }) {
   const F = content.flagship;
   const E = content.editorial;
   return (
     <section id="selected-work" className="section flagship" aria-labelledby="flagship-title"><div className="wrap">
-      <SectionHead eyebrow={F.eyebrow} title={F.title} intro={F.intro} id="flagship-title" />
-      <div className="application-contexts">{E.contexts.map((context, index) => <div key={context.title}><p className="section-label">0{index + 1}</p><h3>{context.title}</h3><p>{context.text}</p><SmartLink className="text-link" href={context.href} locale={locale}>{content.labels.evidence}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></div>)}</div>
-      <RolesLegend content={content} />
-      <div className="flagship-list">{F.items.map((item, index) => {
+      <h2 id="flagship-title">{F.title}</h2>
+      <div className="flagship-list">{F.items.map((item) => {
         const { role, Icon } = CASE_ROLES[item.slug];
         const source = content.evidenceSlices[item.slug]?.sources?.[0];
         const repository = content.caseStudies[item.slug]?.links.find((link) => link.href.startsWith("https://github.com/"));
@@ -209,7 +207,6 @@ function FlagshipCards({ content, locale, full = false }) {
           </header>
           <dl className="flagship-facts">
             <div><dt>{E.whyLabel}</dt><dd>{item.line}</dd></div>
-            <div><dt>{E.howLabel}</dt><dd>{item.role}</dd></div>
             <div><dt>{E.contributionShortLabel}</dt><dd>{item.outcome}</dd></div>
           </dl>
           <p className="flagship-links">
@@ -217,15 +214,15 @@ function FlagshipCards({ content, locale, full = false }) {
             {repository ? <SmartLink className="text-link" href={repository.href} locale={locale}>GitHub<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink> : null}
             {source ? <span className="flagship-source"><span>{E.sourceLabel}</span><SmartLink className="text-link" href={source.href} locale={locale}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></span> : null}
           </p>
-          <details className={`flagship-entry case-${role}`} name="selected-work-projects" open={index === 0}>
+          <details className={`flagship-entry case-${role}`} name="selected-work-projects">
             <summary className="flagship-trigger"><span>{E.expandLabel}</span><ChevronDown className="flagship-chevron" aria-hidden="true" size={18} /></summary>
             <div className="flagship-panel">
-              <dl className="flagship-detail"><div><dt>{E.methodLabel}</dt><dd>{item.practice.join(" · ")}</dd></div><div><dt>{E.limitsLabel}</dt><dd>{E.limits[item.slug]}</dd></div></dl>
+              <p>{item.role}</p><dl className="flagship-detail"><div><dt>{E.methodLabel}</dt><dd>{item.practice.join(" · ")}</dd></div><div><dt>{E.limitsLabel}</dt><dd>{E.limits[item.slug]}</dd></div></dl>
             </div>
           </details>
         </article>
       );})}</div>
-      {full ? null : <div className="section-tail"><SmartLink className="text-link" href="/work/" locale={locale}>{content.workPage.title}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></div>}
+      <div className="section-tail"><SmartLink className="text-link" href="/#household-spending" locale={locale}>{F.harnessLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink></div>
     </div></section>
   );
 }
@@ -302,7 +299,7 @@ function SystemConsequenceMap({ flow, activeStage = 0, compact = false }) {
 function EvidenceSlice({ content, locale, slug }) {
   const E = content.evidenceSlices[slug];
   const L = content.evidenceLabels;
-  const fields = [[L.problem, E.problem], [L.role, E.role], [L.input, E.input], [L.decision, E.decision], [L.validation, E.validation], [L.consequence, E.consequence]];
+  const fields = [[L.input, E.input], [L.validation, E.validation], [L.consequence, E.consequence]];
   return <section className="section evidence-slice" aria-labelledby="evidence-slice-title"><div className="wrap"><SectionHead eyebrow={L.eyebrow} title={L.title} id="evidence-slice-title" /><dl>{fields.map(([label, value], index) => <div key={label}><dt><span>0{index + 1}</span>{label}</dt><dd>{value}</dd></div>)}</dl><p className="evidence-sources"><strong>{L.sources}</strong>{E.sources.map((source) => <SmartLink href={source.href} locale={locale} className="text-link" key={source.href}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p></div></section>;
 }
 
@@ -340,7 +337,7 @@ function Breadcrumbs({ content, locale, page }) {
 
 function WorkPage({ content, locale }) {
   const W = content.workPage;
-  return <><PageHero eyebrow={W.eyebrow} title={W.title} intro={W.intro} /><FlagshipCards content={content} locale={locale} full /><OpenSource content={content} locale={locale} /><Documents content={content} /><Contact content={content} /></>;
+  return <><PageHero eyebrow={W.eyebrow} title={W.title} intro={W.intro} /><FlagshipCards content={content} locale={locale} /><OpenSource content={content} locale={locale} /><Documents content={content} /><Contact content={content} /></>;
 }
 
 function ResearchPage({ content, locale }) {
@@ -457,7 +454,13 @@ function CaseStudyPage({ content, locale, slug }) {
   const C = content.caseStudies[slug];
   const labels = content.caseLabels;
   return <article className="case-study">
-    <header className="case-hero wrap"><p className="eyebrow">{C.eyebrow}</p><h1>{C.title}</h1><p className="case-lede">{C.lede}</p><ul>{C.scale.map((item) => <li key={item}>{item}</li>)}</ul></header>
+    <header className="case-hero wrap">
+      <p className="eyebrow">{C.eyebrow}</p>
+      <h1>{C.title}</h1>
+      <p className="case-lede">{C.lede}</p>
+      <ul>{C.scale.map((item) => <li key={item}>{item}</li>)}</ul>
+      <p className="case-resources">{C.links.map((link) => <SmartLink key={link.href} className="text-link" href={link.href} locale={locale}>{link.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p>
+    </header>
     <section className="section case-overview"><div className="wrap two-column">
       <div data-case-why><h2>{labels.why}</h2><p>{C.problem}</p></div>
       <div data-case-how><h2>{labels.built}</h2><p>{C.role}</p></div>
@@ -465,7 +468,6 @@ function CaseStudyPage({ content, locale, slug }) {
     <section className="section case-learned"><div className="wrap" data-case-contribution>
       <h2>{labels.changed}</h2><p>{C.learned}</p>
       <p>{C.relevance}</p>
-      <p className="record-links">{C.links.map((link) => <SmartLink key={link.href} className="button button-outline" href={link.href} locale={locale}>{link.label}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink>)}</p>
     </div></section>
     <section className="section"><div className="wrap"><SectionHead eyebrow={labels.artifact} title={labels.inspect} intro={C.artifact} id="artifact-title" /><CaseInteraction type={C.interaction} content={content} /></div></section>
     <section className="section case-method"><div className="wrap two-column">

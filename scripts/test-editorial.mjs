@@ -87,6 +87,13 @@ test('case introductions explain why, how, and contribution before technical exh
       const contribution = html.indexOf('data-case-contribution');
       assert.ok(why > 0 && how > why && contribution > how);
       assert.ok(contribution < html.indexOf('id="artifact-title"'));
+      assert.ok(html.indexOf('class="case-resources"') > 0 && html.indexOf('class="case-resources"') < why);
+      if (slug === 'floodabm') {
+        const hero = html.slice(html.indexOf('class="case-hero'), why);
+        assert.match(hero, /937/);
+        assert.match(hero, /52,141/);
+        assert.match(hero, /href="https:\/\/github\.com\/WenyuChiou\/FLOODABM"/);
+      }
       assert.doesNotMatch(html, /In preparation|Research prototype · archived|研究原型 · 已封存|撰寫中|準備釋出/);
     }
     const evaluation = readFileSync(`${prefix}work/human-grounded-llm-evaluation/index.html`, 'utf8');
