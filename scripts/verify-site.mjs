@@ -52,6 +52,8 @@ for (const file of ["index.html", "zh/index.html"]) {
   for (const href of [householdSpending.pdf, householdSpending.code]) {
     if (!caseCard.includes(`href="${href}"`)) errors.push(`${file}: missing source on the household-spending card ${href}`);
   }
+  const listedConferences = [...html.matchAll(/data-conference="([^"]+)"/g)].map((match) => match[1]);
+  if (listedConferences.join() !== "agu26,isdsa,cercat26,agu25,ishc,agu23") errors.push(`${file}: presentations must appear once, newest first`);
   const cv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
   for (const suffix of ["EN", "zh-TW"]) if (!cv.includes(`/assets/Wenyu_Chiou_Academic_CV_${suffix}.pdf`)) errors.push(`${file}: academic CV card needs a ${suffix} PDF link`);
   const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();

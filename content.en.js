@@ -391,12 +391,8 @@ export const EN = {
         }],
       },
       {
-        title: "Conference posters",
-        entries: conferenceEntries("posters", 0),
-      },
-      {
-        title: "Conference talks",
-        entries: conferenceEntries("talks", 0),
+        title: "Conference presentations",
+        entries: conferenceEntries(0),
       },
     ],
   },
