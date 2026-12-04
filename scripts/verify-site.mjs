@@ -47,6 +47,8 @@ for (const file of ["index.html", "zh/index.html"]) {
   if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
   const resumeHref = CONTENT[locale].documents.items[0].href;
   if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
+  const cv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  for (const suffix of ["EN", "zh-TW"]) if (!cv.includes(`/assets/Wenyu_Chiou_Academic_CV_${suffix}.pdf`)) errors.push(`${file}: academic CV card needs a ${suffix} PDF link`);
   const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
   if (["937 human profiles", "52,141 simulated households", "50 runs per", "937 份人類", "52,141 戶", "50 次模擬"].some((value) => visibleCopy.includes(value.toLowerCase()))) errors.push(`${file}: research scale leaked onto homepage`);
   for (const id of ["research", "cv", "projects", "activity", "contact", "act5", "main"]) if (!html.includes(` id="${id}"`)) errors.push(`${file}: missing homepage section ${id}`);
@@ -69,6 +71,14 @@ for (const file of ["index.html", "zh/index.html"]) {
 const recruiterFiles = ["hire/index.html", "zh/hire/index.html"];
 for (const file of recruiterFiles) {
   const html = readFileSync(file, "utf8");
+  const locale = file.startsWith("zh/") ? "zh-TW" : "en";
+  const actions = html.match(/<div class="hire-hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const { contact, documents } = CONTENT[locale];
+  for (const href of [documents.items[0].href, `mailto:${contact.email}`, "#selected-projects"]) {
+    if (!actions.includes(`href="${href}"`)) errors.push(`${file}: missing hire header link ${href}`);
+  }
+  const projects = html.match(/<div class="hire-projects">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  if ((projects.match(/<article /g)?.length ?? 0) !== 3 || !projects.includes(localizedPath("/#household-spending", locale))) errors.push(`${file}: expected three selected projects including the household-spending case`);
   for (const marker of ["hire-role-title", "hire-own-title", "hire-evidence-title", "hire-fit-title", "hire-availability-title", "fit-explorer-title", "hire-contact-title"]) if (!html.includes(marker)) errors.push(`${file}: missing recruiter section ${marker}`);
   if (!html.includes('"@type":"WebPage"') || !html.includes('"@id":"https://wenyuchiou.github.io/#wenyu-chiou"')) errors.push(`${file}: recruiter identity JSON-LD is incomplete`);
   if (!html.includes('/assets/og/recruiter-brief.png')) errors.push(`${file}: missing recruiter social preview`);

@@ -270,7 +270,13 @@ ${cc("aqua w6 mail", "mailto:" + MAIL, "mail", MAIL, t("Internships, research, o
 ${cc("", GHU, "github", "GitHub", "@WenyuChiou")}
 ${cc("iris", LI, "linkedin", "LinkedIn", "in/wenyu-chiou")}
 ${cc("sand w4", SCH, "scholar", "Google Scholar", t("Papers and citations", "論文與引用"))}
-${cc("sun w4", CV_EN, "cv", "CV", t("PDF · English and 中文", "PDF · 英文與中文"))}
+<div class="blk cc sun w4">
+  <span class="bi">${bi("cv", 28)}</span>
+  <div><b>${t("Academic CV", "學術履歷")}</b><div class="btns contact-cv">
+    <a class="btn" href="${CV_EN}" aria-label="${zhPage ? "英文學術履歷 PDF" : "Academic CV in English (PDF)"}">English</a>
+    <a class="btn" href="${CV_ZH}" aria-label="${zhPage ? "繁中學術履歷 PDF" : "Academic CV in Traditional Chinese (PDF)"}">繁中</a>
+  </div></div>
+</div>
 <div class="blk cc w4 photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="900" height="1200" loading="lazy" decoding="async"></div>
 </div></div></section>`;
 
