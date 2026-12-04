@@ -478,8 +478,8 @@ const auditHomepage = async (route, width) => {
     if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-v116.pdf"]')) {
       failures.push(label + ": opening Side Projects did not show the household spending PDF link");
     }
-    const householdCode = await page.$$eval(householdCard + " a", (links) =>
-      links.find((link) => link.textContent.trim().startsWith("GitHub"))?.href);
+    const householdCode = await page.$$eval(householdCard + " .icon-action", (links) =>
+      links.find((link) => link.hostname === "github.com" && link.getAttribute("aria-label"))?.href);
     if (householdCode !== "https://github.com/WenyuChiou/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final") {
       failures.push(label + ": the household spending GitHub button did not link to the pinned project code");
     }

@@ -3,15 +3,14 @@
 const { icon, bi, valley } = require("./lib.cjs");
 const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const conferenceRecords = require("../data/conferences.json");
+const householdSpending = require("../data/household-spending.json");
 
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
 const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", GHU = "https://github.com/WenyuChiou", LI = "https://www.linkedin.com/in/wenyu-chiou", MAIL = "wec324@lehigh.edu";
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, RES = `${A}/Wenyu_Chiou_Industry_Resume_EN.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
+const WRR_PDF = "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111";
 const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
 const FLOOD_CODE = `${GHU}/FLOODABM`;
-const HOUSEHOLD_PAPER = `${A}/household-spending-v116.pdf`;
-const HOUSEHOLD_DEMO = "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/household-spending/";
-const HOUSEHOLD_CODE = `${GHU}/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final`;
 const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
 
 /* locale: "en" | "zh-TW"; résumé link: recruiter documents; repos and year: public snapshots */
@@ -59,9 +58,15 @@ const mqItems = [["Human–water interaction", "人水互動"], ["Decision-makin
 const mq = `<div class="mq" aria-hidden="true"><div>${[0, 1].map(() => mqItems.map(([e, z]) => `<span>${t(e, z)}</span><b>✦</b>`).join("")).join("")}</div></div>`;
 
 /* ---------- research ---------- */
-const rcard = (cls, ch, q, what, cite, mine, btns, ic) => `<article class="blk ${cls} rcard">
+const pdfMark = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M5 2.5h9l5 5v14H5zM14 2.5v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="12" y="16" text-anchor="middle" fill="currentColor" font-size="5.8" font-weight="750">PDF</text>
+</svg>`;
+const resourceLink = (href, label, mark, primary = false) => `<a class="btn icon-action${primary ? " pri" : ""}" href="${href}" aria-label="${label}" title="${label}">${mark}</a>`;
+const findings = (points) => `<div class="mine"><h4>${t("Key findings", "研究發現")}</h4><ul>${points.map(([en, zh]) => `<li>${t(en, zh)}</li>`).join("")}</ul></div>`;
+const rcard = (cls, ch, q, what, cite, points, btns, ic) => `<article class="blk ${cls} rcard">
 <div>${ch}<h3>${q}</h3><p class="what">${what}</p><p class="cite">${cite}</p><div class="btns">${btns}</div></div>
-<div class="mine"><h4>${t("My part", "我做的部分")}</h4><ul>${mine.map(([e, z]) => `<li>${t(e, z)}</li>`).join("")}</ul></div>
+${findings(points)}
 <span class="deco">${icon(ic, 260)}</span></article>`;
 const research = () => `<section id="research"><div class="wrap">
 <p class="eb">01 · ${t("Research", "研究")}</p>
@@ -74,16 +79,22 @@ ${tabs("rs", [
 <div data-panel="rs:papers" class="on">
 ${rcard("sand", chip("Published · Water Resources Research, 2026", "已發表 · Water Resources Research，2026"),
     t("Can LLM agents stand in for households in a human–water simulation?", "在人水系統模擬裡，LLM 代理能扮演家戶嗎？"),
-    t("The paper tests large language models as the decision-making part of a human–water simulation.", "這篇論文測試：把大型語言模型放進人水系統模擬，當成做決定的那一部分，行不行。"),
-    "Yang, Y. C. E., &amp; Chiou, W. (2026). <i>Water Resources Research</i>, 62(6), e2025WR042111.",
-    [["Co-author, second of two authors", "共同作者（兩位作者中的第二作者）"]],
-    `<a class="btn pri" href="${DOI}">${t("Read the paper", "讀論文")}${arr}</a><a class="btn" href="${WRR_CODE}">GitHub${arr}</a><a class="btn" href="${SCH}">${t("Scholar record", "Scholar 紀錄")}</a>`, "robot")}
+    t("A ten-year simulation compares flood decisions made by LLM agents and agents following fixed rules.", "這項十年模擬比較語言模型代理與規則式代理如何應對洪災。"),
+    `Yang, Y. C. E., &amp; Chiou, W. (2026). <i>Water Resources Research</i>, 62(6), <a href="${DOI}">e2025WR042111</a>.`,
+    [
+      ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，語言模型家戶比規則式家戶更逐步地採取防洪措施。"],
+      ["The wording of relocation options and how long agents remembered floods changed the actions they chose.", "搬遷選項的敘述方式，以及代理記得洪災多久，都會影響它們採取的行動。"],
+    ],
+    `${resourceLink(WRR_PDF, zhPage ? "開啟 WRR 出版商 PDF" : "Open the WRR publisher PDF", pdfMark, true)}${resourceLink(WRR_CODE, zhPage ? "在 GitHub 查看 WRR 模型程式" : "WRR model code on GitHub", bi("github", 20))}`, "robot")}
 ${rcard("aqua", chip("In revision · Water Resources Research", "修改中 · Water Resources Research"),
     t("What do household flood choices cost over time?", "家戶面對洪災的選擇，長期下來要付出什麼？"),
-    t("A coupled household and flood-catastrophe model that follows each choice through to flood damage, insurance payouts and out-of-pocket cost. The households here are rule-based agents, not LLM.", "把家戶和洪災巨災模型接在一起，將每個選擇一路追到洪水損失、保險理賠和自付金額。這裡的家戶是規則式代理，不是 LLM。"),
+    t("The Passaic River Basin simulation follows flood losses and insurance for homeowners and renters.", "這項研究模擬 Passaic 河流域屋主和租屋戶的洪災損失與保險理賠。"),
     "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S. Household Flood Adaptation and Financial Outcomes.",
-    [["Designed and fielded the household survey (Passaic River Basin, NJ)", "設計並發放家戶問卷（紐澤西 Passaic 河流域）"], ["Built the pipeline that turns survey answers into agent parameters", "建立把問卷答案轉成代理參數的流程"], ["Built the coupled model, with NFIP premium, payout and deductible rules", "建立耦合模型，含 NFIP 保費、理賠與自負額機制"], ["First author", "第一作者"]],
-    `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a><a class="btn" href="${FLOOD_CODE}">GitHub${arr}</a>`, "env")}
+    [
+      ["Insurance payouts reduced homeowners’ losses the most. Renters reduced their exposure mainly by moving.", "屋主主要靠保險理賠減少損失，租屋戶則主要靠搬遷降低洪災暴露。"],
+      ["In the largest modeled flood, homeowners still lost more after payouts, even though insurance covered a similar share of damage for both groups.", "在模擬中最大的一次洪災，兩組的理賠占損失比例相近，屋主理賠後的損失金額仍較高。"],
+    ],
+    `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a>${resourceLink(FLOOD_CODE, zhPage ? "在 GitHub 查看 FLOODABM 程式" : "FLOODABM code on GitHub", bi("github", 20))}`, "env")}
 </div>
 <div id="research-conferences" class="blk sand cv" data-panel="rs:conferences">
 ${conferenceGroup("Posters", "海報", posters)}
@@ -91,14 +102,15 @@ ${conferenceGroup("Talks", "口頭發表", talks)}
 </div>
 <article id="household-spending" class="blk sand rcard" data-panel="rs:side">
 <div>${chip("Side project · Working paper", "其他專案 · 工作論文")}
-<h3>${t("Simulating U.S. Household Spending Under Population Aging Using Large Language Models", "用大型語言模型模擬美國人口老化下的家戶支出")}</h3>
-<p class="what">${t("I worked with Hongyu Deng to build the AutoResearchAgent harness for a course at Lehigh University. The harness proposed this study’s question and initial plan. We compared simulated spending with U.S. household survey data and tested scenarios for population aging and gasoline price feedback.", "我和 Hongyu Deng 在 Lehigh University 的課程中開發了 AutoResearchAgent Harness。這套工具提出了研究問題和初步計畫。我們用美國家戶調查比對模擬支出，再分析人口老化和汽油價格回饋的情境。")}</p>
+<h3>${t(householdSpending.title, householdSpending.titleZh)}</h3>
+<p class="what">${t("This study started with a question and plan from AutoResearchAgent, a research harness I built with Hongyu Deng for a course at Lehigh University.", "這項研究的問題和初步計畫來自 AutoResearchAgent。我和 Hongyu Deng 在理海大學的課程中一起開發了這套研究工具。")}</p>
 <p class="cite"><a href="${HOUSEHOLD_COURSE}">${t("CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季")}</a></p>
-<div class="btns"><a class="btn pri" href="${HOUSEHOLD_PAPER}">${t("Read the PDF · v116", "閱讀論文 PDF · v116")}${arr}</a><a class="btn" href="${HOUSEHOLD_DEMO}">${t("Interactive presentation", "逐步播放簡報")}</a><a class="btn" href="${HOUSEHOLD_CODE}">GitHub${arr}</a></div></div>
-<div class="mine"><h4>${t("What we found", "研究發現")}</h4><ul>
-<li>${t("The model came close to typical spending in some groups and missed much of the quarter-to-quarter variation.", "模型能重現部分群體的典型支出，但低估了各組的單季波動。")}</li>
-<li>${t("Under the scenarios we tested, a larger share of older households slowed spending growth. Gasoline price feedback added a smaller effect.", "在測試的情境下，老年家戶占比增加會放慢支出成長，油價回饋帶來的影響相對較小。")}</li>
-</ul></div></article>
+<div class="btns">${resourceLink(householdSpending.pdf, zhPage ? "開啟家戶支出論文 v116 PDF" : "Open household spending paper v116 PDF", pdfMark, true)}${resourceLink(householdSpending.code, zhPage ? "在 GitHub 查看家戶支出模擬程式" : "Household spending simulation code on GitHub", bi("github", 20))}<a class="btn" href="${householdSpending.presentation}">${t("Interactive presentation", "逐步播放簡報")}</a></div></div>
+${findings([
+  ["Historical spending levels were close for some groups. The model missed much of the quarterly variation.", "模型接近部分群體的歷史支出水準，但低估了許多單季起伏。"],
+  ["Spending was higher in late 2030 than in late 2025 in all four scenarios. Growth slowed as the share of older households rose.", "在測試情境中，支出到 2030 年仍高於起點，年長家戶占比越高，支出成長越慢。"],
+  ["In the +10-point aging scenario, gasoline price feedback slightly widened the spending gap relative to fixed age shares.", "在年長家戶占比增加 10 個百分點的情境中，汽油價格回饋略微擴大了與固定年齡結構情境的支出差距。"],
+])}</article>
 </div></section>`;
 
 /* ---------- projects ---------- */
