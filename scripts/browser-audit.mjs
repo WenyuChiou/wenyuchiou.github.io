@@ -487,23 +487,27 @@ const auditHomepage = async (route, width) => {
     if (await visible()) failures.push(label + ": household spending stayed visible when switching to Conferences");
     const conference = await page.$eval("#research-conferences", (panel) => ({
       visible: panel.getClientRects().length > 0,
-      records: Array.from(panel.querySelectorAll(".research-record"), (group) =>
-        Array.from(group.querySelectorAll("li[data-conference]"), (record) =>
-          `${record.dataset.conference}:${record.querySelector("time").dateTime}`)),
+      records: Array.from(panel.querySelectorAll("li[data-conference]"), (record) =>
+        `${record.dataset.conference}:${record.querySelector("time").dateTime}`),
+      years: Array.from(panel.querySelectorAll(".research-record h3"), (h) => h.textContent.trim()),
       hasPoster: !!panel.querySelector('a[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
       showsScheduled: /Scheduled poster|已排定海報/.test(panel.querySelector('[data-conference="agu26"]')?.textContent || ""),
       compact: Array.from(panel.querySelectorAll(".research-record")).every((section) =>
         getComputedStyle(section).paddingTop === "0px"),
     }));
     const dateOrder = [
-      ["agu26:2026-12-09", "cercat26:2026-02-05", "agu25:2025-12-18", "agu23:2023-12-11"],
-      ["isdsa:2026-07-28", "ishc:2025-07-19"],
+      "agu26:2026-12-09", "isdsa:2026-07-28", "cercat26:2026-02-05",
+      "agu25:2025-12-18", "ishc:2025-07-19", "agu23:2023-12-11",
     ];
     if (!conference.visible || !conference.hasPoster || !conference.showsScheduled ||
-        JSON.stringify(conference.records) !== JSON.stringify(dateOrder)) {
+        conference.records.join() !== dateOrder.join() || conference.years.join() !== "2026,2025,2023") {
       failures.push(label + ": the conference list did not show the verified posters, talks, dates, and scheduled status");
     }
     if (!conference.compact) failures.push(label + ": conference groups carry the top-level section spacing");
+    if (await page.$('#cv [data-panel="cv:pub"], #cv [data-panel="cv:talk"]') ||
+        !await page.$('#cv a[href="#research-conferences"]')) {
+      failures.push(label + ": experience must link to the single presentations timeline");
+    }
     await page.goto(origin + route + householdCard, { waitUntil: "load" });
     await page.waitForSelector(householdCard, { visible: true, timeout: 4000 }).catch(() => {
       failures.push(label + ": the household spending bookmark did not open the side-project tab");
@@ -542,17 +546,17 @@ const auditHomepageBlockedYear = async (route, width) => {
   await page.close();
 };
 
-/* What the static layout must show: every tab panel, timeline stop and reference card, no control that needs the
+/* What the static layout must show: every tab panel, timeline stop and conference entry, no control that needs the
    homepage script, and (when asked) the two commit maps as loaded pictures. Runs inside the page. */
 const staticLayoutProblems = (withMaps) => {
   const problems = [];
   /* opacity is left out on purpose: the active panels fade in on load */
   const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
-  const content = [...document.querySelectorAll("[data-panel], .tdp, .pkd")];
+  const content = [...document.querySelectorAll("[data-panel], .tdp, [data-conference]")];
   if (content.length < 20) problems.push(`only ${content.length} panels, stops and cards found`);
   const missing = content.filter((el) => !shown(el)).map((el) => el.dataset.panel || el.dataset.td || el.id);
   if (missing.length) problems.push(`content not shown: ${missing.join(", ")}`);
-  const inert = [...document.querySelectorAll(".tabs[data-tabs], .pkx, .ti, .knobs, .a5s")].filter(shown).length;
+  const inert = [...document.querySelectorAll(".tabs[data-tabs], .ti, .knobs, .a5s")].filter(shown).length;
   if (inert) problems.push(`${inert} controls that need the script are still shown`);
   const maps = [...document.querySelectorAll("img.a5f")];
   if (maps.length !== 2 || maps.some((img) => !shown(img))) problems.push("the two static commit maps are not shown");

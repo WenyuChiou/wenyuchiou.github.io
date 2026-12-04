@@ -29,16 +29,6 @@ function openLinkedResearch(){
 openLinkedResearch();
 addEventListener("hashchange",openLinkedResearch);
 
-/* publications, posters and talks: hovering a row, focusing inside it or pressing its Details button shows that row's card */
-$(".pk").forEach(function(pk){var rows=$(".pkr",pk),cards=$(".pkd",pk),stacked=matchMedia("(max-width:980px)");
-/* stacked layout: the card sits under its row, so closing the card above would move the row away from the pointer;
-   there hover does nothing, and after a press or focus the page scrolls by the same amount so the row stays put */
-function show(k,row){var y=row&&row.getBoundingClientRect().top;
-rows.forEach(function(x){var on=x.dataset.pk===k;x.classList.toggle("on",on);one(".pkx",x).setAttribute("aria-pressed",on?"true":"false")});cards.forEach(function(c){c.classList.toggle("on",c.dataset.pk===k)});
-if(row){var d=row.getBoundingClientRect().top-y;if(d)scrollBy({top:d,behavior:"instant"})}}
-rows.forEach(function(x){x.addEventListener("mouseenter",function(){if(!stacked.matches)show(x.dataset.pk)});
-["focusin","click"].forEach(function(ev){x.addEventListener(ev,function(){show(x.dataset.pk,stacked.matches?x:null)})})})});
-
 /* valley: phases, river level, adaptation switch */
 var V=one("#valley"),rng=one("#lv"),sw=one("#adapt"),ring=one(".fig .ring .r1"),ftabs=one('.tabs[data-tabs="ph"]'),ph=0,adapt=false,vt,wt;
 function lvl(){V.style.setProperty("--lv",rng.value);rng.style.setProperty("--lvp",rng.value+"%")}

@@ -184,7 +184,7 @@ test('the homepage collapses tab panels only where its script runs, and the page
     assert.match(flag[0], /DOMContentLoaded[\s\S]*classList\.contains\("js"\)\|\|r\.classList\.remove\("scripted"\)/, 'the mark is withdrawn when the homepage script did not run');
     for (const code of inline) assert.ok(policy.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `${prefix}index.html: inline script is allowed by its hash`);
     assert.doesNotMatch(policy, /'unsafe-inline'/);
-    assert.equal((html.match(/<h3 class="so">/g) || []).length, 4, 'four static labels for the experience panels');
+    assert.equal((html.match(/<h3 class="so">/g) || []).length, 2, 'two static labels for the experience panels');
     assert.equal((html.match(/<b class="so">/g) || []).length, 4, 'four static labels for the research-loop captions');
     assert.deepEqual([...html.matchAll(/ data-td="([a-z]+)"/g)].map(match => match[1]), ['caws', 'phd', 'ra', 'ncdr', 'ms', 'sinica', 'bs'], 'timeline stops are written newest first, the order the static layout shows');
     for (const name of ['dam', 'snake']) assert.match(html, new RegExp(`<img class="a5f" src="/assets/commit-maps/activity-${name}\\.svg" alt="[^"]{20,}" width="1240" height="\\d+" loading="lazy"`));

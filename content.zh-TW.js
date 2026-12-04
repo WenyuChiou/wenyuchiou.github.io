@@ -391,12 +391,8 @@ export const ZH_TW = {
         }],
       },
       {
-        title: "研討會海報",
-        entries: conferenceEntries("posters", 1),
-      },
-      {
-        title: "研討會口頭發表",
-        entries: conferenceEntries("talks", 1),
+        title: "研討會發表",
+        entries: conferenceEntries(1),
       },
     ],
   },

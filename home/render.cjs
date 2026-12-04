@@ -7,7 +7,7 @@ const householdSpending = require("../data/household-spending.json");
 
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
 const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", GHU = "https://github.com/WenyuChiou", LI = "https://www.linkedin.com/in/wenyu-chiou", MAIL = "wec324@lehigh.edu";
-const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, RES = `${A}/Wenyu_Chiou_Industry_Resume_EN.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
+const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
 const WRR_PDF = "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111";
 const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
 const FLOOD_CODE = `${GHU}/FLOODABM`;
@@ -73,7 +73,7 @@ const research = () => `<section id="research"><div class="wrap">
 <div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
 ${tabs("rs", [
   ["papers", `${icon("paper", 18)}${t("Papers", "論文")}`],
-  ["conferences", `${icon("person", 18)}${t("Conferences", "研討會")}`],
+  ["conferences", `${icon("person", 18)}${t("Presentations", "研討會發表")}`],
   ["side", `${icon("board", 18)}${t("Side Projects", "其他專案")}`],
 ], zhPage ? "研究成果" : "Research work")}</div>
 <div data-panel="rs:papers" class="on">
@@ -96,9 +96,8 @@ ${rcard("aqua", chip("In revision · Water Resources Research", "修改中 · Wa
     ],
     `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a>${resourceLink(FLOOD_CODE, zhPage ? "在 GitHub 查看 FLOODABM 程式" : "FLOODABM code on GitHub", bi("github", 20))}`, "env")}
 </div>
-<div id="research-conferences" class="blk sand cv" data-panel="rs:conferences">
-${conferenceGroup("Posters", "海報", posters)}
-${conferenceGroup("Talks", "口頭發表", talks)}
+<div id="research-conferences" class="blk sand" data-panel="rs:conferences">
+${conferenceTimeline}
 </div>
 <article id="household-spending" class="blk sand rcard" data-panel="rs:side">
 <div>${chip("Side project · Working paper", "其他專案 · 工作論文")}
@@ -174,49 +173,23 @@ const cvTabs = {
     ["2020", "Best Undergraduate Student Project and Report in Earth Sciences", "地球科學系最佳大學部專題與報告", "National Central University", "中央大學"],
     ["2020–21", "Undergraduate Student Research Project Grant", "大專學生研究計畫", "National Science and Technology Council, Taiwan", "國科會"]],
 };
-/* Papers and conference contributions. Rows retain the poster preview where the site holds the PDF. */
-const PV = `${A}/previews`, EN = (s) => t(s, s);
 const eventLocale = zhPage ? 1 : 0;
-const eventRows = conferenceRecords.map((record) => ({
-  k: record.id,
-  group: record.group,
-  date: record.date,
-  when: record.dates[eventLocale],
-  kind: record.format[eventLocale],
-  title: record.title,
-  where: record.venue[eventLocale],
-  by: record.authors,
-  note: record.note,
-  links: record.links,
-  ...(record.id === "agu25" ? {
-    href: POSTER,
-    img: ["agu25-poster.webp", 960, 776, "First page of the AGU25 poster", "AGU25 海報第一頁"],
-  } : {}),
-}));
-const posters = eventRows.filter((r) => r.group === "posters");
-const talks = eventRows.filter((r) => r.group === "talks");
-const refs = {
-  pub: [
-    { k: "wrr", when: "2026", kind: "Journal article", title: "Leveraging Large Language Models for Agent-Based Simulation of Human–Water System Interactions", where: "Water Resources Research, 62(6), e2025WR042111", href: DOI,
-      by: "Yang, Y. C. E., &amp; Chiou, W.", note: ["Tests large language models as the decision-making part of a human–water simulation.", "測試把大型語言模型放進人水系統模擬，當成做決定的那一部分。"],
-      links: [["DOI", "DOI", DOI], ["GitHub", "GitHub", WRR_CODE], ["Scholar record", "Scholar 紀錄", SCH]] },
-    { k: "hfa", when: "In revision", kind: "Manuscript", title: "Household Flood Adaptation and Financial Outcomes: A Coupled Human–Flood Modeling Analysis of Homeowners and Renters", where: "Water Resources Research",
-      by: "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S.", note: ["A household agent-based model coupled to catastrophe, insurance and financial mechanics in New Jersey census tracts.", "紐澤西州普查區的家戶代理人模型，與巨災、保險及財務機制耦合。"],
-      links: [["Read the case", "看案例", `${base}work/floodabm/`], ["GitHub", "GitHub", FLOOD_CODE]] },
-    ...posters,
-  ],
-  talk: talks,
-};
-const conferenceGroup = (en, zh, entries) => `<section class="research-record">
-<h3>${t(en, zh)}</h3><ul>
-${entries.map((r) => `<li class="ln" data-conference="${r.k}"><time datetime="${r.date}">${EN(r.when)}</time><div>
-<b>${EN(r.title)}</b><span>${EN(r.kind)} · ${EN(r.where)}</span>
-${r.links.length ? `<div class="btns">${r.links.map(([e, z, href]) => `<a class="btn sm" href="${href}">${t(e, z)}${arr}</a>`).join("")}</div>` : ""}
-</div></li>`).join("\n")}
-</ul></section>`;
-const refRow = (r, i) => `<div class="ln pkr${i ? "" : " on"}" data-pk="${r.k}" style="order:${i * 2}"><time>${EN(r.when)}</time><div><b>${r.href ? `<a href="${r.href}">${EN(r.title)}</a>` : EN(r.title)}</b><span>${EN(`${r.kind} · ${r.where}`)}</span></div><button class="pkx" type="button" aria-pressed="${!i}" aria-controls="pk-${r.k}">${t("Details", "細節")}</button></div>`;
-const refCard = (r, i) => `<div class="pkd${i ? "" : " on"}" id="pk-${r.k}" data-pk="${r.k}" style="order:${i * 2 + 1}">${r.img ? `<a class="pki" href="${r.href}"><img src="${PV}/${r.img[0]}" alt="${zhPage ? r.img[4] : r.img[3]}" width="${r.img[1]}" height="${r.img[2]}" loading="lazy" decoding="async"><span>${t("Open the PDF", "打開 PDF")}${arr}</span></a>` : ""}<p class="pkk">${EN(r.kind)}<i>${EN(r.when)}</i></p><p class="pkt">${EN(r.title)}</p>${r.by ? `<p class="pkb">${EN(r.by)}</p>` : ""}<p class="pkw">${EN(r.where)}</p>${r.note ? `<p class="pkn">${t(...r.note)}</p>` : ""}${r.links.length ? `<div class="btns">${r.links.map(([e, z, h]) => `<a class="btn sm" href="${h}">${t(e, z)}${arr}</a>`).join("")}</div>` : ""}</div>`;
-const refPanel = (k) => `<div class="pk"><div class="pkl">${refs[k].map(refRow).join("")}<p class="pkh">${t("Hover over a row, or press Details, to see more.", "滑過一列或按「細節」，看更多資訊。")}</p></div><div class="pkv">${refs[k].map(refCard).join("")}</div></div>`;
+const events = conferenceRecords.toSorted((left, right) => right.date.localeCompare(left.date));
+const eventYears = [...new Set(events.map(({ date }) => date.slice(0, 4)))];
+const eventLinks = (links) => links.map(([en, zh, href]) =>
+  href.endsWith(".pdf")
+    ? resourceLink(href, zhPage ? zh : en, pdfMark)
+    : `<a class="btn sm" href="${href}">${t(en, zh)}${arr}</a>`
+).join("");
+const conferenceTimeline = eventYears.map((year) => `<section class="research-record">
+  <h3>${year}</h3>
+  <ol>${events.filter(({ date }) => date.startsWith(year)).map((event) => `<li data-conference="${event.id}">
+    <p class="event-date"><time datetime="${event.date}">${event.dates[eventLocale]}</time> · ${event.format[eventLocale]}</p>
+    <h4 lang="en">${event.title}</h4>
+    <p class="event-venue">${event.venue[eventLocale]}</p>
+    <div class="btns">${eventLinks(event.links)}</div>
+  </li>`).join("")}</ol>
+</section>`).join("\n");
 /* the path: study and research on one time axis, every entry from cv/academic.html */
 const Y0 = 2017.35, Y1 = 2027.1, NOW = 2026.86, px = (y) => (y - Y0) / (Y1 - Y0) * 100;
 const pathItems = [
@@ -245,16 +218,16 @@ ${lane(0, "Study", "學歷")}${lane(1, "Research", "研究")}</div>
 <div class="td">${order.slice().reverse().map((k) => pathItems.find((x) => x.k === k)).map((x) => `<div class="tdp${x.k === "caws" ? " on" : ""}" data-td="${x.k}"><div><time>${t(...x.when)}</time><h3>${t(...x.role)}</h3><p>${t(...x.place)}</p>${x.links.length ? `<div class="btns">${x.links.map(([ic, e, z, h]) => `<a class="btn sm" href="${h}">${icon(ic, 16)}${t(e, z)}</a>`).join("")}</div>` : ""}</div>
 <ul>${x.pts.map(([e, z]) => `<li>${t(e, z)}</li>`).join("")}</ul></div>`).join("")}</div>`;
 /* .so = shown only in the static layout (no script), where the tab bar is hidden and every panel is open; .jo = a hint that only makes sense with the script */
-const cvLabels = { path: t("Path", "經歷"), pub: t("Publications &amp; posters", "論文與海報"), talk: t("Talks", "發表"), award: t("Awards", "獎項") };
+const cvLabels = { path: t("Path", "經歷"), award: t("Awards", "獎項") };
 const cvLabel = (k) => `<h3 class="so">${cvLabels[k]}</h3>`;
 const cv = `<section id="cv"><div class="wrap">
 <p class="eb">02 · ${t("Experience", "經歷")}</p>
 <div class="sec-h"><div><h2>${t(`Field hydrology first, then ${em("agents")}`, `先跑野外水文，再做${em("代理")}`)}</h2><p class="sub">${t("Isotopes at a reservoir, groundwater on a coast, climate ensembles, then households and floods.", "從水庫的同位素、海岸的地下水、氣候模式系集，到家戶與洪災。")}<span class="jo">${t(" Pick a stop.", "點一站看看。")}</span></p></div></div>
 <div class="blk sand cv"><div class="cvh">${tabs("cv", Object.entries(cvLabels), zhPage ? "經歷分頁" : "Experience sections")}</div>
 <div data-panel="cv:path" class="on">${cvLabel("path")}${pathPanel}</div>
-${["pub", "talk"].map((k) => `<div data-panel="cv:${k}">${cvLabel(k)}${refPanel(k)}</div>`).join("")}
 <div data-panel="cv:award">${cvLabel("award")}${cvTabs.award.map((r) => ln(...r)).join("")}</div>
-<div class="cvd"><span>${t("Full CV", "完整履歷")}</span><div class="btns"><a class="btn pri" href="${CV_EN}">${icon("paper", 18)}${t("Academic CV · PDF", "學術履歷 · PDF（英文）")}</a><a class="btn" href="${CV_ZH}">${icon("paper", 18)}${t("中文版 · PDF", "學術履歷 · PDF（中文）")}</a><a class="btn" href="${RES}">${icon("paper", 18)}${t("Industry résumé · PDF", "業界履歷 · PDF")}</a></div></div>
+<div class="cvd"><span>${t("Full CV", "完整履歷")}</span><div class="btns"><a class="btn pri" href="${CV_EN}">${icon("paper", 18)}${t("Academic CV · PDF", "學術履歷 · PDF（英文）")}</a><a class="btn" href="${CV_ZH}">${icon("paper", 18)}${t("中文版 · PDF", "學術履歷 · PDF（中文）")}</a><a class="btn" href="${resumeHref}">${icon("paper", 18)}${t("AI résumé · PDF", "AI 研究履歷 · PDF")}</a></div></div>
+<p class="cv-publications"><a href="#research-conferences">${t("Conference presentations", "研討會發表")}</a><a href="${base}publications/">${t("Full research record", "完整研究紀錄")}</a></p>
 </div></div></section>`;
 
 /* ---------- activity ---------- */
