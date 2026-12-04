@@ -142,6 +142,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .rcard h3{font:600 clamp(26px,3.1vw,44px)/1.06 var(--display);letter-spacing:-.035em;margin:20px 0 16px;text-wrap:balance}html[data-lang=zh] .rcard h3{letter-spacing:0;line-height:1.25}
 .rcard .what{font-size:18px;line-height:1.55;max-width:32em}.rcard .cite{margin-top:14px;font:400 13px var(--mono);color:var(--fg2)}
 .rcard .btns{margin-top:28px}
+.rcard .icon-action{width:48px;flex:0 0 48px;justify-content:center;padding:0}
+.rcard .icon-action:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .research-record{padding-top:0}
 .research-record+.research-record{margin-top:24px}
 .research-record h3{margin:0 0 8px;font:600 20px var(--display)}

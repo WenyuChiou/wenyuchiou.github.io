@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { SEO } from "../seo.js";
 import { CONTENT, PAGE_DEFINITIONS, localizedPath } from "../content.js";
+import householdSpending from "../data/household-spending.json" with { type: "json" };
 
 const errors = [];
 const githubData = JSON.parse(readFileSync("data/github.json", "utf8"));
@@ -47,6 +48,10 @@ for (const file of ["index.html", "zh/index.html"]) {
   if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
   const resumeHref = CONTENT[locale].documents.items[0].href;
   if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
+  const caseCard = html.match(/<article id="household-spending"[\s\S]*?<\/article>/)?.[0] ?? "";
+  for (const href of [householdSpending.pdf, householdSpending.code]) {
+    if (!caseCard.includes(`href="${href}"`)) errors.push(`${file}: missing source on the household-spending card ${href}`);
+  }
   const cv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
   for (const suffix of ["EN", "zh-TW"]) if (!cv.includes(`/assets/Wenyu_Chiou_Academic_CV_${suffix}.pdf`)) errors.push(`${file}: academic CV card needs a ${suffix} PDF link`);
   const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
@@ -68,6 +73,13 @@ for (const file of ["index.html", "zh/index.html"]) {
   else if (year && days.at(-1)[0] > year.days.at(-1)[0]) errors.push(`${file}: the homepage's commit data is newer than assets/commit-maps/year.json`);
   if (!/connect-src [^;]*https:\/\/raw\.githubusercontent\.com\/WenyuChiou\/wenyuchiou\.github\.io\/standalone-portfolio\/assets\/commit-maps\/year\.json[ ;]/.test(html)) errors.push(`${file}: the homepage policy does not allow reading the daily commit data`);
 }
+for (const file of ["publications/index.html", "zh/publications/index.html"]) {
+  const html = readFileSync(file, "utf8");
+  for (const href of [householdSpending.pdf, householdSpending.code]) {
+    if (!html.includes(`href="${href}"`)) errors.push(`${file}: missing working-paper source ${href}`);
+  }
+}
+
 const recruiterFiles = ["hire/index.html", "zh/hire/index.html"];
 for (const file of recruiterFiles) {
   const html = readFileSync(file, "utf8");

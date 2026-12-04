@@ -1,0 +1,9 @@
+{
+  "title": "Simulating U.S. Household Spending Under Population Aging Using Large Language Models",
+  "titleZh": "用大型語言模型模擬美國人口老化下的家戶支出",
+  "citation": "Chiou, W., & Deng, H.",
+  "year": "2026",
+  "pdf": "/assets/household-spending-v116.pdf",
+  "code": "https://github.com/WenyuChiou/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final",
+  "presentation": "https://wenyuchiou.github.io/AutoResearchAgent/stage-3/household-spending/"
+}
