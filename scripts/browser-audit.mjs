@@ -756,9 +756,19 @@ try {
 
   for (const route of ["/", "/zh/"]) {
     const page = await openPage(route, { width: 1440, height: 1000, deviceScaleFactor: 1 });
-    const expectedSocialHrefs = ["https://github.com/WenyuChiou", "https://www.linkedin.com/in/wenyu-chiou", "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", "mailto:wec324@lehigh.edu", "#cv"];
+    const expectedSocialHrefs = ["https://github.com/WenyuChiou", "https://www.linkedin.com/in/wenyu-chiou", "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", "mailto:wec324@lehigh.edu"];
     const socialLinks = await page.$$eval(".hero .links .ib", (links) => links.map((link) => ({ href: link.getAttribute("href"), name: link.textContent.trim(), title: link.title, width: link.getBoundingClientRect().width, height: link.getBoundingClientRect().height })));
-    if (socialLinks.length !== 5 || socialLinks.some((link, index) => link.href !== expectedSocialHrefs[index] || !link.name || !link.title || link.width < 44 || link.height < 44)) failures.push(`${route}: Hero social links are incomplete, misordered, unlabeled, or undersized: ${JSON.stringify(socialLinks)}`);
+    if (socialLinks.length !== expectedSocialHrefs.length || socialLinks.some((link, index) => link.href !== expectedSocialHrefs[index] || !link.name || !link.title || link.width < 44 || link.height < 44)) failures.push(`${route}: Hero social links are incomplete, misordered, unlabeled, or undersized: ${JSON.stringify(socialLinks)}`);
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+    const mobileActions = await page.$$eval(".hero-actions a", (links) => links.map((link) => {
+      const { width, height, top, bottom } = link.getBoundingClientRect();
+      return { href: link.getAttribute("href"), name: link.textContent.trim(), width, height, top, bottom, viewportHeight: window.innerHeight };
+    }));
+    const expectedActions = [`${route}work/`, "/assets/Wenyu_Chiou_AI_Research_Resume.pdf"];
+    if (mobileActions.length !== expectedActions.length || mobileActions.some((link, index) =>
+      link.href !== expectedActions[index] || !link.name || link.width < 44 || link.height < 44 || link.top < 0 || link.bottom > link.viewportHeight)) {
+      failures.push(`${route}: homepage actions must be labeled, tappable, and within the first mobile viewport: ${JSON.stringify(mobileActions)}`);
+    }
     const removed = await page.evaluate(() => [".hero-media", ".hero-social-link", ".flagship", ".repo-preview", ".curated-note", "[data-provenance-island]", ".theme-button", ".menu-button", ".work-dropdown", ".navigator-launch", ".article-preview-list", ".article-byline"].filter((selector) => document.querySelector(selector)));
     if (removed.length) failures.push(`${route}: retired homepage elements are still present: ${removed.join(", ")}`);
     await page.close();
