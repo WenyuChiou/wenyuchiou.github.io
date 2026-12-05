@@ -459,6 +459,32 @@ const auditHomepage = async (route, width) => {
   for (const problem of problems) failures.push(`${label}: ${problem}`);
   if (offHost.length) failures.push(`${label}: homepage requested hosts other than the local server: ${offHost.join(", ")}`);
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  const contributionPanel = "#projects details.prh";
+  const contributionSummary = contributionPanel + " > summary";
+  if (await page.$eval(contributionPanel, (panel) => panel.open)) {
+    failures.push(label + ": external contributions should start collapsed");
+  }
+  await page.click(contributionSummary);
+  const contributionLayout = await page.$eval(contributionPanel, (panel) => {
+    const bounds = panel.getBoundingClientRect();
+    const summary = panel.querySelector("summary").getBoundingClientRect();
+    const cards = panel.querySelector(".ptm").getBoundingClientRect();
+    return {
+      open: panel.open,
+      belowSummary: cards.top >= summary.bottom - 1,
+      fillsWidth: Math.abs(cards.left - bounds.left) <= 1 && Math.abs(cards.right - bounds.right) <= 1,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      widths: Math.round(cards.width) + "/" + Math.round(bounds.width) + "px",
+    };
+  });
+  if (!contributionLayout.open || !contributionLayout.belowSummary || !contributionLayout.fillsWidth || contributionLayout.overflow) {
+    failures.push(label + ": expanded contribution cards must fill the width below the summary without horizontal overflow (" + contributionLayout.widths + ")");
+  }
+  await page.click(contributionSummary);
+  if (await page.$eval(contributionPanel, (panel) => panel.open)) {
+    failures.push(label + ": clicking the summary did not collapse external contributions");
+  }
+
   const researchTabs = '[data-tabs="rs"]';
   const householdCard = "#household-spending";
   const tabOrder = await page.$$eval(researchTabs + " button", (buttons) => buttons.map((button) => button.dataset.k).join(","));
