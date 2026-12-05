@@ -7,8 +7,9 @@ import householdSpending from "../data/household-spending.json" with { type: "js
 
 const errors = [];
 const githubData = JSON.parse(readFileSync("data/github.json", "utf8"));
-const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "academic-writing-skills", "zotero-skills", "research-hub", "codex-delegate", "agent-board", "agent-collab-skills"];
-for (const name of HOME_REPOS) if (!Number.isInteger(githubData.repositories[name]?.stars)) errors.push(`data/github.json: no star count for ${name}`);
+const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "research-hub"];
+const ALL_REPOS = Object.keys(githubData.repositories);
+for (const name of ALL_REPOS) if (!Number.isInteger(githubData.repositories[name].stars)) errors.push(`data/github.json: no star count for ${name}`);
 const year = existsSync("assets/commit-maps/year.json") ? JSON.parse(readFileSync("assets/commit-maps/year.json", "utf8")) : null;
 if (!year || year.days?.length !== 365 || year.days.some(([date, count]) => !/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isInteger(count) || count < 0)) errors.push("assets/commit-maps/year.json: expected 365 [date, count] days");
 for (const file of ["assets/commit-maps/activity-dam.svg", "assets/commit-maps/activity-snake.svg"]) if (!existsSync(file) || !readFileSync(file, "utf8").startsWith("<svg")) errors.push(`${file}: missing or not an SVG`);
@@ -52,6 +53,9 @@ for (const file of ["index.html", "zh/index.html"]) {
   for (const href of [householdSpending.pdf, householdSpending.code]) {
     if (!caseCard.includes(`href="${href}"`)) errors.push(`${file}: missing source on the household-spending card ${href}`);
   }
+  const tileNames = [...html.matchAll(/class="tl5 tile[^"]*" data-r="([^"]+)"/g)].map((match) => match[1]);
+  if (tileNames.join() !== HOME_REPOS.join()) errors.push(`${file}: unexpected homepage open-source highlights`);
+  if (!html.includes(`href="${localizedPath("/work/#open-source", locale)}"`)) errors.push(`${file}: missing full open-source list link`);
   const listedConferences = [...html.matchAll(/data-conference="([^"]+)"/g)].map((match) => match[1]);
   if (listedConferences.join() !== "agu26,isdsa,cercat26,agu25,ishc,agu23") errors.push(`${file}: presentations must appear once, newest first`);
   const cv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
@@ -80,6 +84,12 @@ for (const file of ["publications/index.html", "zh/publications/index.html"]) {
   for (const href of [householdSpending.pdf, householdSpending.code]) {
     if (!html.includes(`href="${href}"`)) errors.push(`${file}: missing working-paper source ${href}`);
   }
+}
+
+for (const file of ["work/index.html", "zh/work/index.html"]) {
+  const html = readFileSync(file, "utf8");
+  const repositories = [...html.matchAll(/data-repo-key="([^"]+)"/g)].map((match) => match[1]);
+  if (repositories.sort().join() !== ALL_REPOS.toSorted().join()) errors.push(`${file}: the open-source list must cover all tracked repositories`);
 }
 
 const recruiterFiles = ["hire/index.html", "zh/hire/index.html"];

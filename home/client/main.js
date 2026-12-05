@@ -45,16 +45,6 @@ sw.addEventListener("click",function(){stopV();setAdapt(!adapt);wet()});
 phase(0);
 if(ST)ftabs.pick(2);else if(!RM)vt=setInterval(function(){ftabs.pick((ph+1)%4)},4600);
 
-/* workflow steps light up in turn; a step highlights its repo */
-var fb=$("#flow button"),fi=0,ft,rows=$(".tile");
-function flow(i){fb.forEach(function(b,j){b.classList.toggle("live",i===j)});var rr=i<0?"":fb[i].dataset.r;rows.forEach(function(x){x.classList.toggle("hl",!!rr&&x.dataset.r===rr)})}
-fb.forEach(function(b,i){b.addEventListener("click",function(){clearInterval(ft);flow(i)})});
-["pointerenter","focusin"].forEach(function(ev){one("#flow").addEventListener(ev,function(){clearInterval(ft)})});
-if(ST)flow(1);else if(!RM)ft=setInterval(function(){flow(fi);fi=(fi+1)%fb.length},2100);
-
-/* project list filter */
-one('.tabs[data-tabs="pj"]').addEventListener("pick",function(e){var k=e.detail.k,n=0;rows.forEach(function(x){var g=x.dataset.g,show=k==="all"||g.indexOf(k)>-1;x.classList.toggle("hide",!show);if(show&&e.detail.user){x.style.animation="none";x.offsetWidth;x.style.animation="pin .6s var(--ease) "+(n++*45)+"ms both"}});});
-
 /* reveal: blur-in once, then hand the element back to its own transitions */
 var rvs=$(".hero .intro>*,.fig,.mq,section .eb,section h2,.sub,section .tabs[data-tabs],section .blk,.cvd");
 rvs.forEach(function(el){el.classList.add("rv")});

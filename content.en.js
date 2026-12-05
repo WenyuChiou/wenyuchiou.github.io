@@ -266,8 +266,9 @@ export const EN = {
   openSource: {
     eyebrow: "AI research workflow and open source",
     title: "Research tools and a learning path, maintained in public",
-    intro: "These repositories support research workflows, multi-agent coordination, and multilingual learning. Star and fork counts come from a GitHub snapshot that is refreshed daily and reviewed before it is published.",
+    intro: "Find a learning roadmap, research tools, and ways to coordinate agents.",
     fieldLabels: { audience: "For", problem: "Solves", contribution: "My part", start: "Start here" },
+    detailsLabel: "Project details",
     repos: [
       { name: "awesome-agentic-ai-zh", key: "awesome-agentic-ai-zh", desc: "Maintained trilingual roadmap for agentic AI, with automated cross-language checks.", href: "https://github.com/WenyuChiou/awesome-agentic-ai-zh",
         audience: "Learners moving from AI agent basics to building reliable systems", problem: "Scattered links with no order from concepts to practice", contribution: "Maintain the roadmap and its checks that keep three language versions in sync",
@@ -284,6 +285,9 @@ export const EN = {
       { name: "codex-delegate", key: "codex-delegate", desc: "Cross-platform delegation wrapper that verifies completion from repository state.", href: "https://github.com/WenyuChiou/codex-delegate",
         audience: "Claude Code users who hand coding work to Codex CLI", problem: "Delegated runs without a result record or a review step", contribution: "Maintain the wrapper scripts and the result contract with tests",
         start: { label: "Read the core pattern", href: "https://github.com/WenyuChiou/codex-delegate#core-pattern" } },
+      { name: "academic-writing-skills", key: "academic-writing-skills", desc: "Writing and peer-review skills for academic manuscripts.", href: "https://github.com/WenyuChiou/academic-writing-skills", start: { label: "Open repository", href: "https://github.com/WenyuChiou/academic-writing-skills" } },
+      { name: "zotero-skills", key: "zotero-skills", desc: "Find, organize, and update Zotero references with an agent.", href: "https://github.com/WenyuChiou/zotero-skills", start: { label: "Open repository", href: "https://github.com/WenyuChiou/zotero-skills" } },
+      { name: "agent-board", key: "agent-board", desc: "See what each local agent is doing and which one needs your input.", href: "https://github.com/WenyuChiou/agent-board", start: { label: "Open repository", href: "https://github.com/WenyuChiou/agent-board" } },
     ],
   },
   talksPreview: {
