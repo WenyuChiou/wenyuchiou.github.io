@@ -11,9 +11,9 @@ export const ZH_TW = {
   name: "邱文昱 Wenyu Chiou",
   initials: "WC",
   nav: [
-    { id: "work", label: "專案作品", href: "/work/" },
-    { id: "research", label: "研究計畫", href: "/research/" },
-    { id: "publications", label: "著作與演講", href: "/publications/" },
+    { id: "work", label: "作品", href: "/work/" },
+    { id: "research", label: "研究", href: "/research/" },
+    { id: "publications", label: "著作與發表", href: "/publications/" },
     { id: "hire", label: "招募摘要", href: "/hire/" },
     { id: "about", label: "關於我", href: "/about/" },
   ],
@@ -487,12 +487,6 @@ export const ZH_TW = {
     email: "wec324@lehigh.edu",
     workAuth: "",
     recruiterLink: "查看招募摘要",
-    links: [
-      { label: "GitHub", href: "https://github.com/WenyuChiou" },
-      { label: "LinkedIn", href: "https://www.linkedin.com/in/wenyu-chiou" },
-      { label: "Google Scholar", href: "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en" },
-      { label: "ORCID", href: "https://orcid.org/0009-0005-8006-1288" },
-    ],
   },
   footer: {
     line: "以人類行為證據為基礎的 LLM 評估 · 代理治理 · 行為模擬",

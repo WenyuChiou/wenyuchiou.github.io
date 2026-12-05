@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { CONTENT, PAGE_DEFINITIONS } from '../content.js';
+import profileLinks from '../data/profile-links.json' with { type: 'json' };
 import { NAVIGATOR_INDEX } from '../navigator-data.js';
 import { LEGACY_REDIRECTS } from '../seo.js';
 import { GUIDE_EVIDENCE } from '../guide-evidence.js';
@@ -17,11 +18,10 @@ test('homepage tile colours keep their text at 4.5:1 or better for every star co
   }
 });
 
-test('both locales keep three primary destinations and two application contexts', () => {
+test('both locales keep four primary destinations and two application contexts', () => {
   for (const content of Object.values(CONTENT)) {
-    assert.deepEqual(content.nav.map(item => item.id), ['work', 'research', 'about']);
+    assert.deepEqual(content.nav.map(item => item.href), ['/work/', '/research/', '/publications/', '/about/']);
     assert.equal(content.editorial.contexts.length, 2);
-    assert.equal(content.editorial.researchLinks.length, 2);
     assert.equal(content.hero.primary.href, '#selected-work');
     assert.equal(content.hero.secondary.href, '#decision-provenance');
     assert.doesNotMatch(JSON.stringify(content.hero), /937|52,141|\bCPT\b/);
@@ -47,6 +47,24 @@ test('the homepage is complete without JavaScript and loads only its own stylesh
     assert.match(html, /href="\/editorial\.css\?v=[a-f0-9]+"/);
     assert.match(html, /href="\/assets\/home\/inner\.css\?v=[a-f0-9]{8}"/);
     assert.doesNotMatch(html, /home\.css|class="theme-button/);
+  }
+});
+
+test('the homepage and About show all public profiles in both languages', () => {
+  const profiles = Object.values(profileLinks);
+  assert.deepEqual(profiles.map(({ label }) => label), ['GitHub', 'LinkedIn', 'Google Scholar', 'ORCID', 'Threads']);
+  for (const prefix of ['', 'zh/']) {
+    for (const page of ['index.html', 'about/index.html']) {
+      const file = prefix + page;
+      const html = readFileSync(file, 'utf8');
+      const contact = html.match(/<section id="contact"[\s\S]*?<\/section>/)?.[0] ?? '';
+      const links = [...contact.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+      for (const { label, href } of profiles) {
+        const matches = links.filter(([, url]) => url.replaceAll('&amp;', '&') === href);
+        assert.equal(matches.length, 1, file + ': one matching link to ' + label + ' (' + href + ')');
+        assert.ok(matches[0][2].includes(label), file + ': visible label for ' + label);
+      }
+    }
   }
 });
 

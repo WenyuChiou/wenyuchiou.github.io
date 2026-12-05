@@ -4,9 +4,10 @@ const { icon, bi, valley } = require("./lib.cjs");
 const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const conferenceRecords = require("../data/conferences.json");
 const householdSpending = require("../data/household-spending.json");
+const { github, linkedin, scholar, orcid, threads } = require("../data/profile-links.json");
 
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
-const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", GHU = "https://github.com/WenyuChiou", LI = "https://www.linkedin.com/in/wenyu-chiou", MAIL = "wec324@lehigh.edu";
+const DOI = "https://doi.org/10.1029/2025WR042111", SCH = scholar.href, GHU = github.href, LI = linkedin.href, MAIL = "wec324@lehigh.edu";
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
 const WRR_PDF = "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111";
 const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
@@ -14,7 +15,7 @@ const FLOOD_CODE = `${GHU}/FLOODABM`;
 const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
 
 /* locale: "en" | "zh-TW"; résumé link: recruiter documents; repos and year: public snapshots */
-function renderHome({ locale, resumeHref, repos: site, year: YEAR }) {
+function renderHome({ locale, nav, menuLabel, resumeHref, repos: site, year: YEAR }) {
 const zhPage = locale === "zh-TW", lang = zhPage ? "zh" : "en", base = zhPage ? "/zh/" : "/";
 const t = (en, zh) => `<span class="${lang}">${zhPage ? zh : en}</span>`;
 const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span>`;
@@ -24,7 +25,7 @@ const starsOf = (r) => { const v = site.repositories[r] && site.repositories[r].
 const asOf = site.checkedAt.slice(0, 10);
 
 /* ---------- hero ---------- */
-const links = [["github", "GitHub", GHU], ["linkedin", "LinkedIn", LI], ["scholar", "Google Scholar", SCH], ["mail", "Email", "mailto:" + MAIL]];
+const links = [["github", github.label, GHU], ["linkedin", linkedin.label, LI], ["scholar", scholar.label, SCH], ["mail", "Email", "mailto:" + MAIL]];
 const phases = [
   ["Ask", "問", "It starts with a survey: what would your household do before the next flood?", "從問卷開始：下一次淹水前，你家會怎麼做？", "Household survey I designed and fielded", "問卷由我設計、發放"],
   ["Decide", "決定", "Agents carry those choices into the model: adapt, insure, or wait.", "代理把這些選擇帶進模型：調適、買保險，或先等等。", "Rule-based agents in FLOODABM · LLM agents in the WRR paper", "FLOODABM 用規則式代理 · WRR 論文用 LLM 代理"],
@@ -240,27 +241,30 @@ const contact = `<section id="contact"><div class="wrap">
 <div class="sec-h"><h2>${t(`Say ${em("hello")}`, `${em("聊聊")}吧`)}</h2></div>
 <div class="cgrid">
 ${cc("aqua w6 mail", "mailto:" + MAIL, "mail", MAIL, t("Internships, research, or the tools", "實習、研究，或這些工具"))}
-${cc("", GHU, "github", "GitHub", "@WenyuChiou")}
-${cc("iris", LI, "linkedin", "LinkedIn", "in/wenyu-chiou")}
-${cc("sand w4", SCH, "scholar", "Google Scholar", t("Papers and citations", "論文與引用"))}
-<div class="blk cc sun w4">
+${cc("", GHU, "github", github.label, "@WenyuChiou")}
+${cc("iris", LI, "linkedin", linkedin.label, "in/wenyu-chiou")}
+${cc("sand w4", SCH, "scholar", scholar.label, t("Papers and citations", "論文與引用"))}
+${cc("w4", orcid.href, "person", orcid.label, "0009-0005-8006-1288")}
+${cc("iris w4", threads.href, "board", threads.label, "@wenyu_chiou")}
+<div class="blk cc sun w6">
   <span class="bi">${bi("cv", 28)}</span>
   <div><b>${t("Academic CV", "學術履歷")}</b><div class="btns contact-cv">
     <a class="btn" href="${CV_EN}" aria-label="${zhPage ? "英文學術履歷 PDF" : "Academic CV in English (PDF)"}">English</a>
     <a class="btn" href="${CV_ZH}" aria-label="${zhPage ? "繁中學術履歷 PDF" : "Academic CV in Traditional Chinese (PDF)"}">繁中</a>
   </div></div>
 </div>
-<div class="blk cc w4 photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="900" height="1200" loading="lazy" decoding="async"></div>
+<div class="blk cc w6 photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="900" height="1200" loading="lazy" decoding="async"></div>
 </div></div></section>`;
 
 /* links that leave the site open in a new tab without handing over the referrer, the same as on the inner pages */
 const offSite = (html) => html.replace(/<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"([^>]*)>/g, (m, a, u, b) => /\btarget=/.test(a + b) || u.startsWith("https://wenyuchiou.github.io/") ? m : `<a${a}href="${u}"${b} target="_blank" rel="noopener noreferrer">`);
-const inner = [["work/", "Work", "專案作品"], ["research/", "Research notes", "研究計畫"], ["publications/", "Publications & talks", "著作與演講"], ["hire/", "Recruiter brief", "招募摘要"], ["about/", "About", "關於我"]];
+const primaryLinks = nav.map(({ href, label }) => `<a href="${base}${href.slice(1)}">${label}</a>`).join("");
+const footerLinks = [["#cv", "Experience", "經歷"], ["#activity", "Activity", "動態"], ["#contact", "Contact", "聯絡"], [`${base}hire/`, "Recruiter brief", "招募摘要"]];
 return offSite(`<a class="skip" href="#main">${zhPage ? "跳至主要內容" : "Skip to content"}</a>
 <svg id="under" aria-hidden="true"></svg>
-<header class="nav"><a class="brand" href="#top" aria-label="${zhPage ? "回到頁首" : "Top"}">WC</a><nav aria-label="${zhPage ? "頁面區塊" : "Sections"}"><span class="ind"></span><a href="#research">${t("Research", "研究")}</a><a href="#cv">${t("Experience", "經歷")}</a><a href="#projects">${t("Projects", "專案")}</a><a href="#activity">${t("Activity", "動態")}</a><a href="#contact">${t("Contact", "聯絡")}</a></nav><a id="lang" href="${zhPage ? "/" : "/zh/"}" hreflang="${zhPage ? "en" : "zh-Hant-TW"}" lang="${zhPage ? "en" : "zh-Hant-TW"}" aria-label="${zhPage ? "Switch to English" : "切換到繁體中文"}">${zhPage ? "EN" : "中文"}</a></header>
+<header class="nav"><a class="brand" href="#top" aria-label="${zhPage ? "回到頁首" : "Top"}">WC</a><nav aria-label="${zhPage ? "主要導覽" : "Primary"}"><div class="home-nav-links">${primaryLinks}</div><details class="home-menu"><summary>${menuLabel}</summary><div class="home-menu-panel">${primaryLinks}</div></details></nav><a id="lang" href="${zhPage ? "/" : "/zh/"}" hreflang="${zhPage ? "en" : "zh-Hant-TW"}" lang="${zhPage ? "en" : "zh-Hant-TW"}" aria-label="${zhPage ? "Switch to English" : "切換到繁體中文"}">${zhPage ? "EN" : "中文"}</a></header>
 <main id="main">${hero}${mq}${research()}${cv}${projects}${activity}${contact}</main>
-<footer><div class="wrap"><nav aria-label="${zhPage ? "其他頁面" : "More pages"}">${inner.map(([p, e, z]) => `<a href="${base}${p}">${zhPage ? z : e}</a>`).join("")}</nav><p>© 2026 Wenyu Chiou · ${t("Design method: unslop by Damir Sokolovsky (CC BY 4.0)", "設計方法：Damir Sokolovsky 的 unslop（CC BY 4.0）")}</p></div></footer>`);
+<footer><div class="wrap"><nav aria-label="${zhPage ? "其他頁面" : "More pages"}">${footerLinks.map(([href, en, zh]) => `<a href="${href}">${zhPage ? zh : en}</a>`).join("")}</nav><p>© 2026 Wenyu Chiou · ${t("Design method: unslop by Damir Sokolovsky (CC BY 4.0)", "設計方法：Damir Sokolovsky 的 unslop（CC BY 4.0）")}</p></div></footer>`);
 }
 
 module.exports = { renderHome };

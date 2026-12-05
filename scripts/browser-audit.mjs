@@ -207,6 +207,34 @@ const auditWorkDropdown = async (route) => {
   await mobile.close();
 };
 
+const auditWorkLocaleBookmark = async (width) => {
+  const page = await openPage("/", { width, height: 844, deviceScaleFactor: 1 });
+  try {
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    const followLink = async (selector) => {
+      await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click(selector)]);
+    };
+    await followLink('a[href="/work/#open-source"]');
+    for (const expected of ["/zh/work/#open-source", "/work/#open-source"]) {
+      if (width === 390) await page.click(".menu-button");
+      await followLink(".locale-link");
+      const state = await page.evaluate(() => {
+        const heading = document.getElementById("oss-title")?.getBoundingClientRect();
+        const header = document.querySelector(".site-header").getBoundingClientRect();
+        return {
+          path: location.pathname + location.hash,
+          headingInView: Boolean(heading && heading.top >= header.bottom && heading.bottom <= innerHeight),
+        };
+      });
+      if (state.path !== expected || !state.headingInView) {
+        failures.push(`Work locale bookmark at ${width}px: expected ${expected} with heading in view, got ${state.path} (heading in view: ${state.headingInView})`);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+};
+
 const auditPortfolioNavigator = async (route, query, expectedPath) => {
   const page = await openPage(route, { width: 390, height: 844, deviceScaleFactor: 1 });
   const launchVisible = await page.$eval(".navigator-launch", (button) => {
@@ -459,6 +487,23 @@ const auditHomepage = async (route, width) => {
   for (const problem of problems) failures.push(`${label}: ${problem}`);
   if (offHost.length) failures.push(`${label}: homepage requested hosts other than the local server: ${offHost.join(", ")}`);
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  const narrowMenu = width <= 480;
+  if (narrowMenu) await page.click(".home-menu > summary");
+  const navigationSelector = narrowMenu ? ".home-menu-panel a" : ".home-nav-links a";
+  const primaryLinks = await page.$$eval(navigationSelector, (links) => links.map((link) => {
+    const { width, height } = link.getBoundingClientRect();
+    return { path: new URL(link.href).pathname, usable: width >= 44 && height >= 44 };
+  }));
+  const expectedPaths = ["work", "research", "publications", "about"].map((part) => route + part + "/");
+  if (primaryLinks.map(({ path }) => path).join() !== expectedPaths.join() || primaryLinks.some(({ usable }) => !usable)) {
+    failures.push(`${label}: homepage primary destinations are incomplete or undersized`);
+  }
+  if (narrowMenu) {
+    await page.focus(navigationSelector);
+    await page.keyboard.press("Escape");
+    const menuClosed = await page.$eval(".home-menu", (menu) => !menu.open && document.activeElement === menu.querySelector("summary"));
+    if (!menuClosed) failures.push(`${label}: Escape did not close the homepage menu and restore focus`);
+  }
   const contributionPanel = "#projects details.prh";
   const contributionSummary = contributionPanel + " > summary";
   if (await page.$eval(contributionPanel, (panel) => panel.open)) {
@@ -530,6 +575,9 @@ const auditHomepage = async (route, width) => {
       failures.push(label + ": the conference list did not show the verified posters, talks, dates, and scheduled status");
     }
     if (!conference.compact) failures.push(label + ": conference groups carry the top-level section spacing");
+    if (await page.$eval("a#lang", (link) => new URL(link.href).hash) !== "#research-conferences") {
+      failures.push(label + ": language switch lost the panel selected with the keyboard");
+    }
     if (await page.$('#cv [data-panel="cv:pub"], #cv [data-panel="cv:talk"]') ||
         !await page.$('#cv a[href="#research-conferences"]')) {
       failures.push(label + ": experience must link to the single presentations timeline");
@@ -539,11 +587,20 @@ const auditHomepage = async (route, width) => {
       failures.push(label + ": the household spending bookmark did not open the side-project tab");
     });
   }
-  const langPath = await page.$eval("a#lang", (link) => new URL(link.href).pathname);
-  if (langPath !== otherRoute) failures.push(`${label}: a#lang points to ${langPath}, expected ${otherRoute}`);
+  const target = otherRoute + householdCard;
+  const langPath = await page.$eval("a#lang", (link) => link.getAttribute("href"));
+  if (langPath !== target) failures.push(`${label}: a#lang points to ${langPath}, expected ${target}`);
   const [navigation] = await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click("a#lang")]);
-  const landed = new URL(page.url()).pathname;
-  if (landed !== otherRoute || !navigation || navigation.status() !== 200) failures.push(`${label}: a#lang landed on ${landed} (HTTP ${navigation?.status()}), expected ${otherRoute}`);
+  const landed = new URL(page.url());
+  const visibleAfterSwitch = await page.waitForFunction((selector) => {
+    const card = document.querySelector(selector);
+    const header = document.querySelector("header.nav").getBoundingClientRect();
+    const bounds = card.getBoundingClientRect();
+    return bounds.height > 0 && bounds.top >= header.bottom && bounds.top < window.innerHeight;
+  }, { timeout: 4000 }, householdCard).catch(() => null);
+  if (landed.pathname + landed.hash !== target || navigation?.status() !== 200 || !visibleAfterSwitch) {
+    failures.push(`${label}: switching language did not keep the household spending project visible at ${target}`);
+  }
   await page.close();
 };
 
@@ -766,6 +823,7 @@ try {
     }
     await page.close();
   }
+  for (const width of [390, 1440]) await auditWorkLocaleBookmark(width);
   await auditWebMcp("/about/", 3);
   await auditWebMcp("/zh/about/", 3);
   for (const prefix of ["", "/zh"]) for (const slug of ["human-grounded-llm-evaluation", "floodabm"]) {
