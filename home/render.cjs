@@ -4,9 +4,10 @@ const { icon, bi, valley } = require("./lib.cjs");
 const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const conferenceRecords = require("../data/conferences.json");
 const householdSpending = require("../data/household-spending.json");
+const { github, linkedin, scholar, orcid, threads } = require("../data/profile-links.json");
 
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
-const DOI = "https://doi.org/10.1029/2025WR042111", SCH = "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", GHU = "https://github.com/WenyuChiou", LI = "https://www.linkedin.com/in/wenyu-chiou", MAIL = "wec324@lehigh.edu";
+const DOI = "https://doi.org/10.1029/2025WR042111", SCH = scholar.href, GHU = github.href, LI = linkedin.href, MAIL = "wec324@lehigh.edu";
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
 const WRR_PDF = "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111";
 const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
@@ -24,7 +25,7 @@ const starsOf = (r) => { const v = site.repositories[r] && site.repositories[r].
 const asOf = site.checkedAt.slice(0, 10);
 
 /* ---------- hero ---------- */
-const links = [["github", "GitHub", GHU], ["linkedin", "LinkedIn", LI], ["scholar", "Google Scholar", SCH], ["mail", "Email", "mailto:" + MAIL]];
+const links = [["github", github.label, GHU], ["linkedin", linkedin.label, LI], ["scholar", scholar.label, SCH], ["mail", "Email", "mailto:" + MAIL]];
 const phases = [
   ["Ask", "問", "It starts with a survey: what would your household do before the next flood?", "從問卷開始：下一次淹水前，你家會怎麼做？", "Household survey I designed and fielded", "問卷由我設計、發放"],
   ["Decide", "決定", "Agents carry those choices into the model: adapt, insure, or wait.", "代理把這些選擇帶進模型：調適、買保險，或先等等。", "Rule-based agents in FLOODABM · LLM agents in the WRR paper", "FLOODABM 用規則式代理 · WRR 論文用 LLM 代理"],
@@ -240,17 +241,19 @@ const contact = `<section id="contact"><div class="wrap">
 <div class="sec-h"><h2>${t(`Say ${em("hello")}`, `${em("聊聊")}吧`)}</h2></div>
 <div class="cgrid">
 ${cc("aqua w6 mail", "mailto:" + MAIL, "mail", MAIL, t("Internships, research, or the tools", "實習、研究，或這些工具"))}
-${cc("", GHU, "github", "GitHub", "@WenyuChiou")}
-${cc("iris", LI, "linkedin", "LinkedIn", "in/wenyu-chiou")}
-${cc("sand w4", SCH, "scholar", "Google Scholar", t("Papers and citations", "論文與引用"))}
-<div class="blk cc sun w4">
+${cc("", GHU, "github", github.label, "@WenyuChiou")}
+${cc("iris", LI, "linkedin", linkedin.label, "in/wenyu-chiou")}
+${cc("sand w4", SCH, "scholar", scholar.label, t("Papers and citations", "論文與引用"))}
+${cc("w4", orcid.href, "person", orcid.label, "0009-0005-8006-1288")}
+${cc("iris w4", threads.href, "board", threads.label, "@wenyu_chiou")}
+<div class="blk cc sun w6">
   <span class="bi">${bi("cv", 28)}</span>
   <div><b>${t("Academic CV", "學術履歷")}</b><div class="btns contact-cv">
     <a class="btn" href="${CV_EN}" aria-label="${zhPage ? "英文學術履歷 PDF" : "Academic CV in English (PDF)"}">English</a>
     <a class="btn" href="${CV_ZH}" aria-label="${zhPage ? "繁中學術履歷 PDF" : "Academic CV in Traditional Chinese (PDF)"}">繁中</a>
   </div></div>
 </div>
-<div class="blk cc w4 photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="900" height="1200" loading="lazy" decoding="async"></div>
+<div class="blk cc w6 photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="900" height="1200" loading="lazy" decoding="async"></div>
 </div></div></section>`;
 
 /* links that leave the site open in a new tab without handing over the referrer, the same as on the inner pages */

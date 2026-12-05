@@ -3,12 +3,20 @@ import { ZH_TW } from "./content.zh-TW.js";
 import { FEATURE_CONTENT } from "./feature-content.js";
 import { EDITORIAL } from "./editorial-content.js";
 import { GUIDE_COPY } from "./portfolio-guide-data.js";
+import profileLinks from "./data/profile-links.json" with { type: "json" };
 
 function composeContent(base, feature) {
   const editorial = EDITORIAL[base.locale];
   const { articlesNav, ...verifiedFeatures } = feature;
   const nav = base.nav.filter(({ id }) => ["work", "research", "publications", "about"].includes(id));
-  return { ...base, ...verifiedFeatures, nav, editorial, navigator: { ...base.navigator, ...GUIDE_COPY[base.locale] } };
+  return {
+    ...base,
+    ...verifiedFeatures,
+    nav,
+    editorial,
+    contact: { ...base.contact, links: Object.values(profileLinks) },
+    navigator: { ...base.navigator, ...GUIDE_COPY[base.locale] },
+  };
 }
 
 export const CONTENT = {
