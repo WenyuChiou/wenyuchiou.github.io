@@ -207,6 +207,34 @@ const auditWorkDropdown = async (route) => {
   await mobile.close();
 };
 
+const auditWorkLocaleBookmark = async (width) => {
+  const page = await openPage("/", { width, height: 844, deviceScaleFactor: 1 });
+  try {
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    const followLink = async (selector) => {
+      await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click(selector)]);
+    };
+    await followLink('a[href="/work/#open-source"]');
+    for (const expected of ["/zh/work/#open-source", "/work/#open-source"]) {
+      if (width === 390) await page.click(".menu-button");
+      await followLink(".locale-link");
+      const state = await page.evaluate(() => {
+        const heading = document.getElementById("oss-title")?.getBoundingClientRect();
+        const header = document.querySelector(".site-header").getBoundingClientRect();
+        return {
+          path: location.pathname + location.hash,
+          headingInView: Boolean(heading && heading.top >= header.bottom && heading.bottom <= innerHeight),
+        };
+      });
+      if (state.path !== expected || !state.headingInView) {
+        failures.push(`Work locale bookmark at ${width}px: expected ${expected} with heading in view, got ${state.path} (heading in view: ${state.headingInView})`);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+};
+
 const auditPortfolioNavigator = async (route, query, expectedPath) => {
   const page = await openPage(route, { width: 390, height: 844, deviceScaleFactor: 1 });
   const launchVisible = await page.$eval(".navigator-launch", (button) => {
@@ -476,6 +504,32 @@ const auditHomepage = async (route, width) => {
     const menuClosed = await page.$eval(".home-menu", (menu) => !menu.open && document.activeElement === menu.querySelector("summary"));
     if (!menuClosed) failures.push(`${label}: Escape did not close the homepage menu and restore focus`);
   }
+  const contributionPanel = "#projects details.prh";
+  const contributionSummary = contributionPanel + " > summary";
+  if (await page.$eval(contributionPanel, (panel) => panel.open)) {
+    failures.push(label + ": external contributions should start collapsed");
+  }
+  await page.click(contributionSummary);
+  const contributionLayout = await page.$eval(contributionPanel, (panel) => {
+    const bounds = panel.getBoundingClientRect();
+    const summary = panel.querySelector("summary").getBoundingClientRect();
+    const cards = panel.querySelector(".ptm").getBoundingClientRect();
+    return {
+      open: panel.open,
+      belowSummary: cards.top >= summary.bottom - 1,
+      fillsWidth: Math.abs(cards.left - bounds.left) <= 1 && Math.abs(cards.right - bounds.right) <= 1,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      widths: Math.round(cards.width) + "/" + Math.round(bounds.width) + "px",
+    };
+  });
+  if (!contributionLayout.open || !contributionLayout.belowSummary || !contributionLayout.fillsWidth || contributionLayout.overflow) {
+    failures.push(label + ": expanded contribution cards must fill the width below the summary without horizontal overflow (" + contributionLayout.widths + ")");
+  }
+  await page.click(contributionSummary);
+  if (await page.$eval(contributionPanel, (panel) => panel.open)) {
+    failures.push(label + ": clicking the summary did not collapse external contributions");
+  }
+
   const researchTabs = '[data-tabs="rs"]';
   const householdCard = "#household-spending";
   const tabOrder = await page.$$eval(researchTabs + " button", (buttons) => buttons.map((button) => button.dataset.k).join(","));
@@ -769,6 +823,7 @@ try {
     }
     await page.close();
   }
+  for (const width of [390, 1440]) await auditWorkLocaleBookmark(width);
   await auditWebMcp("/about/", 3);
   await auditWebMcp("/zh/about/", 3);
   for (const prefix of ["", "/zh"]) for (const slug of ["human-grounded-llm-evaluation", "floodabm"]) {

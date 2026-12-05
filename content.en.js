@@ -486,12 +486,6 @@ export const EN = {
     email: "wec324@lehigh.edu",
     workAuth: "",
     recruiterLink: "View recruiter brief",
-    links: [
-      { label: "GitHub", href: "https://github.com/WenyuChiou" },
-      { label: "LinkedIn", href: "https://www.linkedin.com/in/wenyu-chiou" },
-      { label: "Google Scholar", href: "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en" },
-      { label: "ORCID", href: "https://orcid.org/0009-0005-8006-1288" },
-    ],
   },
   footer: {
     line: "Human-grounded LLM evaluation · governed agents · behavioral simulation",

@@ -486,12 +486,6 @@ export const ZH_TW = {
     email: "wec324@lehigh.edu",
     workAuth: "",
     recruiterLink: "查看招募摘要",
-    links: [
-      { label: "GitHub", href: "https://github.com/WenyuChiou" },
-      { label: "LinkedIn", href: "https://www.linkedin.com/in/wenyu-chiou" },
-      { label: "Google Scholar", href: "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en" },
-      { label: "ORCID", href: "https://orcid.org/0009-0005-8006-1288" },
-    ],
   },
   footer: {
     line: "以人類行為證據為基礎的 LLM 評估 · 代理治理 · 行為模擬",
