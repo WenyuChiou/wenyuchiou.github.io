@@ -20,7 +20,7 @@
 @container (max-width:200px){.tl5 .ds{font-size:13px}.tl5 .ic1{display:none}}@container (max-width:150px){.tile .ds{display:none}}
 .tmn{margin-top:14px;font:400 13px/1.5 var(--mono);color:var(--mut)}
 .project-more{margin-top:16px}
-.prh{margin-top:28px;border-top:1px solid var(--line);padding-top:8px}
+details.prh{display:block;margin-top:28px;border-top:1px solid var(--line);padding-top:8px}
 .prh summary{cursor:pointer;min-height:44px;padding:10px 0;font:600 16px var(--body)}
 .prh .ptm{margin-top:12px}
 .tile.t1 .sn b{font-size:clamp(32px,5vw,64px)}

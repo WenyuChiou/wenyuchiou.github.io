@@ -105,6 +105,17 @@ if (root) {
   } else {
     const menu = root.querySelector(".menu-button");
     const navigation = root.querySelector("#primary-navigation");
+    const workLocaleLink = page === "work" ? navigation?.querySelector(".locale-link") : null;
+    if (workLocaleLink) {
+      const counterpart = workLocaleLink.getAttribute("href");
+      const syncWorkBookmark = () => {
+        const bookmark = window.location.hash === "#open-source" ? "#open-source" : "";
+        workLocaleLink.setAttribute("href", counterpart + bookmark);
+      };
+      syncWorkBookmark();
+      window.addEventListener("hashchange", syncWorkBookmark);
+    }
+
     menu?.addEventListener("click", () => {
       const open = navigation?.classList.toggle("is-open") || false;
       menu.setAttribute("aria-expanded", String(open));
