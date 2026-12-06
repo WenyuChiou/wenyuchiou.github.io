@@ -21,6 +21,7 @@ import {
   Linkedin,
   Mail,
   Menu,
+  Presentation,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -33,7 +34,9 @@ import { CONTENT, counterpartPath, localizedPath } from "./content.js";
 import githubData from "./data/github.json";
 import { FIT_ROLE_PRESETS } from "./fit-data.js";
 import { ProvenanceIsland } from "./features/provenance/island.jsx";
+import workLinks from "./work-links.cjs";
 
+const { workLinkKind, pdfOutline } = workLinks;
 const isExternal = (href) => /^(https?:)?\/\//.test(href);
 const lp = (href, locale) => (href.startsWith("/assets/") ? href : href.startsWith("/") ? localizedPath(href, locale) : href);
 const CASE_ROLE_LABELS = {
@@ -53,6 +56,29 @@ function SmartLink({ href, locale, children, className, download = false, title,
     <a className={className} href={resolved} download={download || undefined} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} title={title} data-provenance-case={provenanceCase || undefined}>
       {children}
     </a>
+  );
+}
+
+function WorkResourceLink({ link, locale, workTitle }) {
+  const kind = workLinkKind(link);
+  if (kind === "pdf" || kind === "github") {
+    return (
+      <SmartLink className="icon-button resource-icon" href={link.href} locale={locale} title={link.label}>
+        {kind === "github" ? <Github aria-hidden="true" size={20} /> : (
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={pdfOutline} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <text x="12" y="16" textAnchor="middle" fill="currentColor" fontSize="5.8" fontWeight="750">PDF</text>
+          </svg>
+        )}
+        <span className="sr-only">{workTitle ? `${link.label} · ${workTitle}` : link.label}</span>
+      </SmartLink>
+    );
+  }
+  const Icon = kind === "slides" ? Presentation : ArrowUpRight;
+  return (
+    <SmartLink className="text-link" href={link.href} locale={locale}>
+      {link.label}<Icon aria-hidden="true" size={16} />
+    </SmartLink>
   );
 }
 
@@ -211,8 +237,8 @@ function FlagshipCards({ content, locale }) {
           </dl>
           <p className="flagship-links">
             <SmartLink className="text-link flagship-case-link" href={item.href} locale={locale}>{content.labels.details}<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink>
-            {repository ? <SmartLink className="text-link" href={repository.href} locale={locale}>GitHub<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink> : null}
-            {source ? <span className="flagship-source"><span>{E.sourceLabel}</span><SmartLink className="text-link" href={source.href} locale={locale}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></span> : null}
+            {repository ? <WorkResourceLink link={repository} locale={locale} workTitle={item.title} /> : null}
+            {source ? <span className="flagship-source"><span>{E.sourceLabel}</span><WorkResourceLink link={source} locale={locale} workTitle={item.title} /></span> : null}
           </p>
           <details className={`flagship-entry case-${role}`} name="selected-work-projects">
             <summary className="flagship-trigger"><span>{E.expandLabel}</span><ChevronDown className="flagship-chevron" aria-hidden="true" size={18} /></summary>
@@ -351,7 +377,37 @@ function ResearchPage({ content, locale }) {
 
 function PublicationsPage({ content, locale }) {
   const P = content.publicationsPage;
-  return <><PageHero eyebrow={P.eyebrow} title={P.title} intro={P.intro} /><div className="wrap publication-groups">{P.groups.map((group, groupIndex) => <section className="publication-group" key={group.title} aria-labelledby={`pub-group-${groupIndex}`}><h2 id={`pub-group-${groupIndex}`}>{group.title}</h2><ol>{group.entries.map((entry) => <li key={entry.title}><span className="record-year">{entry.year}</span><article><p className="status-label">{entry.status}</p><h3>{entry.title}</h3><p>{entry.citation}</p>{entry.links.length ? <p className="record-links">{entry.links.map((link) => <SmartLink key={link.href} className="text-link" href={link.href} locale={locale}>{link.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p> : null}</article></li>)}</ol></section>)}</div><Contact content={content} /></>;
+  const groups = P.groups.filter((group) => group.entries.length);
+  return (
+    <>
+      <PageHero eyebrow={P.eyebrow} title={P.title} intro={P.intro} />
+      <div className="wrap publication-groups">
+        {groups.map((group, groupIndex) => (
+          <section className="publication-group" key={group.title} aria-labelledby={`pub-group-${groupIndex}`}>
+            <h2 id={`pub-group-${groupIndex}`}>{group.title}</h2>
+            <ol>
+              {group.entries.map((entry) => (
+                <li key={entry.id} data-work={entry.id}>
+                  <span className="record-year">{entry.year}</span>
+                  <article>
+                    {entry.status && <p className="status-label">{entry.status}</p>}
+                    <h3>{entry.title}</h3>
+                    {entry.citation && <p>{entry.citation}</p>}
+                    {entry.links.length > 0 && (
+                      <p className="record-links">
+                        {entry.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={entry.title} />)}
+                      </p>
+                    )}
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+      <Contact content={content} />
+    </>
+  );
 }
 
 function AboutPage({ content, locale }) {
@@ -460,7 +516,7 @@ function CaseStudyPage({ content, locale, slug }) {
       <h1>{C.title}</h1>
       <p className="case-lede">{C.lede}</p>
       <ul>{C.scale.map((item) => <li key={item}>{item}</li>)}</ul>
-      <p className="case-resources">{C.links.map((link) => <SmartLink key={link.href} className="text-link" href={link.href} locale={locale}>{link.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p>
+      <p className="case-resources">{C.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={C.title} />)}</p>
     </header>
     <section className="section case-overview"><div className="wrap two-column">
       <div data-case-why><h2>{labels.why}</h2><p>{C.problem}</p></div>

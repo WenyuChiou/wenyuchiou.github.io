@@ -18,14 +18,15 @@ tb.pick=function(k,user){var b=bs.filter(function(x){return x.dataset.k===String
 
 /* Keep the selected research panel available in both languages. */
 var researchTabs=one('.tabs[data-tabs="rs"]');
-var researchBookmarks={"#research":"papers","#research-conferences":"conferences","#household-spending":"side"};
+var researchBookmarks={"#research":"papers","#research-conferences":"conferences","#side-projects":"side"};
 var otherLocale=one("#lang"),otherHomepage=otherLocale.getAttribute("href");
 var sectionBookmarks=new Set(["#cv","#projects","#activity","#contact"]);
 function syncBookmark(){
-  var hash=location.hash,key=researchBookmarks[hash];
+  var hash=location.hash,target=doc.getElementById(hash.slice(1));
+  var panel=target?.closest('[data-panel^="rs:"]');
+  var key=researchBookmarks[hash]||panel?.dataset.panel.slice(3);
   otherLocale.setAttribute("href",otherHomepage+(key||sectionBookmarks.has(hash)?hash:""));
-  if(!key)return;
-  var target=doc.getElementById(hash.slice(1));
+  if(!key||!target)return;
   researchTabs.pick(key);
   requestAnimationFrame(function(){
     if(!target.getClientRects().length)return;

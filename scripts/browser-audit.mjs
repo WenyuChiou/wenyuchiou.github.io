@@ -8,6 +8,7 @@ import { DEPLOYMENT_CONFIG } from "../deployment-config.mjs";
 import { SEO } from "../seo.js";
 import { auditEditorialInteractions } from "./audit-editorial-interactions.mjs";
 import { auditPortfolioGuide } from "./audit-portfolio-guide.mjs";
+import conferenceRecords from "../data/conferences.json" with { type: "json" };
 
 const root = process.cwd();
 const browserCandidates = [process.env.CHROME_PATH, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe", process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Google", "Chrome", "Application", "chrome.exe") : null, "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium"].filter(Boolean);
@@ -300,6 +301,54 @@ const auditRecruiterFitExplorer = async (route, role, jobDescription, expectedPa
   await page.close();
 };
 
+const auditPublicationIcons = async (route, width) => {
+  const page = await browser.newPage();
+  const label = `${route} at ${width}px`;
+  try {
+    await page.setViewport({ width, height: 844, deviceScaleFactor: 1 });
+    await page.goto(origin + route, { waitUntil: "load" });
+    const pdf = 'li[data-work="household-spending"] a.resource-icon[href="/assets/household-spending-v116.pdf"]';
+    const resources = await page.evaluate(() => {
+      const icons = Array.from(document.querySelectorAll(".record-links .resource-icon"), (link) => {
+        const { width, height } = link.getBoundingClientRect();
+        return { width, height, name: link.querySelector(".sr-only")?.textContent, hasIcon: !!link.querySelector('svg[aria-hidden="true"]') };
+      });
+      const study = document.querySelector('li[data-work="household-spending"]');
+      const slides = study?.querySelector('a[href="https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a"]');
+      return {
+        icons,
+        hasStudyRepository: !!study?.querySelector('a.resource-icon[href^="https://github.com/WenyuChiou/AutoResearchAgent/"]'),
+        hasPoster: !!document.querySelector('li[data-work="agu25"] a.resource-icon[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
+        hasLabeledSlides: !!slides?.textContent.trim(),
+        fits: document.documentElement.scrollWidth <= window.innerWidth,
+      };
+    });
+    if (!resources.hasStudyRepository || !resources.hasPoster || !resources.hasLabeledSlides || !resources.fits ||
+        resources.icons.some(({ width, height, name, hasIcon }) => width < 44 || height < 44 || !name || !hasIcon)) {
+      failures.push(`${label}: research resources need reachable icon links with names, a labeled presentation, and no overflow`);
+    }
+    if (!await page.$(pdf)) {
+      failures.push(`${label}: missing the study PDF icon`);
+    } else {
+      await page.focus(pdf);
+      const active = await page.$eval(pdf, (link) => link === document.activeElement && getComputedStyle(link).outlineStyle !== "none");
+      if (!active) failures.push(`${label}: the PDF icon needs a visible keyboard focus state`);
+      if (route === "/publications/" && width === 1440) {
+        const response = page.waitForResponse(origin + "/assets/household-spending-v116.pdf", { timeout: 8000 });
+        const [result] = await Promise.all([response, page.keyboard.press("Enter")]);
+        if (result.status() !== 200) failures.push(`${label}: activating the PDF icon did not load the PDF`);
+      }
+    }
+    await page.goto(origin + route.replace("publications/", "work/floodabm/"), { waitUntil: "load" });
+    const caseIcons = await page.$$eval(".case-resources a.resource-icon", (links) => links.map((link) => link.getAttribute("href")));
+    if (!caseIcons.includes("https://github.com/WenyuChiou/FLOODABM") || !caseIcons.includes("/assets/AGU2025_poster_Wenyu_Chiou.pdf")) {
+      failures.push(`${label}: the FLOODABM case needs GitHub and poster PDF icons`);
+    }
+  } finally {
+    await page.close();
+  }
+};
+
 const auditWebMcp = async (route, expectedToolCount) => {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
@@ -538,7 +587,7 @@ const auditHomepage = async (route, width) => {
   } else {
     const visible = () => page.$eval(householdCard, (card) => card.getClientRects().length > 0);
     if (await visible()) failures.push(label + ": household spending is visible under Papers");
-    const paperCode = await page.$$eval('[data-panel="rs:papers"] .rcard a', (links) =>
+    const paperCode = await page.$$eval("#wrr-llm-flood .icon-action, #flood-abm .icon-action", (links) =>
       links.filter((link) => link.hostname === "github.com").map((link) => link.pathname).sort());
     if (paperCode.join(",") !== "/WenyuChiou/FLOODABM,/ethanyang28/LLM_ABM_Flood") {
       failures.push(label + ": the two papers must link to their respective GitHub repositories");
@@ -554,6 +603,19 @@ const auditHomepage = async (route, width) => {
     if (householdCode !== "https://github.com/WenyuChiou/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final") {
       failures.push(label + ": the household spending GitHub button did not link to the pinned project code");
     }
+    const householdResources = await page.$eval(householdCard, (card) => ({
+      icons: Array.from(card.querySelectorAll(".icon-action"), (link) => ({
+        name: link.getAttribute("aria-label"),
+        width: link.getBoundingClientRect().width,
+        height: link.getBoundingClientRect().height,
+      })),
+      hasPreprint: !!card.querySelector('a[href="https://www.alphaxiv.org/abs/2612.llm-household-spending-aging"]'),
+      hasPresentation: !!card.querySelector('a[href="https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a"]'),
+    }));
+    if (householdResources.icons.length !== 2 || householdResources.icons.some(({ name, width, height }) => !name || width < 44 || height < 44) ||
+        !householdResources.hasPreprint || !householdResources.hasPresentation) {
+      failures.push(label + ": the household spending card needs labeled PDF and GitHub icons and the released preprint and presentation links");
+    }
     await page.keyboard.press("ArrowLeft");
     if (await visible()) failures.push(label + ": household spending stayed visible when switching to Conferences");
     const conference = await page.$eval("#research-conferences", (panel) => ({
@@ -562,16 +624,16 @@ const auditHomepage = async (route, width) => {
         `${record.dataset.conference}:${record.querySelector("time").dateTime}`),
       years: Array.from(panel.querySelectorAll(".research-record h3"), (h) => h.textContent.trim()),
       hasPoster: !!panel.querySelector('a[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
-      showsScheduled: /Scheduled poster|已排定海報/.test(panel.querySelector('[data-conference="agu26"]')?.textContent || ""),
+      formats: Array.from(panel.querySelectorAll("li[data-conference] .event-date"), (date) => date.textContent),
       compact: Array.from(panel.querySelectorAll(".research-record")).every((section) =>
         getComputedStyle(section).paddingTop === "0px"),
     }));
-    const dateOrder = [
-      "agu26:2026-12-09", "isdsa:2026-07-28", "cercat26:2026-02-05",
-      "agu25:2025-12-18", "ishc:2025-07-19", "agu23:2023-12-11",
-    ];
-    if (!conference.visible || !conference.hasPoster || !conference.showsScheduled ||
-        conference.records.join() !== dateOrder.join() || conference.years.join() !== "2026,2025,2023") {
+    const sorted = conferenceRecords.toSorted((left, right) => right.date.localeCompare(left.date));
+    const dateOrder = sorted.map(({ id, date }) => `${id}:${date}`);
+    const years = [...new Set(sorted.map(({ date }) => date.slice(0, 4)))];
+    const language = route.startsWith("/zh/") ? 1 : 0;
+    if (!conference.visible || !conference.hasPoster || sorted.some(({ format }, index) => !conference.formats[index]?.includes(format[language])) ||
+        conference.records.join() !== dateOrder.join() || conference.years.join() !== years.join()) {
       failures.push(label + ": the conference list did not show the verified posters, talks, dates, and scheduled status");
     }
     if (!conference.compact) failures.push(label + ": conference groups carry the top-level section spacing");
@@ -823,7 +885,10 @@ try {
     }
     await page.close();
   }
-  for (const width of [390, 1440]) await auditWorkLocaleBookmark(width);
+  for (const width of [390, 1440]) {
+    await auditWorkLocaleBookmark(width);
+    for (const route of ["/publications/", "/zh/publications/"]) await auditPublicationIcons(route, width);
+  }
   await auditWebMcp("/about/", 3);
   await auditWebMcp("/zh/about/", 3);
   for (const prefix of ["", "/zh"]) for (const slug of ["human-grounded-llm-evaluation", "floodabm"]) {

@@ -1,0 +1,12 @@
+import records from "./data/research-works.json" with { type: "json" };
+
+export function workEntries(category, language) {
+  return records.filter((record) => record.category === category).map((record) => ({
+    id: record.id,
+    year: record.year,
+    status: record.status[language],
+    title: record.title,
+    citation: record.citation,
+    links: record.links.map(({ href, label, kind }) => ({ href, label: label[language], kind })),
+  }));
+}

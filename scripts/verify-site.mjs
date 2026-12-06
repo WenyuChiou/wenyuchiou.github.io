@@ -3,9 +3,16 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { SEO } from "../seo.js";
 import { CONTENT, PAGE_DEFINITIONS, localizedPath } from "../content.js";
-import householdSpending from "../data/household-spending.json" with { type: "json" };
+import researchWorks from "../data/research-works.json" with { type: "json" };
+import conferences from "../data/conferences.json" with { type: "json" };
 
 const errors = [];
+const workIds = [...researchWorks, ...conferences].map(({ id }) => id);
+if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
+  errors.push("work and conference IDs must be unique and use lowercase letters, digits, and hyphens");
+}
+const conferenceOrder = conferences.toSorted((left, right) => right.date.localeCompare(left.date)).map(({ id }) => id);
+const renderedWorkHref = (href, locale) => (href.startsWith("/") && !href.startsWith("/assets/") ? localizedPath(href, locale) : href).replaceAll("&", "&amp;");
 const githubData = JSON.parse(readFileSync("data/github.json", "utf8"));
 const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "research-hub"];
 const ALL_REPOS = Object.keys(githubData.repositories);
@@ -49,15 +56,22 @@ for (const file of ["index.html", "zh/index.html"]) {
   if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
   const resumeHref = CONTENT[locale].documents.items[0].href;
   if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
-  const caseCard = html.match(/<article id="household-spending"[\s\S]*?<\/article>/)?.[0] ?? "";
-  for (const href of [householdSpending.pdf, householdSpending.code]) {
-    if (!caseCard.includes(`href="${href}"`)) errors.push(`${file}: missing source on the household-spending card ${href}`);
+  for (const record of researchWorks.filter(({ card }) => card)) {
+    const start = html.indexOf(`<article id="${record.id}"`);
+    if (start === -1) {
+      errors.push(`${file}: missing work card ${record.id}`);
+      continue;
+    }
+    const card = html.slice(start, html.indexOf("</article>", start));
+    for (const { href } of record.links.filter(({ onCard }) => onCard)) {
+      if (!card.includes(`href="${renderedWorkHref(href, locale)}"`)) errors.push(`${file}: missing ${href} on work card ${record.id}`);
+    }
   }
   const tileNames = [...html.matchAll(/class="tl5 tile[^"]*" data-r="([^"]+)"/g)].map((match) => match[1]);
   if (tileNames.join() !== HOME_REPOS.join()) errors.push(`${file}: unexpected homepage open-source highlights`);
   if (!html.includes(`href="${localizedPath("/work/#open-source", locale)}"`)) errors.push(`${file}: missing full open-source list link`);
   const listedConferences = [...html.matchAll(/data-conference="([^"]+)"/g)].map((match) => match[1]);
-  if (listedConferences.join() !== "agu26,isdsa,cercat26,agu25,ishc,agu23") errors.push(`${file}: presentations must appear once, newest first`);
+  if (listedConferences.join() !== conferenceOrder.join()) errors.push(`${file}: presentations must appear once, newest first`);
   const cv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
   for (const suffix of ["EN", "zh-TW"]) if (!cv.includes(`/assets/Wenyu_Chiou_Academic_CV_${suffix}.pdf`)) errors.push(`${file}: academic CV card needs a ${suffix} PDF link`);
   const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
@@ -81,8 +95,17 @@ for (const file of ["index.html", "zh/index.html"]) {
 }
 for (const file of ["publications/index.html", "zh/publications/index.html"]) {
   const html = readFileSync(file, "utf8");
-  for (const href of [householdSpending.pdf, householdSpending.code]) {
-    if (!html.includes(`href="${href}"`)) errors.push(`${file}: missing working-paper source ${href}`);
+  const locale = file.startsWith("zh/") ? "zh-TW" : "en";
+  for (const record of researchWorks) {
+    const start = html.indexOf(`data-work="${record.id}"`);
+    if (start === -1) {
+      errors.push(`${file}: missing research record ${record.id}`);
+      continue;
+    }
+    const entry = html.slice(start, html.indexOf("</li>", start));
+    for (const { href } of record.links) {
+      if (!entry.includes(`href="${renderedWorkHref(href, locale)}"`)) errors.push(`${file}: missing ${href} on research record ${record.id}`);
+    }
   }
 }
 

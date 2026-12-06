@@ -1,18 +1,15 @@
 /* The homepage, written out as static HTML at build time (prerender.mjs calls renderHome once per locale).
    One language per page; the two commit maps are drawn in the browser by home/client/activity.js. */
 const { icon, bi, valley } = require("./lib.cjs");
+const { workLinkKind, pdfOutline } = require("../work-links.cjs");
 const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const conferenceRecords = require("../data/conferences.json");
-const householdSpending = require("../data/household-spending.json");
+const researchWorks = require("../data/research-works.json");
 const { github, linkedin, scholar, orcid, threads } = require("../data/profile-links.json");
 
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
 const DOI = "https://doi.org/10.1029/2025WR042111", SCH = scholar.href, GHU = github.href, LI = linkedin.href, MAIL = "wec324@lehigh.edu";
 const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
-const WRR_PDF = "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111";
-const WRR_CODE = "https://github.com/ethanyang28/LLM_ABM_Flood";
-const FLOOD_CODE = `${GHU}/FLOODABM`;
-const HOUSEHOLD_COURSE = "https://github.com/soz223/CSE-398-498-Project";
 
 /* locale: "en" | "zh-TW"; résumé link: recruiter documents; repos and year: public snapshots */
 function renderHome({ locale, nav, menuLabel, resumeHref, repos: site, year: YEAR }) {
@@ -59,16 +56,47 @@ const mqItems = [["Human–water interaction", "人水互動"], ["Decision-makin
 const mq = `<div class="mq" aria-hidden="true"><div>${[0, 1].map(() => mqItems.map(([e, z]) => `<span>${t(e, z)}</span><b>✦</b>`).join("")).join("")}</div></div>`;
 
 /* ---------- research ---------- */
+const escapeWorkText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const workText = ([en, zh]) => zhPage ? zh : en;
 const pdfMark = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path d="M5 2.5h9l5 5v14H5zM14 2.5v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="${pdfOutline}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
   <text x="12" y="16" text-anchor="middle" fill="currentColor" font-size="5.8" font-weight="750">PDF</text>
 </svg>`;
-const resourceLink = (href, label, mark, primary = false) => `<a class="btn icon-action${primary ? " pri" : ""}" href="${href}" aria-label="${label}" title="${label}">${mark}</a>`;
-const findings = (points) => `<div class="mine"><h4>${t("Key findings", "研究發現")}</h4><ul>${points.map(([en, zh]) => `<li>${t(en, zh)}</li>`).join("")}</ul></div>`;
-const rcard = (cls, ch, q, what, cite, points, btns, ic) => `<article class="blk ${cls} rcard">
-<div>${ch}<h3>${q}</h3><p class="what">${what}</p><p class="cite">${cite}</p><div class="btns">${btns}</div></div>
-${findings(points)}
-<span class="deco">${icon(ic, 260)}</span></article>`;
+function resourceLink(link, primary = false, compact = false) {
+  const kind = workLinkKind(link);
+  const mark = kind === "pdf" ? pdfMark : kind === "github" ? bi("github", 20) : "";
+  const label = escapeWorkText(workText(link.label));
+  const href = link.href.startsWith("/") && !link.href.startsWith("/assets/")
+    ? base + link.href.slice(1)
+    : link.href;
+  const className = "btn" + (mark ? " icon-action" : compact ? " sm" : "") + (primary ? " pri" : "");
+  const body = kind === "slides" ? `${icon("board", 18)}${label}` : `${label}${arr}`;
+  const name = mark ? ` aria-label="${label}" title="${label}"` : "";
+  return `<a class="${className}" href="${escapeWorkText(href)}"${name}>${mark || body}</a>`;
+}
+const findings = (points) => `<div class="mine"><h4>${t("Key findings", "研究發現")}</h4><ul>${points.map((point) => `<li>${escapeWorkText(workText(point))}</li>`).join("")}</ul></div>`;
+function workCard(record) {
+  const { card, id, links, citation, status, title } = record;
+  const [enBadge, zhBadge] = card.badge ?? status;
+  const badge = workText([enBadge, zhBadge]) ? chip(escapeWorkText(enBadge), escapeWorkText(zhBadge)) : "";
+  const headline = (card.title && workText(card.title)) || title;
+  const credit = card.credit
+    ? `<a href="${escapeWorkText(card.credit.href)}">${escapeWorkText(workText(card.credit.label))}</a>`
+    : escapeWorkText(citation);
+  const actions = links.filter((link) => link.onCard).map((link, index) => resourceLink(link, index === 0)).join("");
+  return [
+    `<article id="${escapeWorkText(id)}" class="blk ${card.tone === "aqua" ? "aqua" : "sand"} rcard">`,
+    `<div>${badge}<h3>${escapeWorkText(headline)}</h3>`,
+    card.summary ? `<p class="what">${escapeWorkText(workText(card.summary))}</p>` : "",
+    credit ? `<p class="cite">${credit}</p>` : "",
+    actions ? `<div class="btns">${actions}</div>` : "",
+    "</div>",
+    card.findings?.length ? findings(card.findings) : "",
+    card.illustration ? `<span class="deco">${icon(card.illustration, 260)}</span>` : "",
+    "</article>",
+  ].filter(Boolean).join("\n");
+}
+const workCards = (groups) => researchWorks.filter((record) => record.card && groups.includes(record.category)).map(workCard).join("\n");
 const research = () => `<section id="research"><div class="wrap">
 <p class="eb">01 · ${t("Research", "研究")}</p>
 <div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
@@ -78,39 +106,14 @@ ${tabs("rs", [
   ["side", `${icon("board", 18)}${t("Side Projects", "其他專案")}`],
 ], zhPage ? "研究成果" : "Research work")}</div>
 <div data-panel="rs:papers" class="on">
-${rcard("sand", chip("Published · Water Resources Research, 2026", "已發表 · Water Resources Research，2026"),
-    t("Can LLM agents stand in for households in a human–water simulation?", "在人水系統模擬裡，LLM 代理能扮演家戶嗎？"),
-    t("A ten-year simulation compares flood decisions made by LLM agents and agents following fixed rules.", "這項十年模擬比較語言模型代理與規則式代理如何應對洪災。"),
-    `Yang, Y. C. E., &amp; Chiou, W. (2026). <i>Water Resources Research</i>, 62(6), <a href="${DOI}">e2025WR042111</a>.`,
-    [
-      ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，語言模型家戶比規則式家戶更逐步地採取防洪措施。"],
-      ["The wording of relocation options and how long agents remembered floods changed the actions they chose.", "搬遷選項的敘述方式，以及代理記得洪災多久，都會影響它們採取的行動。"],
-    ],
-    `${resourceLink(WRR_PDF, zhPage ? "開啟 WRR 出版商 PDF" : "Open the WRR publisher PDF", pdfMark, true)}${resourceLink(WRR_CODE, zhPage ? "在 GitHub 查看 WRR 模型程式" : "WRR model code on GitHub", bi("github", 20))}`, "robot")}
-${rcard("aqua", chip("In revision · Water Resources Research", "修改中 · Water Resources Research"),
-    t("What do household flood choices cost over time?", "家戶面對洪災的選擇，長期下來要付出什麼？"),
-    t("The Passaic River Basin simulation follows flood losses and insurance for homeowners and renters.", "這項研究模擬 Passaic 河流域屋主和租屋戶的洪災損失與保險理賠。"),
-    "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., &amp; Feng, S. Household Flood Adaptation and Financial Outcomes.",
-    [
-      ["Insurance payouts reduced homeowners’ losses the most. Renters reduced their exposure mainly by moving.", "屋主主要靠保險理賠減少損失，租屋戶則主要靠搬遷降低洪災暴露。"],
-      ["In the largest modeled flood, homeowners still lost more after payouts, even though insurance covered a similar share of damage for both groups.", "在模擬中最大的一次洪災，兩組的理賠占損失比例相近，屋主理賠後的損失金額仍較高。"],
-    ],
-    `<a class="btn pri" href="${base}work/floodabm/">${t("Read the case", "看案例")}${arr}</a>${resourceLink(FLOOD_CODE, zhPage ? "在 GitHub 查看 FLOODABM 程式" : "FLOODABM code on GitHub", bi("github", 20))}`, "env")}
+${workCards(["journals", "manuscripts"])}
 </div>
 <div id="research-conferences" class="blk sand" data-panel="rs:conferences">
 ${conferenceTimeline}
 </div>
-<article id="household-spending" class="blk sand rcard" data-panel="rs:side">
-<div>${chip("Side project · Working paper", "其他專案 · 工作論文")}
-<h3>${t(householdSpending.title, householdSpending.titleZh)}</h3>
-<p class="what">${t("This study started with a question and plan from AutoResearchAgent, a research harness I built with Hongyu Deng for a course at Lehigh University.", "這項研究的問題和初步計畫來自 AutoResearchAgent。我和 Hongyu Deng 在理海大學的課程中一起開發了這套研究工具。")}</p>
-<p class="cite"><a href="${HOUSEHOLD_COURSE}">${t("CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季")}</a></p>
-<div class="btns">${resourceLink(householdSpending.pdf, zhPage ? "開啟家戶支出論文 v116 PDF" : "Open household spending paper v116 PDF", pdfMark, true)}${resourceLink(householdSpending.code, zhPage ? "在 GitHub 查看家戶支出模擬程式" : "Household spending simulation code on GitHub", bi("github", 20))}<a class="btn" href="${householdSpending.presentation}">${t("Interactive presentation", "逐步播放簡報")}</a></div></div>
-${findings([
-  ["Historical spending levels were close for some groups. The model missed much of the quarterly variation.", "模型接近部分群體的歷史支出水準，但低估了許多單季起伏。"],
-  ["Spending was higher in late 2030 than in late 2025 in all four scenarios. Growth slowed as the share of older households rose.", "在測試情境中，支出到 2030 年仍高於起點，年長家戶占比越高，支出成長越慢。"],
-  ["In the +10-point aging scenario, gasoline price feedback slightly widened the spending gap relative to fixed age shares.", "在年長家戶占比增加 10 個百分點的情境中，汽油價格回饋略微擴大了與固定年齡結構情境的支出差距。"],
-])}</article>
+<div id="side-projects" data-panel="rs:side">
+${workCards(["preprints", "projects"])}
+</div>
 </div></section>`;
 
 /* ---------- projects ---------- */
@@ -165,11 +168,7 @@ const cvTabs = {
 const eventLocale = zhPage ? 1 : 0;
 const events = conferenceRecords.toSorted((left, right) => right.date.localeCompare(left.date));
 const eventYears = [...new Set(events.map(({ date }) => date.slice(0, 4)))];
-const eventLinks = (links) => links.map(([en, zh, href]) =>
-  href.endsWith(".pdf")
-    ? resourceLink(href, zhPage ? zh : en, pdfMark)
-    : `<a class="btn sm" href="${href}">${t(en, zh)}${arr}</a>`
-).join("");
+const eventLinks = (links) => links.map(([en, zh, href]) => resourceLink({ label: [en, zh], href }, false, true)).join("");
 const conferenceTimeline = eventYears.map((year) => `<section class="research-record">
   <h3>${year}</h3>
   <ol>${events.filter(({ date }) => date.startsWith(year)).map((event) => `<li data-conference="${event.id}">

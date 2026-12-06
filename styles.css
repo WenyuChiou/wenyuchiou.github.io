@@ -335,7 +335,9 @@ ul,ol{margin:0;padding:0}
 .publication-group li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:22px;padding:0 0 34px;margin-bottom:34px;border-bottom:1px solid var(--line)}
 .publication-group h3{font-size:27px;line-height:1.15}
 .publication-group article>p:not(.status-label,.record-links){margin-top:12px;color:var(--muted)}
-.record-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px}
+.record-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:20px}
+.record-links .text-link{min-height:44px}
+.resource-icon{width:48px;height:48px;flex:0 0 48px;color:var(--teal)}
 
 .about-layout{display:grid;grid-template-columns:minmax(280px,.72fr) minmax(0,1.28fr);gap:90px;align-items:start}
 .about-layout figure{margin:0}
