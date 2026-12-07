@@ -392,6 +392,7 @@ function PublicationsPage({ content, locale }) {
                   <article>
                     {entry.status && <p className="status-label">{entry.status}</p>}
                     <h3>{entry.title}</h3>
+                    {entry.summary && <p>{entry.summary}</p>}
                     {entry.citation && <p>{entry.citation}</p>}
                     {entry.links.length > 0 && (
                       <p className="record-links">

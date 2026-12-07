@@ -63,6 +63,10 @@
     "year": "2026",
     "status": ["Preprint", "預印本"],
     "title": "Simulating U.S. Household Spending Under Population Aging Using Large Language Models",
+    "summary": [
+      "This study examines how population aging could change U.S. household spending. We use a large language model to simulate quarterly spending and compare it with data from the U.S. Bureau of Labor Statistics’ Consumer Expenditure Survey. We then estimate how spending changes as the share of older households rises and how gasoline price feedback affects that change.",
+      "這項研究探討人口老化會如何改變美國家戶支出。我們用大型語言模型模擬每季支出，並與美國勞工統計局的消費支出調查比對。接著估計年長家戶占比提高後的支出變化，以及汽油價格隨需求調整會帶來多少影響。"
+    ],
     "citation": "Chiou, W., & Deng, H.",
     "links": [
       { "label": ["Paper PDF · v116", "論文 PDF · v116"], "href": "/assets/household-spending-v116.pdf", "onCard": true },
@@ -74,8 +78,8 @@
     "card": {
       "badge": ["Side project · Preprint", "其他專案 · 預印本"],
       "title": [null, "用大型語言模型模擬美國人口老化下的家戶支出"],
-      "summary": ["This study started with a question and plan from AutoResearchAgent, a research harness I built with Hongyu Deng for a course at Lehigh University.", "這項研究的問題和初步計畫來自 AutoResearchAgent。我和 Hongyu Deng 在理海大學的課程中一起開發了這套研究工具。"],
       "credit": {
+        "note": ["The question and initial plan came from AutoResearchAgent, which Hongyu Deng and I developed for a course at Lehigh University.", "研究題目和初步計畫來自 AutoResearchAgent。這套工具是我和 Hongyu Deng 在理海大學課程中共同開發的。"],
         "label": ["CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季"],
         "href": "https://github.com/soz223/CSE-398-498-Project"
       },

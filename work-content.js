@@ -6,6 +6,7 @@ export function workEntries(category, language) {
     year: record.year,
     status: record.status[language],
     title: record.title,
+    summary: record.summary?.[language],
     citation: record.citation,
     links: record.links.map(({ href, label, kind }) => ({ href, label: label[language], kind })),
   }));

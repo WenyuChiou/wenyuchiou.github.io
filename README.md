@@ -19,7 +19,7 @@ The build **fails** if `scripts/check-copy.mjs` finds a banned pattern, drifted 
 ## Add a work
 
 - Add one entry to [research-works.json](data/research-works.json). Use a new lowercase hyphenated `id` and choose `journals`, `manuscripts`, `preprints`, or `projects` for `category`. The Research record uses the entry's `title`, `year`, `status`, `citation`, and `links`.
-- Give bilingual fields in the order `[English, Traditional Chinese]`. Include a `card` to show the work on the homepage. It can provide a shorter `title`, a `summary`, and a few `findings`. Set `"onCard": true` on the links you also want on that card. Its bookmark uses the record's `id`.
+- Give bilingual fields in the order `[English, Traditional Chinese]`. Add a `summary` to describe the research in the record and its homepage card. Include a `card` to show the work on the homepage. It can provide a shorter `title`, a shorter `summary`, and a few `findings`. Set `"onCard": true` on the links you also want on that card. Its bookmark uses the record's `id`.
 - Each link has a bilingual `label` and an `href`. PDF file links and GitHub links get icons automatically. Use `"kind": "pdf"` for a publisher PDF whose URL has no file extension, or `"kind": "slides"` for a presentation link with a visible label. Keep local PDF files in `assets/`.
 - Add posters and talks to [conferences.json](data/conferences.json). Start from an existing entry and supply its date, venue, and the materials you have. The pages sort by date and show the PDF icon when you add a poster PDF link.
 - Run `npm run build` and `npm test`, then check the English and Traditional Chinese pages.

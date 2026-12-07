@@ -80,18 +80,21 @@ function workCard(record) {
   const [enBadge, zhBadge] = card.badge ?? status;
   const badge = workText([enBadge, zhBadge]) ? chip(escapeWorkText(enBadge), escapeWorkText(zhBadge)) : "";
   const headline = (card.title && workText(card.title)) || title;
-  const credit = card.credit
-    ? `<a href="${escapeWorkText(card.credit.href)}">${escapeWorkText(workText(card.credit.label))}</a>`
-    : escapeWorkText(citation);
+  const summary = card.summary ?? record.summary;
   const actions = links.filter((link) => link.onCard).map((link, index) => resourceLink(link, index === 0)).join("");
+  const credit = card.credit && [
+    card.credit.note && escapeWorkText(workText(card.credit.note)),
+    `<a href="${escapeWorkText(card.credit.href)}">${escapeWorkText(workText(card.credit.label))}</a>`,
+  ].filter(Boolean).join(" ");
   return [
     `<article id="${escapeWorkText(id)}" class="blk ${card.tone === "aqua" ? "aqua" : "sand"} rcard">`,
     `<div>${badge}<h3>${escapeWorkText(headline)}</h3>`,
-    card.summary ? `<p class="what">${escapeWorkText(workText(card.summary))}</p>` : "",
-    credit ? `<p class="cite">${credit}</p>` : "",
+    summary ? `<p class="what">${escapeWorkText(workText(summary))}</p>` : "",
+    citation && !credit ? `<p class="cite">${escapeWorkText(citation)}</p>` : "",
     actions ? `<div class="btns">${actions}</div>` : "",
     "</div>",
     card.findings?.length ? findings(card.findings) : "",
+    credit ? `<p class="work-credit">${credit}</p>` : "",
     card.illustration ? `<span class="deco">${icon(card.illustration, 260)}</span>` : "",
     "</article>",
   ].filter(Boolean).join("\n");
