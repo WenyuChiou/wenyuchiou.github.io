@@ -30,7 +30,7 @@ The build **fails** if `scripts/check-copy.mjs` finds a banned pattern, drifted 
 npm run pdf       # industry/academic x English/Traditional Chinese
 ```
 
-Requires a local Chrome or Edge (auto-detected; override with `CHROME_PATH`). Sources are the four HTML files under `cv/`, with shared `cv/print.css`. The script enforces one-page industry resumes and academic CV page limits.
+Requires a local Chrome or Edge (auto-detected with an optional `CHROME_PATH` override). Edit `cv/academic.html` and `cv/academic.zh-TW.html` to update the public academic CVs. The build writes identical copies of the English CV to `assets/Wenyu_Chiou_Academic_CV_EN.pdf` and `assets/Wenyu_Chiou_Academic_CV.pdf` for the homepage, About page, and existing bookmarks. The print styles are shared by all four HTML sources. The build checks for 2–4 pages per academic CV and 1–2 per industry résumé.
 
 ## Serve locally
 

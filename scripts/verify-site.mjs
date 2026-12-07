@@ -7,6 +7,21 @@ import researchWorks from "../data/research-works.json" with { type: "json" };
 import conferences from "../data/conferences.json" with { type: "json" };
 
 const errors = [];
+// These two papers also appear in the downloadable academic CV in both languages.
+for (const file of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
+  const cv = readFileSync(file, "utf8");
+  const entries = [...cv.matchAll(/<span class="pubnum">\[\d+\]<\/span>(.*?)<em>([^<]+)<\/em>/gs)]
+    .map(([, byline, title]) => ({
+      citation: byline.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&").replace(/\s*\(\d{4}\)\.\s*$/, "").trim(),
+      title: title.replace(/\.$/, ""),
+    }));
+  for (const id of ["flood-survey-pathways", "household-spending"]) {
+    const work = researchWorks.find((record) => record.id === id);
+    if (!work || !entries.some((entry) => entry.title === work.title && entry.citation === work.citation)) {
+      errors.push(`${file}: publication title and author order must match the site record for ${id}`);
+    }
+  }
+}
 const workIds = [...researchWorks, ...conferences].map(({ id }) => id);
 if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
   errors.push("work and conference IDs must be unique and use lowercase letters, digits, and hyphens");
