@@ -1,19 +1,19 @@
 {
-  "checkedAt": "2026-12-06T09:20:50.392Z",
+  "checkedAt": "2026-12-07T09:26:26.153Z",
   "owner": "WenyuChiou",
   "repositories": {
     "awesome-agentic-ai-zh": {
-      "stars": 9140,
-      "forks": 1119,
+      "stars": 9176,
+      "forks": 1123,
       "url": "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
     },
     "ai-research-skills": {
-      "stars": 726,
+      "stars": 731,
       "forks": 52,
       "url": "https://github.com/WenyuChiou/ai-research-skills"
     },
     "academic-writing-skills": {
-      "stars": 550,
+      "stars": 557,
       "forks": 35,
       "url": "https://github.com/WenyuChiou/academic-writing-skills"
     },
@@ -34,7 +34,7 @@
     },
     "agent-board": {
       "stars": 63,
-      "forks": 7,
+      "forks": 8,
       "url": "https://github.com/WenyuChiou/agent-board"
     },
     "agent-collab-skills": {
