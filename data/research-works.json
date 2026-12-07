@@ -17,8 +17,8 @@
       "title": ["Can LLM agents stand in for households in a human–water simulation?", "在人水系統模擬裡，LLM 代理能扮演家戶嗎？"],
       "summary": ["A ten-year simulation compares flood decisions made by LLM agents and agents following fixed rules.", "這項十年模擬比較語言模型代理與規則式代理如何應對洪災。"],
       "findings": [
-        ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，語言模型家戶比規則式家戶更逐步地採取防洪措施。"],
-        ["The wording of relocation options and how long agents remembered floods changed the actions they chose.", "搬遷選項的敘述方式，以及代理記得洪災多久，都會影響它們採取的行動。"]
+        ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，使用語言模型的家戶採取防洪措施的步調，比依循固定規則的家戶緩慢。"],
+        ["The wording of relocation options and how long agents remembered floods changed the actions they chose.", "搬遷選項怎麼寫，以及模擬家戶能記得多久以前的洪災，都會影響行動選擇。"]
       ],
       "illustration": "robot"
     }
@@ -37,10 +37,10 @@
     "card": {
       "badge": ["In revision · Water Resources Research", "修改中 · Water Resources Research"],
       "title": ["What do household flood choices cost over time?", "家戶面對洪災的選擇，長期下來要付出什麼？"],
-      "summary": ["The Passaic River Basin simulation follows flood losses and insurance for homeowners and renters.", "這項研究模擬 Passaic 河流域屋主和租屋戶的洪災損失與保險理賠。"],
+      "summary": ["The model follows homeowners and renters in the Passaic River Basin to estimate their flood losses and insurance payouts.", "這項模擬追蹤 Passaic 河流域的屋主與租屋戶，估算兩者的洪災損失及保險理賠。"],
       "findings": [
         ["Insurance payouts reduced homeowners’ losses the most. Renters reduced their exposure mainly by moving.", "屋主主要靠保險理賠減少損失，租屋戶則主要靠搬遷降低洪災暴露。"],
-        ["In the largest modeled flood, homeowners still lost more after payouts, even though insurance covered a similar share of damage for both groups.", "在模擬中最大的一次洪災，兩組的理賠占損失比例相近，屋主理賠後的損失金額仍較高。"]
+        ["In the largest modeled flood, homeowners still lost more after payouts, even though insurance covered a similar share of damage for both groups.", "在模擬中最大的一場洪災裡，保險替屋主與租屋戶分攤的損失比例相近，但屋主在理賠後自行負擔的金額仍較高。"]
       ],
       "illustration": "env",
       "tone": "aqua"
@@ -64,8 +64,8 @@
     "status": ["Preprint", "預印本"],
     "title": "Simulating U.S. Household Spending Under Population Aging Using Large Language Models",
     "summary": [
-      "This study examines how population aging could change U.S. household spending. We use a large language model to simulate quarterly spending and compare it with data from the U.S. Bureau of Labor Statistics’ Consumer Expenditure Survey. We then estimate how spending changes as the share of older households rises and how gasoline price feedback affects that change.",
-      "這項研究探討人口老化會如何改變美國家戶支出。我們用大型語言模型模擬每季支出，並與美國勞工統計局的消費支出調查比對。接著估計年長家戶占比提高後的支出變化，以及汽油價格隨需求調整會帶來多少影響。"
+      "How might U.S. household spending change as the population ages? We compared quarterly spending simulated by a large language model with the U.S. Bureau of Labor Statistics’ Consumer Expenditure Survey. We then raised the share of older households in the simulation and tested what changed when gasoline prices could respond to demand.",
+      "美國人口老化，家戶支出會怎麼變？我們用大型語言模型模擬每季支出，並與美國勞工統計局的消費支出調查比對。接著在模擬中提高年長家戶占比，觀察支出如何變化，再檢查汽油價格隨需求調整時，結果有何不同。"
     ],
     "citation": "Chiou, W., & Deng, H.",
     "links": [
@@ -79,14 +79,14 @@
       "badge": ["Side project · Preprint", "其他專案 · 預印本"],
       "title": [null, "用大型語言模型模擬美國人口老化下的家戶支出"],
       "credit": {
-        "note": ["The question and initial plan came from AutoResearchAgent, which Hongyu Deng and I developed for a course at Lehigh University.", "研究題目和初步計畫來自 AutoResearchAgent。這套工具是我和 Hongyu Deng 在理海大學課程中共同開發的。"],
+        "note": ["AutoResearchAgent generated the initial question and plan. Hongyu Deng and I developed this tool for a course at Lehigh University.", "最初的研究問題和計畫來自 AutoResearchAgent，這是我和 Hongyu Deng 在理海大學課程中共同開發的工具。"],
         "label": ["CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季"],
         "href": "https://github.com/soz223/CSE-398-498-Project"
       },
       "findings": [
-        ["Historical spending levels were close for some groups. The model missed much of the quarterly variation.", "模型接近部分群體的歷史支出水準，但低估了許多單季起伏。"],
-        ["Spending was higher in late 2030 than in late 2025 in all four scenarios. Growth slowed as the share of older households rose.", "在測試情境中，支出到 2030 年仍高於起點，年長家戶占比越高，支出成長越慢。"],
-        ["In the +10-point aging scenario, gasoline price feedback slightly widened the spending gap relative to fixed age shares.", "在年長家戶占比增加 10 個百分點的情境中，汽油價格回饋略微擴大了與固定年齡結構情境的支出差距。"]
+        ["In the period used to set the model’s rules, simulated spending came close to typical spending for some groups but understated quarter-to-quarter swings.", "在用來設定模型規則的歷史期間，部分群體的模擬支出接近調查中的典型水準，但模型低估了季度之間的起伏。"],
+        ["On the central price and income path, average household spending in current dollars was higher in late 2030 than in late 2025 under all four age mixes. Growth was slower when older households made up a larger share.", "在主要的物價與收入情境下，四種年齡組成的平均每戶名目支出到了 2030 年底都比 2025 年底高。年長家戶占比越高，支出成長越慢。"],
+        ["When the share of older households rose by 10 percentage points, letting gasoline prices respond to demand slightly widened the spending gap relative to a fixed age mix.", "當年長家戶占比提高 10 個百分點時，若汽油價格隨需求調整，支出與固定年齡組成情境的差距會略微擴大。"]
       ]
     }
   }
