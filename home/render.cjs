@@ -9,12 +9,12 @@ const { github, linkedin, scholar, orcid, threads } = require("../data/profile-l
 
 const A = "/assets", n = (v) => v.toLocaleString("en-US");
 const DOI = "https://doi.org/10.1029/2025WR042111", SCH = scholar.href, GHU = github.href, LI = linkedin.href, MAIL = "wec324@lehigh.edu";
-const CV_EN = `${A}/Wenyu_Chiou_Academic_CV_EN.pdf`, CV_ZH = `${A}/Wenyu_Chiou_Academic_CV_zh-TW.pdf`, POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
+const POSTER = `${A}/AGU2025_poster_Wenyu_Chiou.pdf`;
 
-/* locale: "en" | "zh-TW"; résumé link: recruiter documents; repos and year: public snapshots */
-function renderHome({ locale, nav, menuLabel, resumeHref, repos: site, year: YEAR }) {
+function renderHome({ locale, nav, menuLabel, cvFiles, documents, repos: site, year: YEAR }) {
 const zhPage = locale === "zh-TW", lang = zhPage ? "zh" : "en", base = zhPage ? "/zh/" : "/";
 const t = (en, zh) => `<span class="${lang}">${zhPage ? zh : en}</span>`;
+const cvLink = (type, className = "btn") => `<a class="${className}" href="${cvFiles[type]}" hreflang="${locale}" type="application/pdf">${icon("paper", 18)}${documents.names[type]}</a>`;
 const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span>`;
 const tabs = (id, items, aria) => `<div class="tabs" role="tablist" data-tabs="${id}" aria-label="${aria}"><span class="ind"></span>${items.map(([k, l], i) => `<button role="tab" data-k="${k}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${l}</button>`).join("")}</div>`;
 const chip = (en, zh, live) => `<span class="chip${live ? " live" : ""}">${live ? "<i></i>" : ""}${t(en, zh)}</span>`;
@@ -36,7 +36,7 @@ const hero = `<div class="wrap hero">
 <p class="lead">${t(`I test ${em("AI-generated answers")} against household surveys and model how flood decisions affect household losses.`, `我用家戶問卷檢驗${em("AI 生成的回答")}，並模擬家戶的防洪選擇如何影響損失。`)}</p>
 <div class="btns hero-actions">
   <a class="btn pri" href="${base}work/">${t("Selected Work", "精選作品")}</a>
-  <a class="btn" href="${resumeHref}">${icon("paper", 18)}${t("Résumé PDF", "英文履歷 PDF")}</a>
+  ${cvLink("industry")}
 </div>
 <p class="hero-feature"><a href="${base}work/floodabm/">${t("FLOODABM · Household flood losses", "FLOODABM · 家戶洪災損失")}</a></p>
 <div class="links">${links.map(([k, l, h]) => `<a class="ib" href="${h}" aria-label="${l}" title="${l}">${bi(k, 22)}<span>${l}</span></a>`).join("")}</div>
@@ -217,7 +217,7 @@ const cv = `<section id="cv"><div class="wrap">
 <div class="blk sand cv"><div class="cvh">${tabs("cv", Object.entries(cvLabels), zhPage ? "經歷分頁" : "Experience sections")}</div>
 <div data-panel="cv:path" class="on">${cvLabel("path")}${pathPanel}</div>
 <div data-panel="cv:award">${cvLabel("award")}${cvTabs.award.map((r) => ln(...r)).join("")}</div>
-<div class="cvd"><span>${t("Full CV", "完整履歷")}</span><div class="btns"><a class="btn pri" href="${CV_EN}">${icon("paper", 18)}${t("Academic CV · PDF", "學術履歷 · PDF（英文）")}</a><a class="btn" href="${CV_ZH}">${icon("paper", 18)}${t("中文版 · PDF", "學術履歷 · PDF（中文）")}</a><a class="btn" href="${resumeHref}">${icon("paper", 18)}${t("AI résumé · PDF", "AI 研究履歷 · PDF")}</a></div></div>
+<div class="cvd"><span>${documents.title} · PDF</span><div class="btns">${cvLink("academic", "btn pri")}${cvLink("industry")}</div></div>
 <p class="cv-publications"><a href="#research-conferences">${t("Conference presentations", "研討會發表")}</a><a href="${base}publications/">${t("Full research record", "完整研究紀錄")}</a></p>
 </div></div></section>`;
 
@@ -250,10 +250,7 @@ ${cc("w4", orcid.href, "person", orcid.label, "0009-0005-8006-1288")}
 ${cc("iris w4", threads.href, "board", threads.label, "@wenyu_chiou")}
 <div class="blk cc sun w6">
   <span class="bi">${bi("cv", 28)}</span>
-  <div><b>${t("Academic CV", "學術履歷")}</b><div class="btns contact-cv">
-    <a class="btn" href="${CV_EN}" aria-label="${zhPage ? "英文學術履歷 PDF" : "Academic CV in English (PDF)"}">English</a>
-    <a class="btn" href="${CV_ZH}" aria-label="${zhPage ? "繁中學術履歷 PDF" : "Academic CV in Traditional Chinese (PDF)"}">繁中</a>
-  </div></div>
+  <div><b>${documents.title} · PDF</b><div class="btns contact-cv">${cvLink("academic")}${cvLink("industry")}</div></div>
 </div>
 <div class="blk cc w6 photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="900" height="1200" loading="lazy" decoding="async"></div>
 </div></div></section>`;
