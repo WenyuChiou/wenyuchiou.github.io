@@ -208,27 +208,36 @@ const auditWorkDropdown = async (route) => {
   await mobile.close();
 };
 
-const auditWorkLocaleBookmark = async (width) => {
+const auditLocaleBookmarks = async (width) => {
   const page = await openPage("/", { width, height: 844, deviceScaleFactor: 1 });
   try {
     await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
     const followLink = async (selector) => {
       await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click(selector)]);
     };
-    await followLink('a[href="/work/#open-source"]');
-    for (const expected of ["/zh/work/#open-source", "/work/#open-source"]) {
-      if (width === 390) await page.click(".menu-button");
-      await followLink(".locale-link");
-      const state = await page.evaluate(() => {
-        const heading = document.getElementById("oss-title")?.getBoundingClientRect();
-        const header = document.querySelector(".site-header").getBoundingClientRect();
-        return {
-          path: location.pathname + location.hash,
-          headingInView: Boolean(heading && heading.top >= header.bottom && heading.bottom <= innerHeight),
-        };
-      });
-      if (state.path !== expected || !state.headingInView) {
-        failures.push(`Work locale bookmark at ${width}px: expected ${expected} with heading in view, got ${state.path} (heading in view: ${state.headingInView})`);
+    for (const [route, headingId] of [
+      ["/work/#open-source", "oss-title"],
+      ["/work/#documents-title", "documents-title"],
+      ["/about/#documents-title", "documents-title"],
+    ]) {
+      if (headingId === "oss-title") await followLink('a[href="/work/#open-source"]');
+      else await page.goto(new URL(route, page.url()).href, { waitUntil: "networkidle0" });
+      for (const expected of [`/zh${route}`, route]) {
+        if (width === 390) await page.click(".menu-button");
+        await followLink(".locale-link");
+        const state = await page.evaluate((id) => {
+          const heading = document.getElementById(id)?.getBoundingClientRect();
+          const header = document.querySelector(".site-header").getBoundingClientRect();
+          const firstLink = id === "documents-title" ? document.querySelector(".document-link")?.getBoundingClientRect() : null;
+          return {
+            path: location.pathname + location.hash,
+            headingInView: Boolean(heading && heading.top >= header.bottom && heading.bottom <= innerHeight &&
+              (!firstLink || firstLink.top >= header.bottom)),
+          };
+        }, headingId);
+        if (state.path !== expected || !state.headingInView) {
+          failures.push(`Locale switch at ${width}px: expected ${expected} with heading in view, got ${state.path} (heading in view: ${state.headingInView})`);
+        }
       }
     }
   } finally {
@@ -886,7 +895,7 @@ async function auditFullSite() {
     await page.close();
   }
   for (const width of [390, 1440]) {
-    await auditWorkLocaleBookmark(width);
+    await auditLocaleBookmarks(width);
     for (const route of ["/publications/", "/zh/publications/"]) await auditPublicationIcons(route, width);
   }
   await auditWebMcp("/about/", 3);
@@ -917,7 +926,7 @@ async function auditFullSite() {
       const { width, height, top, bottom } = link.getBoundingClientRect();
       return { href: link.getAttribute("href"), name: link.textContent.trim(), width, height, top, bottom, viewportHeight: window.innerHeight };
     }));
-    const expectedActions = [`${route}work/`, "/assets/Wenyu_Chiou_AI_Research_Resume.pdf"];
+    const expectedActions = [`${route}work/`, `/assets/Wenyu_Chiou_Industry_Resume_${route === "/zh/" ? "zh-TW" : "EN"}.pdf`];
     if (mobileActions.length !== expectedActions.length || mobileActions.some((link, index) =>
       link.href !== expectedActions[index] || !link.name || link.width < 44 || link.height < 44 || link.top < 0 || link.bottom > link.viewportHeight)) {
       failures.push(`${route}: homepage actions must be labeled, tappable, and within the first mobile viewport: ${JSON.stringify(mobileActions)}`);
@@ -1009,7 +1018,7 @@ async function auditFullSite() {
 const navigationOnly = process.argv.includes("--navigation-only");
 try {
   if (navigationOnly) {
-    for (const width of [390, 1440]) await auditWorkLocaleBookmark(width);
+    for (const width of [390, 1440]) await auditLocaleBookmarks(width);
   } else {
     await auditFullSite();
   }

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Timeline } from "./features/editorial/Timeline.jsx";
 import { GUIDE_INTENTS } from "./portfolio-guide-data.js";
-import { AI_RESEARCH_RESUME, DOCUMENT_GROUPS } from "./documents.js";
+import { CV_FILES } from "./documents.js";
 import {
   AlertTriangle,
   ArrowDown,
@@ -334,20 +334,15 @@ function EvidenceSlice({ content, locale, slug }) {
 
 
 function Documents({ content }) {
-  const { title, intro, names, languages } = content.documents;
+  const { title, names } = content.documents;
   return <section className="section documents" aria-labelledby="documents-title">
     <div className="wrap documents-layout">
-      <div><p className="eyebrow">PDF</p><h2 id="documents-title">{title}</h2><p>{intro}</p></div>
-      <ul className="document-list">{DOCUMENT_GROUPS.map(({ id, editions }) => (
-        <li className="document-row" key={id}>
-          <FileText aria-hidden="true" size={20} /><strong>{names[id]}</strong>
-          <div className="document-editions">{editions.map(({ lang, href }) => {
-            const label = lang === "en" ? "EN" : "繁中";
-            return <a className="document-link" key={lang} href={href} hrefLang={lang} download
-              aria-label={`${label} · ${names[id]} (${languages[lang]} PDF)`}>
-              <span lang={lang}>{label}</span><Download aria-hidden="true" size={15} />
-            </a>;
-          })}</div>
+      <div><p className="eyebrow">PDF</p><h2 id="documents-title">{title}</h2></div>
+      <ul className="document-list">{Object.entries(CV_FILES[content.locale]).map(([type, href]) => (
+        <li key={type}>
+          <a className="document-link" href={href} hrefLang={content.locale} type="application/pdf" download>
+            <FileText aria-hidden="true" size={20} /><strong>{names[type]}</strong><Download aria-hidden="true" size={18} />
+          </a>
         </li>
       ))}</ul>
     </div>
@@ -454,7 +449,7 @@ function RecruiterFitExplorer({ content, locale, resumeHref }) {
 
 function HirePage({ content, locale }) {
   const H = content.hire;
-  const resumeHref = AI_RESEARCH_RESUME;
+  const resumeHref = CV_FILES[locale].industry;
   const projects = content.flagship.items.map(({ slug, title, href }) => ({
     ...H.projectSummaries[slug],
     title,

@@ -3,13 +3,28 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { SEO } from "../seo.js";
-import { AI_RESEARCH_RESUME, DOCUMENT_GROUPS } from "../documents.js";
 import { pageScriptErrors } from "./page-scripts.mjs";
 import { CONTENT, PAGE_DEFINITIONS, localizedPath } from "../content.js";
 import researchWorks from "../data/research-works.json" with { type: "json" };
 import conferences from "../data/conferences.json" with { type: "json" };
 
 const errors = [];
+function expectedCvFiles(locale) {
+  const suffix = locale === "en" ? "EN" : "zh-TW";
+  return [`/assets/Wenyu_Chiou_Academic_CV_${suffix}.pdf`, `/assets/Wenyu_Chiou_Industry_Resume_${suffix}.pdf`];
+}
+
+function checkCvChoices(file, section, markup, locale) {
+  const expected = expectedCvFiles(locale);
+  const links = [...markup.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  const labels = links.map(([, , contents]) => contents.replace(/<svg\b[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").trim());
+  const names = CONTENT[locale].documents.names;
+  if (!isDeepStrictEqual(links.map(([, href]) => href), expected) ||
+      ![names.academic, names.industry].every((name, i) => labels[i]?.startsWith(name)) ||
+      !expected.every((href) => existsSync(href.slice(1)))) {
+    errors.push(`${file}: ${section} must offer the academic and industry PDFs in the page language`);
+  }
+}
 // These two papers also appear in the downloadable academic CV in both languages.
 for (const file of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
   const cv = readFileSync(file, "utf8");
@@ -94,7 +109,7 @@ for (const file of ["index.html", "zh/index.html"]) {
   const actions = html.match(/<div class="btns hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
   const workHref = localizedPath("/work/", locale);
   if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
-  const resumeHref = AI_RESEARCH_RESUME;
+  const [, resumeHref] = expectedCvFiles(locale);
   if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
   for (const record of researchWorks.filter(({ card }) => card)) {
     const start = html.indexOf(`<article id="${record.id}"`);
@@ -112,8 +127,10 @@ for (const file of ["index.html", "zh/index.html"]) {
   if (!html.includes(`href="${localizedPath("/work/#open-source", locale)}"`)) errors.push(`${file}: missing full open-source list link`);
   const listedConferences = [...html.matchAll(/data-conference="([^"]+)"/g)].map((match) => match[1]);
   if (listedConferences.join() !== conferenceOrder.join()) errors.push(`${file}: presentations must appear once, newest first`);
-  const cv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
-  for (const suffix of ["EN", "zh-TW"]) if (!cv.includes(`/assets/Wenyu_Chiou_Academic_CV_${suffix}.pdf`)) errors.push(`${file}: academic CV card needs a ${suffix} PDF link`);
+  const experienceCv = html.match(/<div class="cvd">[\s\S]*?<div class="btns">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const contactCv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  checkCvChoices(file, "experience", experienceCv, locale);
+  checkCvChoices(file, "contact", contactCv, locale);
   const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
   if (["937 human profiles", "52,141 simulated households", "50 runs per", "937 份人類", "52,141 戶", "50 次模擬"].some((value) => visibleCopy.includes(value.toLowerCase()))) errors.push(`${file}: research scale leaked onto homepage`);
   for (const id of ["research", "cv", "projects", "activity", "contact", "act5", "main"]) if (!html.includes(` id="${id}"`)) errors.push(`${file}: missing homepage section ${id}`);
@@ -161,14 +178,7 @@ for (const prefix of ["", "zh/"]) {
     const file = `${prefix}${page}/index.html`;
     const html = readFileSync(file, "utf8");
     const list = html.match(/<ul class="document-list">([\s\S]*?)<\/ul>/)?.[1] ?? "";
-    const links = [...list.matchAll(/<a class="document-link" href="([^"]+)" hrefLang="([^"]+)"[^>]*aria-label="([^"]+)"[^>]*><span lang="[^"]+">([^<]+)<\/span>/gi)];
-    const editions = DOCUMENT_GROUPS.flatMap((group) => group.editions);
-    if ((list.match(/class="document-row"/g) ?? []).length !== DOCUMENT_GROUPS.length ||
-        links.length !== editions.length || editions.some(({ href, lang }, i) =>
-          links[i]?.[1] !== href || links[i]?.[2] !== lang ||
-          !links[i][3].startsWith(links[i][4] + " · ") || !existsSync(href.slice(1)))) {
-      errors.push(`${file}: missing a CV or résumé language edition`);
-    }
+    checkCvChoices(file, "documents", list, prefix ? "zh-TW" : "en");
     if (page === "work") {
       const date = html.indexOf(`<time dateTime="${githubData.checkedAt}">${githubData.checkedAt.slice(0, 10)}</time>`);
       if (date < 0 || date > html.indexOf('class="repo-list"')) errors.push(`${file}: show the snapshot date before the repository counts`);
@@ -180,8 +190,13 @@ for (const file of recruiterFiles) {
   const locale = file.startsWith("zh/") ? "zh-TW" : "en";
   const actions = html.match(/<div class="hire-hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
   const { contact } = CONTENT[locale];
-  for (const href of [AI_RESEARCH_RESUME, `mailto:${contact.email}`, "#selected-projects"]) {
+  const [, resumeHref] = expectedCvFiles(locale);
+  for (const href of [resumeHref, `mailto:${contact.email}`, "#selected-projects"]) {
     if (!actions.includes(`href="${href}"`)) errors.push(`${file}: missing hire header link ${href}`);
+  }
+  const contactActions = html.match(/<div class="hire-contact-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  if (!contactActions.includes(`href="${resumeHref}"`) || !html.includes(`data-resume-href="${resumeHref}"`)) {
+    errors.push(`${file}: recruiter contact and fit results must use the industry résumé in the page language`);
   }
   const projects = html.match(/<div class="hire-projects">([\s\S]*?)<\/div>/)?.[1] ?? "";
   if ((projects.match(/<article /g)?.length ?? 0) !== 3 || !projects.includes(localizedPath("/#household-spending", locale))) errors.push(`${file}: expected three selected projects including the household-spending case`);
