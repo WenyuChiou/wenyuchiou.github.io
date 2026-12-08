@@ -264,6 +264,7 @@ export const EN = {
     ],
   },
   openSource: {
+    statsAsOf: "GitHub stats as of",
     eyebrow: "AI research workflow and open source",
     title: "Research tools and a learning path, maintained in public",
     intro: "Find a learning roadmap, research tools, and ways to coordinate agents.",
@@ -284,7 +285,7 @@ export const EN = {
         start: { label: "See the skills", href: "https://github.com/WenyuChiou/agent-collab-skills#skills" } },
       { name: "codex-delegate", key: "codex-delegate", desc: "Cross-platform delegation wrapper that verifies completion from repository state.", href: "https://github.com/WenyuChiou/codex-delegate",
         audience: "Claude Code users who hand coding work to Codex CLI", problem: "Delegated runs without a result record or a review step", contribution: "Maintain the wrapper scripts and the result contract with tests",
-        start: { label: "Read the core pattern", href: "https://github.com/WenyuChiou/codex-delegate#core-pattern" } },
+        start: { label: "How it works", href: "https://github.com/WenyuChiou/codex-delegate#how-it-works" } },
       { name: "academic-writing-skills", key: "academic-writing-skills", desc: "Writing and peer-review skills for academic manuscripts.", href: "https://github.com/WenyuChiou/academic-writing-skills", start: { label: "Open repository", href: "https://github.com/WenyuChiou/academic-writing-skills" } },
       { name: "zotero-skills", key: "zotero-skills", desc: "Find, organize, and update Zotero references with an agent.", href: "https://github.com/WenyuChiou/zotero-skills", start: { label: "Open repository", href: "https://github.com/WenyuChiou/zotero-skills" } },
       { name: "agent-board", key: "agent-board", desc: "See what each local agent is doing and which one needs your input.", href: "https://github.com/WenyuChiou/agent-board", start: { label: "Open repository", href: "https://github.com/WenyuChiou/agent-board" } },
@@ -460,14 +461,9 @@ export const EN = {
   },
   documents: {
     title: "Documents",
-    intro: "Choose the document for the context. The website keeps one identity; the PDFs change emphasis for the reader.",
-    items: [
-      { label: "AI research resume · English", href: "/assets/Wenyu_Chiou_AI_Research_Resume.pdf", type: "PDF" },
-      { label: "Industry resume · English", href: "/assets/Wenyu_Chiou_Industry_Resume_EN.pdf", type: "PDF" },
-      { label: "Industry resume · 繁中", href: "/assets/Wenyu_Chiou_Industry_Resume_zh-TW.pdf", type: "PDF" },
-      { label: "Academic CV · English", href: "/assets/Wenyu_Chiou_Academic_CV.pdf", type: "PDF" },
-      { label: "Academic CV · 繁中", href: "/assets/Wenyu_Chiou_Academic_CV_zh-TW.pdf", type: "PDF" },
-    ],
+    intro: "Choose a résumé or CV for your focus.",
+    names: { academic: "Academic CV", industry: "Industry resume", ai: "AI research resume" },
+    languages: { en: "English", "zh-TW": "Traditional Chinese" },
   },
   contact: {
     eyebrow: "Contact",

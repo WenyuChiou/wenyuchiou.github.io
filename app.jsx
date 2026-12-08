@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Timeline } from "./features/editorial/Timeline.jsx";
 import { GUIDE_INTENTS } from "./portfolio-guide-data.js";
+import { AI_RESEARCH_RESUME, DOCUMENT_GROUPS } from "./documents.js";
 import {
   AlertTriangle,
   ArrowDown,
@@ -264,6 +265,7 @@ function OpenSource({ content, locale }) {
   return (
     <section id="open-source" className="section open-source" aria-labelledby="oss-title"><div className="wrap">
       <SectionHead eyebrow={O.eyebrow} title={O.title} intro={O.intro} id="oss-title" />
+      <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubData.checkedAt}>{githubData.checkedAt.slice(0, 10)}</time></p>
       <div className="repo-list">{O.repos.map((repo) => {
         const stats = githubData.repositories[repo.key];
         return (
@@ -285,7 +287,6 @@ function OpenSource({ content, locale }) {
           </article>
         );
       })}</div>
-      <p className="data-note">{content.labels.updated}: {githubData.checkedAt.slice(0, 10)} · {content.labels.source}: {content.labels.snapshot}</p>
     </div></section>
   );
 }
@@ -333,7 +334,24 @@ function EvidenceSlice({ content, locale, slug }) {
 
 
 function Documents({ content }) {
-  return <section className="section documents" aria-labelledby="documents-title"><div className="wrap documents-layout"><div><p className="eyebrow">PDF</p><h2 id="documents-title">{content.documents.title}</h2><p>{content.documents.intro}</p></div><div className="document-list">{content.documents.items.map((doc) => <a className="document-link" key={doc.href} href={doc.href} download><FileText aria-hidden="true" size={20} /><span>{doc.label}</span><small>{doc.type}</small><Download aria-hidden="true" size={18} /></a>)}</div></div></section>;
+  const { title, intro, names, languages } = content.documents;
+  return <section className="section documents" aria-labelledby="documents-title">
+    <div className="wrap documents-layout">
+      <div><p className="eyebrow">PDF</p><h2 id="documents-title">{title}</h2><p>{intro}</p></div>
+      <ul className="document-list">{DOCUMENT_GROUPS.map(({ id, editions }) => (
+        <li className="document-row" key={id}>
+          <FileText aria-hidden="true" size={20} /><strong>{names[id]}</strong>
+          <div className="document-editions">{editions.map(({ lang, href }) => {
+            const label = lang === "en" ? "EN" : "繁中";
+            return <a className="document-link" key={lang} href={href} hrefLang={lang} download
+              aria-label={`${label} · ${names[id]} (${languages[lang]} PDF)`}>
+              <span lang={lang}>{label}</span><Download aria-hidden="true" size={15} />
+            </a>;
+          })}</div>
+        </li>
+      ))}</ul>
+    </div>
+  </section>;
 }
 
 function Contact({ content, showBrief = true }) {
@@ -429,14 +447,14 @@ function AboutPage({ content, locale }) {
   </>;
 }
 
-function RecruiterFitExplorer({ content, locale, resume }) {
+function RecruiterFitExplorer({ content, locale, resumeHref }) {
   const F = content.hire.fitExplorer;
-  return <section id="fit-explorer" className="section recruiter-fit" aria-labelledby="fit-explorer-title"><div className="wrap"><div className="hire-section-title"><p className="hire-number">06</p><h2 id="fit-explorer-title">{F.title}</h2><p>{F.intro}</p></div><div className="fit-explorer-shell" data-recruiter-fit-explorer data-locale={locale} data-resume-href={resume.href} data-email-href={`mailto:${content.contact.email}`} data-linkedin-href="https://www.linkedin.com/in/wenyu-chiou"><form data-fit-form><fieldset><legend>{F.roleLabel}</legend><div className="fit-role-options">{Object.entries(FIT_ROLE_PRESETS).map(([id, preset], index) => <label data-color-role={["model", "validation", "environment"][index]} key={id}><input type="radio" name="rolePreset" value={id} data-fit-role defaultChecked={index === 0} /><span>{preset.title[locale]}</span></label>)}</div></fieldset><label className="fit-jd-label" htmlFor="fit-job-description"><span>{F.jdLabel}</span><span><span data-fit-count>0</span> / 8,000</span></label><textarea id="fit-job-description" data-fit-jd rows="8" maxLength="8000" placeholder={F.jdPlaceholder} autoComplete="off" /><div className="fit-submit-row"><button className="button button-dark" type="submit" data-fit-submit><Sparkles aria-hidden="true" size={17} />{F.submit}</button><p><ShieldCheck aria-hidden="true" size={17} />{F.privacy}</p></div><div className="fit-turnstile" data-fit-turnstile /></form><div className="fit-analysis-status" role="status" aria-live="polite"><span className="fit-status-pulse" aria-hidden="true" /><span data-fit-status>{F.ready}</span></div><div className="fit-report" data-fit-result hidden /><noscript><p className="fit-noscript">{F.noScript}</p></noscript></div></div></section>;
+  return <section id="fit-explorer" className="section recruiter-fit" aria-labelledby="fit-explorer-title"><div className="wrap"><div className="hire-section-title"><p className="hire-number">06</p><h2 id="fit-explorer-title">{F.title}</h2><p>{F.intro}</p></div><div className="fit-explorer-shell" data-recruiter-fit-explorer data-locale={locale} data-resume-href={resumeHref} data-email-href={`mailto:${content.contact.email}`} data-linkedin-href="https://www.linkedin.com/in/wenyu-chiou"><form data-fit-form><fieldset><legend>{F.roleLabel}</legend><div className="fit-role-options">{Object.entries(FIT_ROLE_PRESETS).map(([id, preset], index) => <label data-color-role={["model", "validation", "environment"][index]} key={id}><input type="radio" name="rolePreset" value={id} data-fit-role defaultChecked={index === 0} /><span>{preset.title[locale]}</span></label>)}</div></fieldset><label className="fit-jd-label" htmlFor="fit-job-description"><span>{F.jdLabel}</span><span><span data-fit-count>0</span> / 8,000</span></label><textarea id="fit-job-description" data-fit-jd rows="8" maxLength="8000" placeholder={F.jdPlaceholder} autoComplete="off" /><div className="fit-submit-row"><button className="button button-dark" type="submit" data-fit-submit><Sparkles aria-hidden="true" size={17} />{F.submit}</button><p><ShieldCheck aria-hidden="true" size={17} />{F.privacy}</p></div><div className="fit-turnstile" data-fit-turnstile /></form><div className="fit-analysis-status" role="status" aria-live="polite"><span className="fit-status-pulse" aria-hidden="true" /><span data-fit-status>{F.ready}</span></div><div className="fit-report" data-fit-result hidden /><noscript><p className="fit-noscript">{F.noScript}</p></noscript></div></div></section>;
 }
 
 function HirePage({ content, locale }) {
   const H = content.hire;
-  const resume = content.documents.items[0];
+  const resumeHref = AI_RESEARCH_RESUME;
   const projects = content.flagship.items.map(({ slug, title, href }) => ({
     ...H.projectSummaries[slug],
     title,
@@ -453,7 +471,7 @@ function HirePage({ content, locale }) {
         <h1>{H.title}</h1>
         <p className="hire-intro">{H.intro}</p>
         <div className="hire-hero-actions">
-          <a className="button button-dark" href={resume.href} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a>
+          <a className="button button-dark" href={resumeHref} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a>
           <a className="button button-outline" href={emailHref}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a>
           <a className="text-link" href="#selected-projects">{H.evidenceTitle}<ArrowRight aria-hidden="true" size={15} /></a>
         </div>
@@ -477,8 +495,8 @@ function HirePage({ content, locale }) {
       </div>
     </section>
     <section className="section hire-fit" aria-labelledby="hire-fit-title"><div className="wrap hire-fit-grid"><div><div className="hire-section-title"><p className="hire-number">04</p><h2 id="hire-fit-title">{H.fitTitle}</h2><p>{H.fitIntro}</p></div><dl className="hire-skills">{H.skillGroups.map((group, index) => <div data-color-role={skillRoles[index]} key={group.label}><dt>{group.label}</dt><dd>{group.items.join(" · ")}</dd></div>)}</dl></div><aside className="hire-availability" aria-labelledby="hire-availability-title"><p className="hire-number">05</p><h2 id="hire-availability-title">{H.availabilityTitle}</h2><ul>{H.availability.map((item) => <li key={item}><Check aria-hidden="true" size={18} />{item}</li>)}</ul></aside></div></section>
-    <RecruiterFitExplorer content={content} locale={locale} resume={resume} />
-    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap hire-split"><div><p className="hire-number">07</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="button button-dark" href={resume.href} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a><a className="button button-outline" href={emailHref}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a><SmartLink className="button button-outline" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Linkedin aria-hidden="true" size={17} />{H.linkedinLabel}</SmartLink></div></div></section>
+    <RecruiterFitExplorer content={content} locale={locale} resumeHref={resumeHref} />
+    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap hire-split"><div><p className="hire-number">07</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="button button-dark" href={resumeHref} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a><a className="button button-outline" href={emailHref}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a><SmartLink className="button button-outline" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Linkedin aria-hidden="true" size={17} />{H.linkedinLabel}</SmartLink></div></div></section>
   </div>;
 }
 

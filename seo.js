@@ -6,8 +6,8 @@ const personId = `${siteUrl}/#wenyu-chiou`;
 
 const EN_META = {
   home: {
-    title: "Wenyu Chiou — LLM Evaluation & AI Research Engineer",
-    description: "LLM behavior evaluation grounded in measured human evidence, governed agents that validate actions before state changes, and behavioral simulation for AI for science.",
+    title: "Wenyu Chiou | Water Resources and AI Research",
+    description: "Wenyu Chiou studies how households respond to floods using surveys, hydrologic models, and AI. Explore his publications and open-source research tools.",
   },
   work: {
     title: "Selected Work — Wenyu Chiou",
@@ -47,7 +47,7 @@ const EN_META = {
 };
 
 const ZH_META = {
-  home: { title: "邱文昱｜LLM Evaluation 與 AI Research Engineer", description: "以實測人類行為為基礎的 LLM 評估、在狀態更新前驗證行動的受治理代理，以及用於 AI for Science 的行為模擬。" },
+  home: { title: "邱文昱｜水資源與人工智慧研究", description: "邱文昱以家戶問卷、水文模型和人工智慧研究人們如何因應洪災。網站收錄研究論文與開源工具。" },
   work: { title: "精選工作｜邱文昱", description: "以人類證據為基礎的 LLM 評估、家戶洪水模擬、受治理代理與開源研究系統案例。" },
   "case:human-grounded-llm-evaluation": { title: "以人類證據為基礎的 LLM 評估｜邱文昱", description: "比較真人家戶與 LLM 生成的洪水保險問卷回答，檢查量測品質、決策路徑、家戶差異與重複回答。" },
   "case:floodabm": { title: "FLOODABM｜邱文昱", description: "涵蓋 52,141 個家戶、27 個人口普查區、2011 至 2023 年，且每個情境執行 50 次的耦合代理與巨災模型。" },
