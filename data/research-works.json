@@ -24,6 +24,19 @@
     }
   },
   {
+    "id": "forest-water-energy",
+    "category": "journals",
+    "year": "2021",
+    "status": ["Published", "已發表"],
+    "title": "Seasonal variations of water and energy budget of evergreen broad-leaved forest in central Taiwan",
+    "titleZh": "臺灣中部常綠闊葉林之水與能量收支季節性差異",
+    "citation": "Wen-Yu Chiou, Ming-Hsu Li, Kuan-Yin Chen, & Pei-Yuan Chen (2021). Journal of Taiwan Agricultural Engineering, 67(4), 64–77.",
+    "links": [
+      { "label": ["Publisher PDF", "期刊全文 PDF"], "href": "https://www.twaes.org.tw/ae/htmdata/06704004.pdf", "kind": "pdf" },
+      { "label": ["DOI", "DOI"], "href": "https://doi.org/10.29974/JTAE.202112_67(4).0004" }
+    ]
+  },
+  {
     "id": "flood-abm",
     "category": "manuscripts",
     "year": "Current",

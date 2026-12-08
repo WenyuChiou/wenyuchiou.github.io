@@ -24,6 +24,15 @@ for (const file of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
   }
 }
 const workIds = [...researchWorks, ...conferences].map(({ id }) => id);
+for (const [file, counts] of [
+  ["cv/resume.html", ["936 households", "937 responses"]],
+  ["cv/resume.zh-TW.html", ["936 戶", "937 份回應"]],
+]) {
+  const resume = readFileSync(file, "utf8");
+  if (counts.some((label) => !resume.includes(`<strong>${label}</strong>`))) {
+    errors.push(`${file}: distinguish households analyzed from survey responses received`);
+  }
+}
 if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
   errors.push("work and conference IDs must be unique and use lowercase letters, digits, and hyphens");
 }
