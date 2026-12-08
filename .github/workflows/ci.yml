@@ -21,6 +21,11 @@ jobs:
           node-version: 22.19.0
           cache: npm
       - run: npm ci
+      - name: Verify the checked-in GitHub Pages files before rebuilding
+        run: |
+          node --test scripts/test-page-scripts.mjs
+          node scripts/verify-site.mjs
+          node scripts/browser-audit.mjs --navigation-only
       - run: npm run build
       - run: npm run pdf
       - run: npm test
