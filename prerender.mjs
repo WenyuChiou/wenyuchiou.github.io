@@ -7,6 +7,7 @@ import path from "node:path";
 import os from "node:os";
 import { DEPLOYMENT_CONFIG } from "./deployment-config.mjs";
 import { CONTENT } from "./content.js";
+import { AI_RESEARCH_RESUME } from "./documents.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const tmp = mkdtempSync(path.join(os.tmpdir(), "wy-prerender-"));
@@ -63,7 +64,7 @@ const readText = (file) => readFileSync(path.join(ROOT, file), "utf8").replace(/
 const homeData = { repos: JSON.parse(readText("data/github.json")), year: JSON.parse(readText("assets/commit-maps/year.json")) };
 const homeClasses = new Map();
 const HOME_HTML = Object.fromEntries(Object.entries(CONTENT).map(([locale, content]) => {
-  const home = renderHome({ locale, nav: content.nav, menuLabel: content.labels.menu, resumeHref: content.documents.items[0].href, ...homeData });
+  const home = renderHome({ locale, nav: content.nav, menuLabel: content.labels.menu, resumeHref: AI_RESEARCH_RESUME, ...homeData });
   return [locale, extractStyles(home, homeClasses)];
 }));
 const homeCssSource = [...["fonts", "base", "blocks", "tiles"].map((name) => readText(`home/css/${name}.css`)), VALLEY_CSS, readText("home/css/site.css"), styleRules(homeClasses)].join("\n");

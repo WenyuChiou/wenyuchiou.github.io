@@ -264,6 +264,7 @@ export const ZH_TW = {
     ],
   },
   openSource: {
+    statsAsOf: "GitHub 統計更新至",
     eyebrow: "AI 研究工作流與開源",
     title: "公開維護的研究工具與學習路線",
     intro: "這裡收錄 AI 代理學習路線、研究工具與協作工具。",
@@ -284,7 +285,7 @@ export const ZH_TW = {
         start: { label: "查看各項技能", href: "https://github.com/WenyuChiou/agent-collab-skills#skills" } },
       { name: "codex-delegate", key: "codex-delegate", desc: "跨平台委派封裝工具，透過儲存庫狀態驗證任務完成度。", href: "https://github.com/WenyuChiou/codex-delegate",
         audience: "把程式工作交給 Codex CLI 的 Claude Code 使用者", problem: "委派執行沒有結果紀錄，也沒有審查步驟", contribution: "維護封裝腳本、結果格式及其測試",
-        start: { label: "閱讀核心流程", href: "https://github.com/WenyuChiou/codex-delegate#core-pattern" } },
+        start: { label: "運作方式", href: "https://github.com/WenyuChiou/codex-delegate#how-it-works" } },
       { name: "academic-writing-skills", key: "academic-writing-skills", desc: "協助撰寫與審查學術論文的技能。", href: "https://github.com/WenyuChiou/academic-writing-skills", start: { label: "查看儲存庫", href: "https://github.com/WenyuChiou/academic-writing-skills" } },
       { name: "zotero-skills", key: "zotero-skills", desc: "用代理搜尋、整理和更新 Zotero 文獻。", href: "https://github.com/WenyuChiou/zotero-skills", start: { label: "查看儲存庫", href: "https://github.com/WenyuChiou/zotero-skills" } },
       { name: "agent-board", key: "agent-board", desc: "在本機查看各個代理正在做什麼、哪個正在等你回覆。", href: "https://github.com/WenyuChiou/agent-board", start: { label: "查看儲存庫", href: "https://github.com/WenyuChiou/agent-board" } },
@@ -460,14 +461,9 @@ export const ZH_TW = {
   },
   documents: {
     title: "文件",
-    intro: "請依據您的情境選擇文件。網站保持統一的定位；而 PDF 則針對不同讀者調整重點。",
-    items: [
-      { label: "AI 研究履歷 · 英文", href: "/assets/Wenyu_Chiou_AI_Research_Resume.pdf", type: "PDF" },
-      { label: "業界履歷 · 英文", href: "/assets/Wenyu_Chiou_Industry_Resume_EN.pdf", type: "PDF" },
-      { label: "業界履歷 · 繁中", href: "/assets/Wenyu_Chiou_Industry_Resume_zh-TW.pdf", type: "PDF" },
-      { label: "學術 CV · 英文", href: "/assets/Wenyu_Chiou_Academic_CV.pdf", type: "PDF" },
-      { label: "學術 CV · 繁中", href: "/assets/Wenyu_Chiou_Academic_CV_zh-TW.pdf", type: "PDF" },
-    ],
+    intro: "依需求選擇履歷版本。",
+    names: { academic: "學術履歷", industry: "業界履歷", ai: "AI 研究履歷" },
+    languages: { en: "英文", "zh-TW": "繁體中文" },
   },
   contact: {
     eyebrow: "聯絡方式",

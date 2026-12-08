@@ -1,7 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { CONTENT, PAGE_DEFINITIONS } from '../content.js';
+
+test('a published GitHub snapshot cannot move backwards or be rewritten at the same timestamp', (t) => {
+  const data = JSON.parse(readFileSync('data/github.json', 'utf8'));
+  const dir = mkdtempSync(join(tmpdir(), 'portfolio-snapshot-'));
+  const file = join(dir, 'previous.json');
+  t.after(() => { unlinkSync(file); rmdirSync(dir); });
+  function compare(previous) {
+    writeFileSync(file, JSON.stringify(previous));
+    return spawnSync(process.execPath, ['scripts/verify-site.mjs', '--previous-github', file], { encoding: 'utf8' });
+  }
+  assert.equal(compare(data).status, 0);
+  const changed = structuredClone(data);
+  Object.values(changed.repositories)[0].stars += 1;
+  const collision = compare(changed);
+  assert.equal(collision.status, 1);
+  assert.match(collision.stderr, /same timestamp/);
+  const later = compare({ ...data, checkedAt: new Date(Date.parse(data.checkedAt) + 1000).toISOString() });
+  assert.equal(later.status, 1);
+  assert.match(later.stderr, /as recent/);
+});
 import profileLinks from '../data/profile-links.json' with { type: 'json' };
 import { NAVIGATOR_INDEX } from '../navigator-data.js';
 import { LEGACY_REDIRECTS } from '../seo.js';

@@ -16,11 +16,18 @@ jobs:
       CHROME_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22.19.0
           cache: npm
       - run: npm ci
+      - name: Check snapshot freshness against the publishing branch
+        if: github.event_name == 'pull_request' && github.base_ref == 'standalone-portfolio'
+        run: |
+          git show HEAD^1:data/github.json > "$RUNNER_TEMP/deployed-github.json"
+          node scripts/verify-site.mjs --previous-github "$RUNNER_TEMP/deployed-github.json"
       - name: Verify the checked-in GitHub Pages files before rebuilding
         run: |
           node --test scripts/test-page-scripts.mjs

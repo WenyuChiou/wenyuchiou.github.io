@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { SEO } from "../seo.js";
+import { AI_RESEARCH_RESUME, DOCUMENT_GROUPS } from "../documents.js";
 import { pageScriptErrors } from "./page-scripts.mjs";
 import { CONTENT, PAGE_DEFINITIONS, localizedPath } from "../content.js";
 import researchWorks from "../data/research-works.json" with { type: "json" };
@@ -39,6 +41,17 @@ if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]
 const conferenceOrder = conferences.toSorted((left, right) => right.date.localeCompare(left.date)).map(({ id }) => id);
 const renderedWorkHref = (href, locale) => (href.startsWith("/") && !href.startsWith("/assets/") ? localizedPath(href, locale) : href).replaceAll("&", "&amp;");
 const githubData = JSON.parse(readFileSync("data/github.json", "utf8"));
+const previousSnapshot = process.argv.indexOf("--previous-github");
+if (previousSnapshot !== -1) {
+  const previous = JSON.parse(readFileSync(process.argv[previousSnapshot + 1], "utf8"));
+  const before = Date.parse(previous.checkedAt);
+  const after = Date.parse(githubData.checkedAt);
+  if (!Number.isFinite(before) || !Number.isFinite(after) || after < before) {
+    errors.push("data/github.json: the GitHub snapshot must be as recent as the one already published");
+  } else if (after === before && !isDeepStrictEqual(previous, githubData)) {
+    errors.push("data/github.json: snapshots with the same timestamp must contain the same data");
+  }
+}
 const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "research-hub"];
 const ALL_REPOS = Object.keys(githubData.repositories);
 for (const name of ALL_REPOS) if (!Number.isInteger(githubData.repositories[name].stars)) errors.push(`data/github.json: no star count for ${name}`);
@@ -81,7 +94,7 @@ for (const file of ["index.html", "zh/index.html"]) {
   const actions = html.match(/<div class="btns hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
   const workHref = localizedPath("/work/", locale);
   if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
-  const resumeHref = CONTENT[locale].documents.items[0].href;
+  const resumeHref = AI_RESEARCH_RESUME;
   if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
   for (const record of researchWorks.filter(({ card }) => card)) {
     const start = html.indexOf(`<article id="${record.id}"`);
@@ -143,12 +156,31 @@ for (const file of ["work/index.html", "zh/work/index.html"]) {
 }
 
 const recruiterFiles = ["hire/index.html", "zh/hire/index.html"];
+for (const prefix of ["", "zh/"]) {
+  for (const page of ["about", "work"]) {
+    const file = `${prefix}${page}/index.html`;
+    const html = readFileSync(file, "utf8");
+    const list = html.match(/<ul class="document-list">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+    const links = [...list.matchAll(/<a class="document-link" href="([^"]+)" hrefLang="([^"]+)"[^>]*aria-label="([^"]+)"[^>]*><span lang="[^"]+">([^<]+)<\/span>/gi)];
+    const editions = DOCUMENT_GROUPS.flatMap((group) => group.editions);
+    if ((list.match(/class="document-row"/g) ?? []).length !== DOCUMENT_GROUPS.length ||
+        links.length !== editions.length || editions.some(({ href, lang }, i) =>
+          links[i]?.[1] !== href || links[i]?.[2] !== lang ||
+          !links[i][3].startsWith(links[i][4] + " · ") || !existsSync(href.slice(1)))) {
+      errors.push(`${file}: missing a CV or résumé language edition`);
+    }
+    if (page === "work") {
+      const date = html.indexOf(`<time dateTime="${githubData.checkedAt}">${githubData.checkedAt.slice(0, 10)}</time>`);
+      if (date < 0 || date > html.indexOf('class="repo-list"')) errors.push(`${file}: show the snapshot date before the repository counts`);
+    }
+  }
+}
 for (const file of recruiterFiles) {
   const html = readFileSync(file, "utf8");
   const locale = file.startsWith("zh/") ? "zh-TW" : "en";
   const actions = html.match(/<div class="hire-hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
-  const { contact, documents } = CONTENT[locale];
-  for (const href of [documents.items[0].href, `mailto:${contact.email}`, "#selected-projects"]) {
+  const { contact } = CONTENT[locale];
+  for (const href of [AI_RESEARCH_RESUME, `mailto:${contact.email}`, "#selected-projects"]) {
     if (!actions.includes(`href="${href}"`)) errors.push(`${file}: missing hire header link ${href}`);
   }
   const projects = html.match(/<div class="hire-projects">([\s\S]*?)<\/div>/)?.[1] ?? "";

@@ -9,6 +9,7 @@
     "links": [
       { "label": ["Publisher PDF", "出版商 PDF"], "href": "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111", "kind": "pdf", "onCard": true },
       { "label": ["Model code on GitHub", "在 GitHub 查看模型程式"], "href": "https://github.com/ethanyang28/LLM_ABM_Flood", "onCard": true },
+      { "label": ["Read the Lehigh research story", "閱讀理海大學研究報導"], "href": "https://www.preventionweb.net/news/lehigh-researchers-use-ai-simulate-household-decisions-about-flood-risk", "onCard": true },
       { "label": ["DOI", "DOI"], "href": "https://doi.org/10.1029/2025WR042111", "onCard": true },
       { "label": ["Scholar record", "Scholar 紀錄"], "href": "https://scholar.google.com/citations?view_op=view_citation&hl=zh-TW&user=vSQ3zT4AAAAJ&citation_for_view=vSQ3zT4AAAAJ:zYLM7Y9cAGgC" }
     ],
