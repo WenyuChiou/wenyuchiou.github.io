@@ -806,7 +806,7 @@ if (process.argv.includes("--semantic-only")) {
   process.exit(0);
 }
 
-try {
+async function auditFullSite() {
   await auditEditorialInteractions(browser, origin);
   await auditPortfolioGuide(browser, origin, failures);
   for (const route of ["/", "/zh/"]) {
@@ -1004,6 +1004,15 @@ try {
       failures.push(`${source}: could not check project site ${url}: ${error.message}`);
     }
   }
+}
+
+const navigationOnly = process.argv.includes("--navigation-only");
+try {
+  if (navigationOnly) {
+    for (const width of [390, 1440]) await auditWorkLocaleBookmark(width);
+  } else {
+    await auditFullSite();
+  }
 } finally {
   await browser.close();
   server.close();
@@ -1014,4 +1023,6 @@ if (failures.length) {
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exit(1);
 }
-console.log(`browser-audit: ${Object.keys(SEO.routes).length} localized routes passed accessibility, layout, navigation, theme, interaction, link, PDF, and no-JavaScript checks`);
+console.log(navigationOnly
+  ? "browser-audit: committed desktop and mobile Work menus and bilingual bookmarks passed"
+  : `browser-audit: ${Object.keys(SEO.routes).length} localized routes passed accessibility, layout, navigation, theme, interaction, link, PDF, and no-JavaScript checks`);

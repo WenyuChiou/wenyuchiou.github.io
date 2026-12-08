@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { SEO } from "../seo.js";
+import { pageScriptErrors } from "./page-scripts.mjs";
 import { CONTENT, PAGE_DEFINITIONS, localizedPath } from "../content.js";
 import researchWorks from "../data/research-works.json" with { type: "json" };
 import conferences from "../data/conferences.json" with { type: "json" };
@@ -36,6 +37,7 @@ const year = existsSync("assets/commit-maps/year.json") ? JSON.parse(readFileSyn
 if (!year || year.days?.length !== 365 || year.days.some(([date, count]) => !/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isInteger(count) || count < 0)) errors.push("assets/commit-maps/year.json: expected 365 [date, count] days");
 for (const file of ["assets/commit-maps/activity-dam.svg", "assets/commit-maps/activity-snake.svg"]) if (!existsSync(file) || !readFileSync(file, "utf8").startsWith("<svg")) errors.push(`${file}: missing or not an SVG`);
 const assetVersion = (file) => createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 8);
+const appLoader = `<script defer src="/assets/load-app.js?v=${assetVersion("assets/load-app.js")}" data-app-version="${assetVersion("assets/app.bundle.js")}"></script>`;
 const routes = Object.values(SEO.routes);
 if (routes.length !== PAGE_DEFINITIONS.length * 2) errors.push(`expected ${PAGE_DEFINITIONS.length * 2} routes, found ${routes.length}`);
 
@@ -47,6 +49,7 @@ for (const page of PAGE_DEFINITIONS) {
     const file = route === "/" ? "index.html" : `${route.slice(1)}index.html`;
     if (!existsSync(file)) { errors.push(`missing generated file ${file}`); continue; }
     const html = readFileSync(file, "utf8");
+    for (const error of pageScriptErrors(html, appLoader)) errors.push(`${file}: ${error}`);
     const expectedLang = locale === "en" ? "en" : "zh-Hant-TW";
     if (!html.includes(`<html lang="${expectedLang}" data-lang="${locale === "en" ? "en" : "zh"}" data-theme="dark">`)) errors.push(`${file}: wrong lang`);
     if (!html.includes(`<link rel="canonical" href="${meta.canonical}">`)) errors.push(`${file}: missing canonical`);

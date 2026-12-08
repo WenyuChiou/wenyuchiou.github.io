@@ -1,4 +1,8 @@
 assets/vendor/*.mjs text eol=lf
+assets/load-app.js text eol=lf
+assets/app.bundle.js text eol=lf
+assets/home/*.js text eol=lf
+assets/home/*.css text eol=lf
 assets/vendor/onnxruntime/*.mjs text eol=lf
 assets/household-spending-working-paper.pdf binary
 assets/household-spending-v114.pdf binary
