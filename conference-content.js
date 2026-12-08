@@ -1,7 +1,8 @@
 import conferences from "./data/conferences.json" with { type: "json" };
 
-export function conferenceEntries(group, language) {
-  return conferences.filter((record) => record.group === group).map((record) => ({
+export function conferenceEntries(language) {
+  return conferences.toSorted((left, right) => right.date.localeCompare(left.date)).map((record) => ({
+    id: record.id,
     year: record.date.slice(0, 4),
     status: record.format[language],
     title: record.title,

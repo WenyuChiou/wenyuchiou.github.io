@@ -1,7 +1,31 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { CONTENT, PAGE_DEFINITIONS } from '../content.js';
+
+test('a published GitHub snapshot cannot move backwards or be rewritten at the same timestamp', (t) => {
+  const data = JSON.parse(readFileSync('data/github.json', 'utf8'));
+  const dir = mkdtempSync(join(tmpdir(), 'portfolio-snapshot-'));
+  const file = join(dir, 'previous.json');
+  t.after(() => { unlinkSync(file); rmdirSync(dir); });
+  function compare(previous) {
+    writeFileSync(file, JSON.stringify(previous));
+    return spawnSync(process.execPath, ['scripts/verify-site.mjs', '--previous-github', file], { encoding: 'utf8' });
+  }
+  assert.equal(compare(data).status, 0);
+  const changed = structuredClone(data);
+  Object.values(changed.repositories)[0].stars += 1;
+  const collision = compare(changed);
+  assert.equal(collision.status, 1);
+  assert.match(collision.stderr, /same timestamp/);
+  const later = compare({ ...data, checkedAt: new Date(Date.parse(data.checkedAt) + 1000).toISOString() });
+  assert.equal(later.status, 1);
+  assert.match(later.stderr, /as recent/);
+});
+import profileLinks from '../data/profile-links.json' with { type: 'json' };
 import { NAVIGATOR_INDEX } from '../navigator-data.js';
 import { LEGACY_REDIRECTS } from '../seo.js';
 import { GUIDE_EVIDENCE } from '../guide-evidence.js';
@@ -17,11 +41,10 @@ test('homepage tile colours keep their text at 4.5:1 or better for every star co
   }
 });
 
-test('both locales keep three primary destinations and two application contexts', () => {
+test('both locales keep four primary destinations and two application contexts', () => {
   for (const content of Object.values(CONTENT)) {
-    assert.deepEqual(content.nav.map(item => item.id), ['work', 'research', 'about']);
+    assert.deepEqual(content.nav.map(item => item.href), ['/work/', '/research/', '/publications/', '/about/']);
     assert.equal(content.editorial.contexts.length, 2);
-    assert.equal(content.editorial.researchLinks.length, 2);
     assert.equal(content.hero.primary.href, '#selected-work');
     assert.equal(content.hero.secondary.href, '#decision-provenance');
     assert.doesNotMatch(JSON.stringify(content.hero), /937|52,141|\bCPT\b/);
@@ -47,6 +70,24 @@ test('the homepage is complete without JavaScript and loads only its own stylesh
     assert.match(html, /href="\/editorial\.css\?v=[a-f0-9]+"/);
     assert.match(html, /href="\/assets\/home\/inner\.css\?v=[a-f0-9]{8}"/);
     assert.doesNotMatch(html, /home\.css|class="theme-button/);
+  }
+});
+
+test('the homepage and About show all public profiles in both languages', () => {
+  const profiles = Object.values(profileLinks);
+  assert.deepEqual(profiles.map(({ label }) => label), ['GitHub', 'LinkedIn', 'Google Scholar', 'ORCID', 'Threads']);
+  for (const prefix of ['', 'zh/']) {
+    for (const page of ['index.html', 'about/index.html']) {
+      const file = prefix + page;
+      const html = readFileSync(file, 'utf8');
+      const contact = html.match(/<section id="contact"[\s\S]*?<\/section>/)?.[0] ?? '';
+      const links = [...contact.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+      for (const { label, href } of profiles) {
+        const matches = links.filter(([, url]) => url.replaceAll('&amp;', '&') === href);
+        assert.equal(matches.length, 1, file + ': one matching link to ' + label + ' (' + href + ')');
+        assert.ok(matches[0][2].includes(label), file + ': visible label for ' + label);
+      }
+    }
   }
 });
 
@@ -87,6 +128,13 @@ test('case introductions explain why, how, and contribution before technical exh
       const contribution = html.indexOf('data-case-contribution');
       assert.ok(why > 0 && how > why && contribution > how);
       assert.ok(contribution < html.indexOf('id="artifact-title"'));
+      assert.ok(html.indexOf('class="case-resources"') > 0 && html.indexOf('class="case-resources"') < why);
+      if (slug === 'floodabm') {
+        const hero = html.slice(html.indexOf('class="case-hero'), why);
+        assert.match(hero, /937/);
+        assert.match(hero, /52,141/);
+        assert.match(hero, /href="https:\/\/github\.com\/WenyuChiou\/FLOODABM"/);
+      }
       assert.doesNotMatch(html, /In preparation|Research prototype · archived|研究原型 · 已封存|撰寫中|準備釋出/);
     }
     const evaluation = readFileSync(`${prefix}work/human-grounded-llm-evaluation/index.html`, 'utf8');
@@ -184,7 +232,7 @@ test('the homepage collapses tab panels only where its script runs, and the page
     assert.match(flag[0], /DOMContentLoaded[\s\S]*classList\.contains\("js"\)\|\|r\.classList\.remove\("scripted"\)/, 'the mark is withdrawn when the homepage script did not run');
     for (const code of inline) assert.ok(policy.includes(`'sha256-${createHash('sha256').update(code).digest('base64')}'`), `${prefix}index.html: inline script is allowed by its hash`);
     assert.doesNotMatch(policy, /'unsafe-inline'/);
-    assert.equal((html.match(/<h3 class="so">/g) || []).length, 4, 'four static labels for the experience panels');
+    assert.equal((html.match(/<h3 class="so">/g) || []).length, 2, 'two static labels for the experience panels');
     assert.equal((html.match(/<b class="so">/g) || []).length, 4, 'four static labels for the research-loop captions');
     assert.deepEqual([...html.matchAll(/ data-td="([a-z]+)"/g)].map(match => match[1]), ['caws', 'phd', 'ra', 'ncdr', 'ms', 'sinica', 'bs'], 'timeline stops are written newest first, the order the static layout shows');
     for (const name of ['dam', 'snake']) assert.match(html, new RegExp(`<img class="a5f" src="/assets/commit-maps/activity-${name}\\.svg" alt="[^"]{20,}" width="1240" height="\\d+" loading="lazy"`));

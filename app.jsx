@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Timeline } from "./features/editorial/Timeline.jsx";
 import { GUIDE_INTENTS } from "./portfolio-guide-data.js";
+import { CV_FILES } from "./documents.js";
 import {
   AlertTriangle,
   ArrowDown,
@@ -21,6 +22,7 @@ import {
   Linkedin,
   Mail,
   Menu,
+  Presentation,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -33,7 +35,9 @@ import { CONTENT, counterpartPath, localizedPath } from "./content.js";
 import githubData from "./data/github.json";
 import { FIT_ROLE_PRESETS } from "./fit-data.js";
 import { ProvenanceIsland } from "./features/provenance/island.jsx";
+import workLinks from "./work-links.cjs";
 
+const { workLinkKind, pdfOutline } = workLinks;
 const isExternal = (href) => /^(https?:)?\/\//.test(href);
 const lp = (href, locale) => (href.startsWith("/assets/") ? href : href.startsWith("/") ? localizedPath(href, locale) : href);
 const CASE_ROLE_LABELS = {
@@ -53,6 +57,29 @@ function SmartLink({ href, locale, children, className, download = false, title,
     <a className={className} href={resolved} download={download || undefined} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} title={title} data-provenance-case={provenanceCase || undefined}>
       {children}
     </a>
+  );
+}
+
+function WorkResourceLink({ link, locale, workTitle }) {
+  const kind = workLinkKind(link);
+  if (kind === "pdf" || kind === "github") {
+    return (
+      <SmartLink className="icon-button resource-icon" href={link.href} locale={locale} title={link.label}>
+        {kind === "github" ? <Github aria-hidden="true" size={20} /> : (
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={pdfOutline} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <text x="12" y="16" textAnchor="middle" fill="currentColor" fontSize="5.8" fontWeight="750">PDF</text>
+          </svg>
+        )}
+        <span className="sr-only">{workTitle ? `${link.label} · ${workTitle}` : link.label}</span>
+      </SmartLink>
+    );
+  }
+  const Icon = kind === "slides" ? Presentation : ArrowUpRight;
+  return (
+    <SmartLink className="text-link" href={link.href} locale={locale}>
+      {link.label}<Icon aria-hidden="true" size={16} />
+    </SmartLink>
   );
 }
 
@@ -102,19 +129,19 @@ function SiteHeader({ content, locale, page, basePath }) {
           <Menu className="menu-open-icon" aria-hidden="true" />
           <X className="menu-close-icon" aria-hidden="true" />
         </button>
-        <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label="Primary">
+        <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label={locale === "zh-TW" ? "主要導覽" : "Primary"}>
           <ul>
             {content.nav.map((item) => {
-              const isCurrent = page === item.id || (page.startsWith("case:") && item.id === "work") || (page.startsWith("article:") && item.id === "articles") || (page === "publications" && item.id === "research");
-              if (!["work", "research"].includes(item.id)) return <li key={item.id}><a href={localizedPath(item.href, locale)} aria-current={isCurrent ? "page" : undefined}>{item.label}</a></li>;
+              const isCurrent = page === item.id || (page.startsWith("case:") && item.id === "work");
+              if (item.id !== "work") return <li key={item.id}><a href={localizedPath(item.href, locale)} aria-current={isCurrent ? "page" : undefined}>{item.label}</a></li>;
               return (
                 <li className="work-dropdown-item" key={item.id}>
-                  <details className="work-dropdown" data-work-dropdown={item.id === "work" || undefined} data-nav-group={item.id}>
+                  <details className="work-dropdown" data-work-dropdown>
                     <summary aria-current={isCurrent ? "page" : undefined}>
                       <span>{item.label}</span><ChevronDown className="work-dropdown-chevron" aria-hidden="true" size={16} />
                     </summary>
                     <div className="work-dropdown-panel">
-                      {item.id === "research" ? content.editorial.researchLinks.map(link => <SmartLink className="work-dropdown-all" href={link.href} locale={locale} key={link.href}><span>{link.label}</span><ArrowUpRight aria-hidden="true" size={15} /></SmartLink>) : <><SmartLink className="work-dropdown-all" href={item.href} locale={locale}>
+                      <SmartLink className="work-dropdown-all" href={item.href} locale={locale}>
                         <span>{content.labels.allWork}</span><ArrowUpRight aria-hidden="true" size={15} />
                       </SmartLink>
                       {content.flagship.items.map((project) => (
@@ -122,7 +149,7 @@ function SiteHeader({ content, locale, page, basePath }) {
                           <span className="work-dropdown-index">{project.index}</span>
                           <span><strong>{project.title}</strong><small>{project.line}</small></span>
                         </SmartLink>
-                      ))}</>}
+                      ))}
                     </div>
                   </details>
                 </li>
@@ -188,15 +215,13 @@ function RolesLegend({ content }) {
   );
 }
 
-function FlagshipCards({ content, locale, full = false }) {
+function FlagshipCards({ content, locale }) {
   const F = content.flagship;
   const E = content.editorial;
   return (
     <section id="selected-work" className="section flagship" aria-labelledby="flagship-title"><div className="wrap">
-      <SectionHead eyebrow={F.eyebrow} title={F.title} intro={F.intro} id="flagship-title" />
-      <div className="application-contexts">{E.contexts.map((context, index) => <div key={context.title}><p className="section-label">0{index + 1}</p><h3>{context.title}</h3><p>{context.text}</p><SmartLink className="text-link" href={context.href} locale={locale}>{content.labels.evidence}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></div>)}</div>
-      <RolesLegend content={content} />
-      <div className="flagship-list">{F.items.map((item, index) => {
+      <h2 id="flagship-title">{F.title}</h2>
+      <div className="flagship-list">{F.items.map((item) => {
         const { role, Icon } = CASE_ROLES[item.slug];
         const source = content.evidenceSlices[item.slug]?.sources?.[0];
         const repository = content.caseStudies[item.slug]?.links.find((link) => link.href.startsWith("https://github.com/"));
@@ -209,23 +234,22 @@ function FlagshipCards({ content, locale, full = false }) {
           </header>
           <dl className="flagship-facts">
             <div><dt>{E.whyLabel}</dt><dd>{item.line}</dd></div>
-            <div><dt>{E.howLabel}</dt><dd>{item.role}</dd></div>
             <div><dt>{E.contributionShortLabel}</dt><dd>{item.outcome}</dd></div>
           </dl>
           <p className="flagship-links">
             <SmartLink className="text-link flagship-case-link" href={item.href} locale={locale}>{content.labels.details}<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink>
-            {repository ? <SmartLink className="text-link" href={repository.href} locale={locale}>GitHub<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink> : null}
-            {source ? <span className="flagship-source"><span>{E.sourceLabel}</span><SmartLink className="text-link" href={source.href} locale={locale}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></span> : null}
+            {repository ? <WorkResourceLink link={repository} locale={locale} workTitle={item.title} /> : null}
+            {source ? <span className="flagship-source"><span>{E.sourceLabel}</span><WorkResourceLink link={source} locale={locale} workTitle={item.title} /></span> : null}
           </p>
-          <details className={`flagship-entry case-${role}`} name="selected-work-projects" open={index === 0}>
+          <details className={`flagship-entry case-${role}`} name="selected-work-projects">
             <summary className="flagship-trigger"><span>{E.expandLabel}</span><ChevronDown className="flagship-chevron" aria-hidden="true" size={18} /></summary>
             <div className="flagship-panel">
-              <dl className="flagship-detail"><div><dt>{E.methodLabel}</dt><dd>{item.practice.join(" · ")}</dd></div><div><dt>{E.limitsLabel}</dt><dd>{E.limits[item.slug]}</dd></div></dl>
+              <p>{item.role}</p><dl className="flagship-detail"><div><dt>{E.methodLabel}</dt><dd>{item.practice.join(" · ")}</dd></div><div><dt>{E.limitsLabel}</dt><dd>{E.limits[item.slug]}</dd></div></dl>
             </div>
           </details>
         </article>
       );})}</div>
-      {full ? null : <div className="section-tail"><SmartLink className="text-link" href="/work/" locale={locale}>{content.workPage.title}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></div>}
+      <div className="section-tail"><SmartLink className="text-link" href="/#household-spending" locale={locale}>{F.harnessLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink></div>
     </div></section>
   );
 }
@@ -241,27 +265,28 @@ function OpenSource({ content, locale }) {
   return (
     <section id="open-source" className="section open-source" aria-labelledby="oss-title"><div className="wrap">
       <SectionHead eyebrow={O.eyebrow} title={O.title} intro={O.intro} id="oss-title" />
+      <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubData.checkedAt}>{githubData.checkedAt.slice(0, 10)}</time></p>
       <div className="repo-list">{O.repos.map((repo) => {
         const stats = githubData.repositories[repo.key];
         return (
-          <article className="repo-row" key={repo.key}>
+          <article className="repo-row" key={repo.key} data-repo-key={repo.key}>
             <div className="repo-lead">
               <Github className="repo-glyph" aria-hidden="true" size={20} />
               <h3><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
               <p className="repo-desc">{repo.desc}</p>
               {stats ? <p className="repo-stats"><strong>{formatCount(stats.stars, locale)}</strong> {content.labels.stars} <span aria-hidden="true">·</span> <strong>{formatCount(stats.forks, locale)}</strong> {content.labels.forks}</p> : null}
-              <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button>
+              {repo.audience ? <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button> : null}
             </div>
-            <dl className="repo-fields">
-              <div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div>
-              <div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div>
-              <div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div>
+            <details className="repo-details">
+              <summary>{O.detailsLabel}</summary>
+              <dl className="repo-fields">
+              {repo.audience ? <><div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div><div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div><div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div></> : null}
               <div><dt>{F.start}</dt><dd><SmartLink className="text-link" href={repo.start.href} locale={locale}>{repo.start.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></dd></div>
-            </dl>
+              </dl>
+            </details>
           </article>
         );
       })}</div>
-      <p className="data-note">{content.labels.updated}: {githubData.checkedAt.slice(0, 10)} · {content.labels.source}: {content.labels.snapshot}</p>
     </div></section>
   );
 }
@@ -302,14 +327,26 @@ function SystemConsequenceMap({ flow, activeStage = 0, compact = false }) {
 function EvidenceSlice({ content, locale, slug }) {
   const E = content.evidenceSlices[slug];
   const L = content.evidenceLabels;
-  const fields = [[L.problem, E.problem], [L.role, E.role], [L.input, E.input], [L.decision, E.decision], [L.validation, E.validation], [L.consequence, E.consequence]];
+  const fields = [[L.input, E.input], [L.validation, E.validation], [L.consequence, E.consequence]];
   return <section className="section evidence-slice" aria-labelledby="evidence-slice-title"><div className="wrap"><SectionHead eyebrow={L.eyebrow} title={L.title} id="evidence-slice-title" /><dl>{fields.map(([label, value], index) => <div key={label}><dt><span>0{index + 1}</span>{label}</dt><dd>{value}</dd></div>)}</dl><p className="evidence-sources"><strong>{L.sources}</strong>{E.sources.map((source) => <SmartLink href={source.href} locale={locale} className="text-link" key={source.href}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p></div></section>;
 }
 
 
 
 function Documents({ content }) {
-  return <section className="section documents" aria-labelledby="documents-title"><div className="wrap documents-layout"><div><p className="eyebrow">PDF</p><h2 id="documents-title">{content.documents.title}</h2><p>{content.documents.intro}</p></div><div className="document-list">{content.documents.items.map((doc) => <a className="document-link" key={doc.href} href={doc.href} download><FileText aria-hidden="true" size={20} /><span>{doc.label}</span><small>{doc.type}</small><Download aria-hidden="true" size={18} /></a>)}</div></div></section>;
+  const { title, names } = content.documents;
+  return <section className="section documents" aria-labelledby="documents-title">
+    <div className="wrap documents-layout">
+      <div><p className="eyebrow">PDF</p><h2 id="documents-title">{title}</h2></div>
+      <ul className="document-list">{Object.entries(CV_FILES[content.locale]).map(([type, href]) => (
+        <li key={type}>
+          <a className="document-link" href={href} hrefLang={content.locale} type="application/pdf" download>
+            <FileText aria-hidden="true" size={20} /><strong>{names[type]}</strong><Download aria-hidden="true" size={18} />
+          </a>
+        </li>
+      ))}</ul>
+    </div>
+  </section>;
 }
 
 function Contact({ content, showBrief = true }) {
@@ -340,7 +377,7 @@ function Breadcrumbs({ content, locale, page }) {
 
 function WorkPage({ content, locale }) {
   const W = content.workPage;
-  return <><PageHero eyebrow={W.eyebrow} title={W.title} intro={W.intro} /><FlagshipCards content={content} locale={locale} full /><OpenSource content={content} locale={locale} /><Documents content={content} /><Contact content={content} /></>;
+  return <><PageHero eyebrow={W.eyebrow} title={W.title} intro={W.intro} /><FlagshipCards content={content} locale={locale} /><OpenSource content={content} locale={locale} /><Documents content={content} /><Contact content={content} /></>;
 }
 
 function ResearchPage({ content, locale }) {
@@ -353,7 +390,38 @@ function ResearchPage({ content, locale }) {
 
 function PublicationsPage({ content, locale }) {
   const P = content.publicationsPage;
-  return <><PageHero eyebrow={P.eyebrow} title={P.title} intro={P.intro} /><div className="wrap publication-groups">{P.groups.map((group, groupIndex) => <section className="publication-group" key={group.title} aria-labelledby={`pub-group-${groupIndex}`}><h2 id={`pub-group-${groupIndex}`}>{group.title}</h2><ol>{group.entries.map((entry) => <li key={entry.title}><span className="record-year">{entry.year}</span><article><p className="status-label">{entry.status}</p><h3>{entry.title}</h3><p>{entry.citation}</p>{entry.links.length ? <p className="record-links">{entry.links.map((link) => <SmartLink key={link.href} className="text-link" href={link.href} locale={locale}>{link.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p> : null}</article></li>)}</ol></section>)}</div><Contact content={content} /></>;
+  const groups = P.groups.filter((group) => group.entries.length);
+  return (
+    <>
+      <PageHero eyebrow={P.eyebrow} title={P.title} intro={P.intro} />
+      <div className="wrap publication-groups">
+        {groups.map((group, groupIndex) => (
+          <section className="publication-group" key={group.title} aria-labelledby={`pub-group-${groupIndex}`}>
+            <h2 id={`pub-group-${groupIndex}`}>{group.title}</h2>
+            <ol>
+              {group.entries.map((entry) => (
+                <li key={entry.id} data-work={entry.id}>
+                  <span className="record-year">{entry.year}</span>
+                  <article>
+                    {entry.status && <p className="status-label">{entry.status}</p>}
+                    <h3>{entry.title}</h3>
+                    {entry.summary && <p>{entry.summary}</p>}
+                    {entry.citation && <p>{entry.citation}</p>}
+                    {entry.links.length > 0 && (
+                      <p className="record-links">
+                        {entry.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={entry.title} />)}
+                      </p>
+                    )}
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+      <Contact content={content} />
+    </>
+  );
 }
 
 function AboutPage({ content, locale }) {
@@ -374,22 +442,56 @@ function AboutPage({ content, locale }) {
   </>;
 }
 
-function RecruiterFitExplorer({ content, locale, resume }) {
+function RecruiterFitExplorer({ content, locale, resumeHref }) {
   const F = content.hire.fitExplorer;
-  return <section id="fit-explorer" className="section recruiter-fit" aria-labelledby="fit-explorer-title"><div className="wrap"><div className="hire-section-title"><p className="hire-number">06</p><h2 id="fit-explorer-title">{F.title}</h2><p>{F.intro}</p></div><div className="fit-explorer-shell" data-recruiter-fit-explorer data-locale={locale} data-resume-href={resume.href} data-email-href={`mailto:${content.contact.email}`} data-linkedin-href="https://www.linkedin.com/in/wenyu-chiou"><form data-fit-form><fieldset><legend>{F.roleLabel}</legend><div className="fit-role-options">{Object.entries(FIT_ROLE_PRESETS).map(([id, preset], index) => <label data-color-role={["model", "validation", "environment"][index]} key={id}><input type="radio" name="rolePreset" value={id} data-fit-role defaultChecked={index === 0} /><span>{preset.title[locale]}</span></label>)}</div></fieldset><label className="fit-jd-label" htmlFor="fit-job-description"><span>{F.jdLabel}</span><span><span data-fit-count>0</span> / 8,000</span></label><textarea id="fit-job-description" data-fit-jd rows="8" maxLength="8000" placeholder={F.jdPlaceholder} autoComplete="off" /><div className="fit-submit-row"><button className="button button-dark" type="submit" data-fit-submit><Sparkles aria-hidden="true" size={17} />{F.submit}</button><p><ShieldCheck aria-hidden="true" size={17} />{F.privacy}</p></div><div className="fit-turnstile" data-fit-turnstile /></form><div className="fit-analysis-status" role="status" aria-live="polite"><span className="fit-status-pulse" aria-hidden="true" /><span data-fit-status>{F.ready}</span></div><div className="fit-report" data-fit-result hidden /><noscript><p className="fit-noscript">{F.noScript}</p></noscript></div></div></section>;
+  return <section id="fit-explorer" className="section recruiter-fit" aria-labelledby="fit-explorer-title"><div className="wrap"><div className="hire-section-title"><p className="hire-number">06</p><h2 id="fit-explorer-title">{F.title}</h2><p>{F.intro}</p></div><div className="fit-explorer-shell" data-recruiter-fit-explorer data-locale={locale} data-resume-href={resumeHref} data-email-href={`mailto:${content.contact.email}`} data-linkedin-href="https://www.linkedin.com/in/wenyu-chiou"><form data-fit-form><fieldset><legend>{F.roleLabel}</legend><div className="fit-role-options">{Object.entries(FIT_ROLE_PRESETS).map(([id, preset], index) => <label data-color-role={["model", "validation", "environment"][index]} key={id}><input type="radio" name="rolePreset" value={id} data-fit-role defaultChecked={index === 0} /><span>{preset.title[locale]}</span></label>)}</div></fieldset><label className="fit-jd-label" htmlFor="fit-job-description"><span>{F.jdLabel}</span><span><span data-fit-count>0</span> / 8,000</span></label><textarea id="fit-job-description" data-fit-jd rows="8" maxLength="8000" placeholder={F.jdPlaceholder} autoComplete="off" /><div className="fit-submit-row"><button className="button button-dark" type="submit" data-fit-submit><Sparkles aria-hidden="true" size={17} />{F.submit}</button><p><ShieldCheck aria-hidden="true" size={17} />{F.privacy}</p></div><div className="fit-turnstile" data-fit-turnstile /></form><div className="fit-analysis-status" role="status" aria-live="polite"><span className="fit-status-pulse" aria-hidden="true" /><span data-fit-status>{F.ready}</span></div><div className="fit-report" data-fit-result hidden /><noscript><p className="fit-noscript">{F.noScript}</p></noscript></div></div></section>;
 }
 
 function HirePage({ content, locale }) {
   const H = content.hire;
-  const resume = content.documents.items[0];
+  const resumeHref = CV_FILES[locale].industry;
+  const projects = content.flagship.items.map(({ slug, title, href }) => ({
+    ...H.projectSummaries[slug],
+    title,
+    href,
+    role: CASE_ROLES[slug].role,
+  }));
+  projects.push({ ...H.harnessProject, href: "/#household-spending", role: "governance" });
+  const emailHref = `mailto:${content.contact.email}`;
   const skillRoles = ["engineering", "model", "context", "environment"];
   return <div className="hire-page">
-    <header className="hire-hero wrap"><div><p className="eyebrow">{H.eyebrow}</p><h1>{H.title}</h1><p>{H.intro}</p></div><figure><img src="/assets/agu2025-photo-mobile.webp" width="360" height="480" alt={content.hero.imageAlt} /><figcaption>{content.hero.imageCaption}</figcaption></figure></header>
+    <header className="hire-hero wrap">
+      <div>
+        <p className="eyebrow">{H.eyebrow}</p>
+        <h1>{H.title}</h1>
+        <p className="hire-intro">{H.intro}</p>
+        <div className="hire-hero-actions">
+          <a className="button button-dark" href={resumeHref} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a>
+          <a className="button button-outline" href={emailHref}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a>
+          <a className="text-link" href="#selected-projects">{H.evidenceTitle}<ArrowRight aria-hidden="true" size={15} /></a>
+        </div>
+      </div>
+      <figure><img src="/assets/agu2025-photo-mobile.webp" width="360" height="480" alt={content.hero.imageAlt} /><figcaption>{content.hero.imageCaption}</figcaption></figure>
+    </header>
     <section className="section hire-profile" aria-labelledby="hire-role-title"><div className="wrap"><div className="hire-split hire-role"><div><p className="hire-number">01</p><h2 id="hire-role-title">{H.roleFitTitle}</h2></div><p>{H.roleFitText}</p></div><div className="hire-section-title hire-own-title"><p className="hire-number">02</p><h2 id="hire-own-title">{H.ownTitle}</h2></div><ol className="hire-ownership">{H.own.map((item, index) => <li data-color-role={["human", "validation", "system"][index]} key={item.title}><span>0{index + 1}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol></div></section>
-    <section className="section hire-evidence" aria-labelledby="hire-evidence-title"><div className="wrap"><div className="hire-section-title"><p className="hire-number">03</p><h2 id="hire-evidence-title">{H.evidenceTitle}</h2><p>{H.evidenceIntro}</p></div><div className="hire-evidence-list">{content.flagship.items.map((project) => { const slice = content.evidenceSlices[project.slug]; const role = CASE_ROLES[project.slug].role; return <article className={`case-${role}`} key={project.slug}><header><span>{project.index}</span><div><h3>{project.title}</h3></div></header><dl><div><dt>{H.evidenceLabels.problem}</dt><dd>{project.line}</dd></div><div><dt>{H.evidenceLabels.role}</dt><dd>{project.role}</dd></div><div><dt>{H.evidenceLabels.capabilities}</dt><dd>{project.practice.join(" · ")}</dd></div></dl><p className="hire-evidence-links"><SmartLink className="text-link" href={project.href} locale={locale}>{H.evidenceLabels.source}<ArrowRight aria-hidden="true" size={15} /></SmartLink>{slice.sources.slice(0, 1).map((source) => <SmartLink className="text-link" href={source.href} locale={locale} key={source.href}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p></article>; })}</div></div></section>
+    <section id="selected-projects" className="section hire-evidence" aria-labelledby="hire-evidence-title">
+      <div className="wrap">
+        <div className="hire-section-title"><p className="hire-number">03</p><h2 id="hire-evidence-title">{H.evidenceTitle}</h2><p>{H.evidenceIntro}</p></div>
+        <div className="hire-projects">
+          {projects.map(({ title, href, role, status, summary }) => (
+            <article className={`hire-project case-${role}`} key={href}>
+              <p className="case-status">{status}</p>
+              <h3>{title}</h3>
+              <p>{summary}</p>
+              <SmartLink className="text-link" href={href} locale={locale}>{H.projectLink}<ArrowRight aria-hidden="true" size={15} /></SmartLink>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
     <section className="section hire-fit" aria-labelledby="hire-fit-title"><div className="wrap hire-fit-grid"><div><div className="hire-section-title"><p className="hire-number">04</p><h2 id="hire-fit-title">{H.fitTitle}</h2><p>{H.fitIntro}</p></div><dl className="hire-skills">{H.skillGroups.map((group, index) => <div data-color-role={skillRoles[index]} key={group.label}><dt>{group.label}</dt><dd>{group.items.join(" · ")}</dd></div>)}</dl></div><aside className="hire-availability" aria-labelledby="hire-availability-title"><p className="hire-number">05</p><h2 id="hire-availability-title">{H.availabilityTitle}</h2><ul>{H.availability.map((item) => <li key={item}><Check aria-hidden="true" size={18} />{item}</li>)}</ul></aside></div></section>
-    <RecruiterFitExplorer content={content} locale={locale} resume={resume} />
-    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap hire-split"><div><p className="hire-number">07</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="button button-dark" href={resume.href} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a><a className="button button-outline" href={`mailto:${content.contact.email}`}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a><SmartLink className="button button-outline" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Linkedin aria-hidden="true" size={17} />{H.linkedinLabel}</SmartLink></div></div></section>
+    <RecruiterFitExplorer content={content} locale={locale} resumeHref={resumeHref} />
+    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap hire-split"><div><p className="hire-number">07</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="button button-dark" href={resumeHref} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a><a className="button button-outline" href={emailHref}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a><SmartLink className="button button-outline" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Linkedin aria-hidden="true" size={17} />{H.linkedinLabel}</SmartLink></div></div></section>
   </div>;
 }
 
@@ -423,7 +525,13 @@ function CaseStudyPage({ content, locale, slug }) {
   const C = content.caseStudies[slug];
   const labels = content.caseLabels;
   return <article className="case-study">
-    <header className="case-hero wrap"><p className="eyebrow">{C.eyebrow}</p><h1>{C.title}</h1><p className="case-lede">{C.lede}</p><ul>{C.scale.map((item) => <li key={item}>{item}</li>)}</ul></header>
+    <header className="case-hero wrap">
+      <p className="eyebrow">{C.eyebrow}</p>
+      <h1>{C.title}</h1>
+      <p className="case-lede">{C.lede}</p>
+      <ul>{C.scale.map((item) => <li key={item}>{item}</li>)}</ul>
+      <p className="case-resources">{C.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={C.title} />)}</p>
+    </header>
     <section className="section case-overview"><div className="wrap two-column">
       <div data-case-why><h2>{labels.why}</h2><p>{C.problem}</p></div>
       <div data-case-how><h2>{labels.built}</h2><p>{C.role}</p></div>
@@ -431,7 +539,6 @@ function CaseStudyPage({ content, locale, slug }) {
     <section className="section case-learned"><div className="wrap" data-case-contribution>
       <h2>{labels.changed}</h2><p>{C.learned}</p>
       <p>{C.relevance}</p>
-      <p className="record-links">{C.links.map((link) => <SmartLink key={link.href} className="button button-outline" href={link.href} locale={locale}>{link.label}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink>)}</p>
     </div></section>
     <section className="section"><div className="wrap"><SectionHead eyebrow={labels.artifact} title={labels.inspect} intro={C.artifact} id="artifact-title" /><CaseInteraction type={C.interaction} content={content} /></div></section>
     <section className="section case-method"><div className="wrap two-column">

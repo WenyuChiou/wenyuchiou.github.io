@@ -28,7 +28,7 @@
 {{HEAD_EXTRA}}
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 {{STYLES}}
-  <script>{{APP_LOADER_SCRIPT}}</script>
+  <script defer src="/assets/load-app.js?v={{APP_LOADER_VERSION}}" data-app-version="{{APP_BUNDLE_VERSION}}"></script>
 </head>
 <body>
   <div id="root" data-page="{{PAGE}}" data-locale="{{LOCALE}}" data-base-path="{{BASE_PATH}}">{{APP_HTML}}</div>

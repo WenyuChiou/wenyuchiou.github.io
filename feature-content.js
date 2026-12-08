@@ -97,14 +97,14 @@ export const FEATURE_CONTENT = {
         sources: [{ label: "Related research profile", href: SOURCE_LINKS.scholar }],
       },
       floodabm: {
-        status: "Public WRR article, AGU poster, and repository; the case-study analysis remains in revision.",
+        status: "Public repository and AGU poster. The manuscript is in revision.",
         problem: "Individual adaptation choices can change long-run flood losses, insurance, and household capacity.",
         role: "I developed and tested the household decision layer and coupled it to catastrophe-model state transitions.",
         input: "Survey-grounded behavior, household context, flood hazard, damage, insurance, and financial state.",
         decision: "Households evaluate protection, insurance, or no action under tenure and resource constraints.",
         validation: "Behavioral calibration, state invariants, repeated scenarios, and comparison with public evidence.",
         consequence: "Each annual decision changes exposure, loss, and the resources available for the next cycle.",
-        sources: [{ label: "Water Resources Research article", href: SOURCE_LINKS.wrr }, { label: "FLOODABM repository", href: SOURCE_LINKS.floodabm }],
+        sources: [{ label: "AGU poster (PDF)", href: "/assets/AGU2025_poster_Wenyu_Chiou.pdf" }, { label: "FLOODABM repository", href: SOURCE_LINKS.floodabm }],
       },
     },
   },
@@ -130,7 +130,7 @@ export const FEATURE_CONTENT = {
     evidenceLabels: { eyebrow: "證據切片", title: "從問題追到後果", problem: "問題", role: "我的角色", input: "輸入", decision: "決策", validation: "驗證", consequence: "後果", publicStatus: "公開狀態", sources: "來源" },
     evidenceSlices: {
       "human-grounded-llm-evaluation": { status: "", problem: "生成的洪水保險問卷回答，能否保留真人家戶的差異與決策關係？", role: "我將實測家戶問卷與兩個 LLM 的生成回答配對，檢查量測品質、決策路徑與重複執行。", input: "真實家戶問卷，以及依家戶情境生成的同一份問卷回答。", decision: "比較投保意願及實測決策變項之間的關係。", validation: "分別檢查量測品質、比較家戶限制群體，並在設定不變下測試重複回答。", consequence: "辨識只比較平均答案時容易忽略的家戶差異與決策關係。", sources: [{ label: "相關研究個人檔案", href: SOURCE_LINKS.scholar }] },
-      floodabm: { status: "WRR 文章、AGU 海報與程式庫已公開；本案例的分析手稿仍在修訂中。", problem: "個別調適選擇會改變長期洪災損失、保險與家戶能力。", role: "我開發並測試家戶決策層，並將它耦合到巨災模型的狀態轉移。", input: "調查支持的行為、家戶情境、洪災危害、損害、保險與財務狀態。", decision: "家戶依居住權屬與資源限制，評估防護、保險或不採取行動。", validation: "行為校準、狀態不變量、重複情境，以及與公開證據比較。", consequence: "每年的決策都會改變暴露、損失與下一期可用資源。", sources: [{ label: "Water Resources Research 文章", href: SOURCE_LINKS.wrr }, { label: "FLOODABM 程式庫", href: SOURCE_LINKS.floodabm }] },
+      floodabm: { status: "程式庫和 AGU 海報已公開。論文仍在修訂中。", problem: "個別調適選擇會改變長期洪災損失、保險與家戶能力。", role: "我開發並測試家戶決策層，並將它耦合到巨災模型的狀態轉移。", input: "調查支持的行為、家戶情境、洪災危害、損害、保險與財務狀態。", decision: "家戶依居住權屬與資源限制，評估防護、保險或不採取行動。", validation: "行為校準、狀態不變量、重複情境，以及與公開證據比較。", consequence: "每年的決策都會改變暴露、損失與下一期可用資源。", sources: [{ label: "AGU 海報（PDF）", href: "/assets/AGU2025_poster_Wenyu_Chiou.pdf" }, { label: "FLOODABM 程式庫", href: SOURCE_LINKS.floodabm }] },
     },
   },
 };

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "wrr-llm-flood",
+    "category": "journals",
+    "year": "2026",
+    "status": ["Published", "已發表"],
+    "title": "Leveraging Large Language Models for Agent-Based Simulation of Human–Water System Interactions",
+    "citation": "Yang, Y. C. E., & Chiou, W. (2026). Water Resources Research, 62(6), e2025WR042111.",
+    "links": [
+      { "label": ["Publisher PDF", "出版商 PDF"], "href": "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111", "kind": "pdf", "onCard": true },
+      { "label": ["Model code on GitHub", "在 GitHub 查看模型程式"], "href": "https://github.com/ethanyang28/LLM_ABM_Flood", "onCard": true },
+      { "label": ["Read the Lehigh research story", "閱讀理海大學研究報導"], "href": "https://www.preventionweb.net/news/lehigh-researchers-use-ai-simulate-household-decisions-about-flood-risk", "onCard": true },
+      { "label": ["DOI", "DOI"], "href": "https://doi.org/10.1029/2025WR042111", "onCard": true },
+      { "label": ["Scholar record", "Scholar 紀錄"], "href": "https://scholar.google.com/citations?view_op=view_citation&hl=zh-TW&user=vSQ3zT4AAAAJ&citation_for_view=vSQ3zT4AAAAJ:zYLM7Y9cAGgC" }
+    ],
+    "card": {
+      "badge": ["Published · Water Resources Research, 2026", "已發表 · Water Resources Research，2026"],
+      "title": ["Can LLM agents stand in for households in a human–water simulation?", "在人水系統模擬裡，LLM 代理能扮演家戶嗎？"],
+      "summary": ["A ten-year simulation compares flood decisions made by LLM agents and agents following fixed rules.", "這項十年模擬比較語言模型代理與規則式代理如何應對洪災。"],
+      "findings": [
+        ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，使用語言模型的家戶採取防洪措施的步調，比依循固定規則的家戶緩慢。"],
+        ["The wording of relocation options and how long agents remembered floods changed the actions they chose.", "搬遷選項怎麼寫，以及模擬家戶能記得多久以前的洪災，都會影響行動選擇。"]
+      ],
+      "illustration": "robot"
+    }
+  },
+  {
+    "id": "forest-water-energy",
+    "category": "journals",
+    "year": "2021",
+    "status": ["Published", "已發表"],
+    "title": "Seasonal variations of water and energy budget of evergreen broad-leaved forest in central Taiwan",
+    "titleZh": "臺灣中部常綠闊葉林之水與能量收支季節性差異",
+    "citation": "Wen-Yu Chiou, Ming-Hsu Li, Kuan-Yin Chen, & Pei-Yuan Chen (2021). Journal of Taiwan Agricultural Engineering, 67(4), 64–77.",
+    "links": [
+      { "label": ["Publisher PDF", "期刊全文 PDF"], "href": "https://www.twaes.org.tw/ae/htmdata/06704004.pdf", "kind": "pdf" },
+      { "label": ["DOI", "DOI"], "href": "https://doi.org/10.29974/JTAE.202112_67(4).0004" }
+    ]
+  },
+  {
+    "id": "flood-abm",
+    "category": "manuscripts",
+    "year": "Current",
+    "status": ["In revision", "修改中"],
+    "title": "Household Flood Adaptation and Financial Outcomes: A Coupled Human–Flood Modeling Analysis of Homeowners and Renters",
+    "citation": "Chiou, W. Y., Yang, Y. C. E., Tanaka, T., Jamrussri, S., & Feng, S. Water Resources Research.",
+    "links": [
+      { "label": ["Read the case", "看案例"], "href": "/work/floodabm/", "onCard": true },
+      { "label": ["FLOODABM code on GitHub", "在 GitHub 查看 FLOODABM 程式"], "href": "https://github.com/WenyuChiou/FLOODABM", "onCard": true }
+    ],
+    "card": {
+      "badge": ["In revision · Water Resources Research", "修改中 · Water Resources Research"],
+      "title": ["What do household flood choices cost over time?", "家戶面對洪災的選擇，長期下來要付出什麼？"],
+      "summary": ["The model follows homeowners and renters in the Passaic River Basin to estimate their flood losses and insurance payouts.", "這項模擬追蹤 Passaic 河流域的屋主與租屋戶，估算兩者的洪災損失及保險理賠。"],
+      "findings": [
+        ["Insurance payouts reduced homeowners’ losses the most. Renters reduced their exposure mainly by moving.", "屋主主要靠保險理賠減少損失，租屋戶則主要靠搬遷降低洪災暴露。"],
+        ["In the largest modeled flood, homeowners still lost more after payouts, even though insurance covered a similar share of damage for both groups.", "在模擬中最大的一場洪災裡，保險替屋主與租屋戶分攤的損失比例相近，但屋主在理賠後自行負擔的金額仍較高。"]
+      ],
+      "illustration": "env",
+      "tone": "aqua"
+    }
+  },
+  {
+    "id": "flood-survey-pathways",
+    "category": "manuscripts",
+    "year": "Current",
+    "status": ["", ""],
+    "title": "Household Flood Insurance Willingness and Decision-Making Pathways: A Comparison of Responses from Humans and Large Language Models",
+    "citation": "Chiou, W., Yang, Y. C. E., Sapat, A., Casagrande, D., Tanaka, T., Yotsui, S., & Otsuyama, K.",
+    "links": [
+      { "label": ["Study overview", "研究總覽"], "href": "/work/human-grounded-llm-evaluation/" }
+    ]
+  },
+  {
+    "id": "household-spending",
+    "category": "preprints",
+    "year": "2026",
+    "status": ["Preprint", "預印本"],
+    "title": "Simulating U.S. Household Spending Under Population Aging Using Large Language Models",
+    "summary": [
+      "How might U.S. household spending change as the population ages? We compared quarterly spending simulated by a large language model with the U.S. Bureau of Labor Statistics’ Consumer Expenditure Survey. We then raised the share of older households in the simulation and tested what changed when gasoline prices could respond to demand.",
+      "美國人口老化，家戶支出會怎麼變？我們用大型語言模型模擬每季支出，並與美國勞工統計局的消費支出調查比對。接著在模擬中提高年長家戶占比，觀察支出如何變化，再檢查汽油價格隨需求調整時，結果有何不同。"
+    ],
+    "citation": "Chiou, W., & Deng, H.",
+    "links": [
+      { "label": ["Paper PDF · v116", "論文 PDF · v116"], "href": "/assets/household-spending-v116.pdf", "onCard": true },
+      { "label": ["Simulation code on GitHub", "在 GitHub 查看模擬程式"], "href": "https://github.com/WenyuChiou/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final", "onCard": true },
+      { "label": ["alphaXiv preprint", "alphaXiv 預印本"], "href": "https://www.alphaxiv.org/abs/2612.llm-household-spending-aging", "onCard": true },
+      { "label": ["Final Project Presentation", "期末報告簡報"], "href": "https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a", "kind": "slides", "onCard": true },
+      { "label": ["Project overview", "專案說明"], "href": "/#household-spending" }
+    ],
+    "card": {
+      "badge": ["Side project · Preprint", "其他專案 · 預印本"],
+      "title": [null, "用大型語言模型模擬美國人口老化下的家戶支出"],
+      "credit": {
+        "note": ["AutoResearchAgent generated the initial question and plan. Hongyu Deng and I developed this tool for a course at Lehigh University.", "最初的研究問題和計畫來自 AutoResearchAgent，這是我和 Hongyu Deng 在理海大學課程中共同開發的工具。"],
+        "label": ["CSE 398/498 · Vibe Research for Scientific Discovery · Fall 2026", "CSE 398/498 · Vibe Research for Scientific Discovery · 2026 年秋季"],
+        "href": "https://github.com/soz223/CSE-398-498-Project"
+      },
+      "findings": [
+        ["In the period used to set the model’s rules, simulated spending came close to typical spending for some groups but understated quarter-to-quarter swings.", "在用來設定模型規則的歷史期間，部分群體的模擬支出接近調查中的典型水準，但模型低估了季度之間的起伏。"],
+        ["On the central price and income path, average household spending in current dollars was higher in late 2030 than in late 2025 under all four age mixes. Growth was slower when older households made up a larger share.", "在主要的物價與收入情境下，四種年齡組成的平均每戶名目支出到了 2030 年底都比 2025 年底高。年長家戶占比越高，支出成長越慢。"],
+        ["When the share of older households rose by 10 percentage points, letting gasoline prices respond to demand slightly widened the spending gap relative to a fixed age mix.", "當年長家戶占比提高 10 個百分點時，若汽油價格隨需求調整，支出與固定年齡組成情境的差距會略微擴大。"]
+      ]
+    }
+  }
+]

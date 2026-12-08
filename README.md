@@ -16,13 +16,21 @@ npm run qa:lighthouse
 
 The build **fails** if `scripts/check-copy.mjs` finds a banned pattern, drifted canonical fact, leaked placeholder, or status-language violation in source files, built HTML, or the four PDFs.
 
+## Add a work
+
+- Add one entry to [research-works.json](data/research-works.json). Use a new lowercase hyphenated `id` and choose `journals`, `manuscripts`, `preprints`, or `projects` for `category`. The Research record uses the entry's `title`, `year`, `status`, `citation`, and `links`.
+- Give bilingual fields in the order `[English, Traditional Chinese]`. Add a `summary` to describe the research in the record and its homepage card. Include a `card` to show the work on the homepage. It can provide a shorter `title`, a shorter `summary`, and a few `findings`. Set `"onCard": true` on the links you also want on that card. Its bookmark uses the record's `id`.
+- Each link has a bilingual `label` and an `href`. PDF file links and GitHub links get icons automatically. Use `"kind": "pdf"` for a publisher PDF whose URL has no file extension, or `"kind": "slides"` for a presentation link with a visible label. Keep local PDF files in `assets/`.
+- Add posters and talks to [conferences.json](data/conferences.json). Start from an existing entry and supply its date, venue, and the materials you have. The pages sort by date and show the PDF icon when you add a poster PDF link.
+- Run `npm run build` and `npm test`, then check the English and Traditional Chinese pages.
+
 ## CV / resume PDFs
 
 ```bash
 npm run pdf       # industry/academic x English/Traditional Chinese
 ```
 
-Requires a local Chrome or Edge (auto-detected; override with `CHROME_PATH`). Sources are the four HTML files under `cv/`, with shared `cv/print.css`. The script enforces one-page industry resumes and academic CV page limits.
+Requires a local Chrome or Edge (auto-detected with an optional `CHROME_PATH` override). Edit `cv/academic.html` and `cv/academic.zh-TW.html` to update the public academic CVs. The build writes identical copies of the English CV to `assets/Wenyu_Chiou_Academic_CV_EN.pdf` and `assets/Wenyu_Chiou_Academic_CV.pdf` for the homepage, About page, and existing bookmarks. The print styles are shared by all four HTML sources. The build checks for 2–4 pages per academic CV and 1–2 per industry résumé.
 
 ## Serve locally
 

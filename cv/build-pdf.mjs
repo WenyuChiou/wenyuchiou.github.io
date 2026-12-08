@@ -75,4 +75,6 @@ try {
   await browser.close();
 }
 
-console.log("Generated bilingual CV set; curated English PDFs remain unchanged.");
+// About and older bookmarks use the unqualified English academic CV filename.
+fs.copyFileSync(path.join(outDir, "Wenyu_Chiou_Academic_CV_EN.pdf"), path.join(outDir, "Wenyu_Chiou_Academic_CV.pdf"));
+console.log("Generated bilingual CVs and the English academic CV alias.");

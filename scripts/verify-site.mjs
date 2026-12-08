@@ -1,17 +1,80 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { SEO } from "../seo.js";
+import { pageScriptErrors } from "./page-scripts.mjs";
 import { CONTENT, PAGE_DEFINITIONS, localizedPath } from "../content.js";
+import researchWorks from "../data/research-works.json" with { type: "json" };
+import conferences from "../data/conferences.json" with { type: "json" };
 
 const errors = [];
+function expectedCvFiles(locale) {
+  const suffix = locale === "en" ? "EN" : "zh-TW";
+  return [`/assets/Wenyu_Chiou_Academic_CV_${suffix}.pdf`, `/assets/Wenyu_Chiou_Industry_Resume_${suffix}.pdf`];
+}
+
+function checkCvChoices(file, section, markup, locale) {
+  const expected = expectedCvFiles(locale);
+  const links = [...markup.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  const labels = links.map(([, , contents]) => contents.replace(/<svg\b[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").trim());
+  const names = CONTENT[locale].documents.names;
+  if (!isDeepStrictEqual(links.map(([, href]) => href), expected) ||
+      ![names.academic, names.industry].every((name, i) => labels[i]?.startsWith(name)) ||
+      !expected.every((href) => existsSync(href.slice(1)))) {
+    errors.push(`${file}: ${section} must offer the academic and industry PDFs in the page language`);
+  }
+}
+// These two papers also appear in the downloadable academic CV in both languages.
+for (const file of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
+  const cv = readFileSync(file, "utf8");
+  const entries = [...cv.matchAll(/<span class="pubnum">\[\d+\]<\/span>(.*?)<em>([^<]+)<\/em>/gs)]
+    .map(([, byline, title]) => ({
+      citation: byline.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&").replace(/\s*\(\d{4}\)\.\s*$/, "").trim(),
+      title: title.replace(/\.$/, ""),
+    }));
+  for (const id of ["flood-survey-pathways", "household-spending"]) {
+    const work = researchWorks.find((record) => record.id === id);
+    if (!work || !entries.some((entry) => entry.title === work.title && entry.citation === work.citation)) {
+      errors.push(`${file}: publication title and author order must match the site record for ${id}`);
+    }
+  }
+}
+const workIds = [...researchWorks, ...conferences].map(({ id }) => id);
+for (const [file, counts] of [
+  ["cv/resume.html", ["936 households", "937 responses"]],
+  ["cv/resume.zh-TW.html", ["936 戶", "937 份回應"]],
+]) {
+  const resume = readFileSync(file, "utf8");
+  if (counts.some((label) => !resume.includes(`<strong>${label}</strong>`))) {
+    errors.push(`${file}: distinguish households analyzed from survey responses received`);
+  }
+}
+if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
+  errors.push("work and conference IDs must be unique and use lowercase letters, digits, and hyphens");
+}
+const conferenceOrder = conferences.toSorted((left, right) => right.date.localeCompare(left.date)).map(({ id }) => id);
+const renderedWorkHref = (href, locale) => (href.startsWith("/") && !href.startsWith("/assets/") ? localizedPath(href, locale) : href).replaceAll("&", "&amp;");
 const githubData = JSON.parse(readFileSync("data/github.json", "utf8"));
-const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "academic-writing-skills", "zotero-skills", "research-hub", "codex-delegate", "agent-board", "agent-collab-skills"];
-for (const name of HOME_REPOS) if (!Number.isInteger(githubData.repositories[name]?.stars)) errors.push(`data/github.json: no star count for ${name}`);
+const previousSnapshot = process.argv.indexOf("--previous-github");
+if (previousSnapshot !== -1) {
+  const previous = JSON.parse(readFileSync(process.argv[previousSnapshot + 1], "utf8"));
+  const before = Date.parse(previous.checkedAt);
+  const after = Date.parse(githubData.checkedAt);
+  if (!Number.isFinite(before) || !Number.isFinite(after) || after < before) {
+    errors.push("data/github.json: the GitHub snapshot must be as recent as the one already published");
+  } else if (after === before && !isDeepStrictEqual(previous, githubData)) {
+    errors.push("data/github.json: snapshots with the same timestamp must contain the same data");
+  }
+}
+const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "research-hub"];
+const ALL_REPOS = Object.keys(githubData.repositories);
+for (const name of ALL_REPOS) if (!Number.isInteger(githubData.repositories[name].stars)) errors.push(`data/github.json: no star count for ${name}`);
 const year = existsSync("assets/commit-maps/year.json") ? JSON.parse(readFileSync("assets/commit-maps/year.json", "utf8")) : null;
 if (!year || year.days?.length !== 365 || year.days.some(([date, count]) => !/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isInteger(count) || count < 0)) errors.push("assets/commit-maps/year.json: expected 365 [date, count] days");
 for (const file of ["assets/commit-maps/activity-dam.svg", "assets/commit-maps/activity-snake.svg"]) if (!existsSync(file) || !readFileSync(file, "utf8").startsWith("<svg")) errors.push(`${file}: missing or not an SVG`);
 const assetVersion = (file) => createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 8);
+const appLoader = `<script defer src="/assets/load-app.js?v=${assetVersion("assets/load-app.js")}" data-app-version="${assetVersion("assets/app.bundle.js")}"></script>`;
 const routes = Object.values(SEO.routes);
 if (routes.length !== PAGE_DEFINITIONS.length * 2) errors.push(`expected ${PAGE_DEFINITIONS.length * 2} routes, found ${routes.length}`);
 
@@ -23,6 +86,7 @@ for (const page of PAGE_DEFINITIONS) {
     const file = route === "/" ? "index.html" : `${route.slice(1)}index.html`;
     if (!existsSync(file)) { errors.push(`missing generated file ${file}`); continue; }
     const html = readFileSync(file, "utf8");
+    for (const error of pageScriptErrors(html, appLoader)) errors.push(`${file}: ${error}`);
     const expectedLang = locale === "en" ? "en" : "zh-Hant-TW";
     if (!html.includes(`<html lang="${expectedLang}" data-lang="${locale === "en" ? "en" : "zh"}" data-theme="dark">`)) errors.push(`${file}: wrong lang`);
     if (!html.includes(`<link rel="canonical" href="${meta.canonical}">`)) errors.push(`${file}: missing canonical`);
@@ -41,6 +105,32 @@ if (CONTENT.en.observatory.stages.length !== 6 || CONTENT["zh-TW"].observatory.s
 if (routes.some(({ page }) => page === "articles" || page.startsWith("article:"))) errors.push("withdrawn generated articles must not be indexed");
 for (const file of ["index.html", "zh/index.html"]) {
   const html = readFileSync(file, "utf8");
+  const locale = file === "index.html" ? "en" : "zh-TW";
+  const actions = html.match(/<div class="btns hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const workHref = localizedPath("/work/", locale);
+  if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
+  const [, resumeHref] = expectedCvFiles(locale);
+  if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
+  for (const record of researchWorks.filter(({ card }) => card)) {
+    const start = html.indexOf(`<article id="${record.id}"`);
+    if (start === -1) {
+      errors.push(`${file}: missing work card ${record.id}`);
+      continue;
+    }
+    const card = html.slice(start, html.indexOf("</article>", start));
+    for (const { href } of record.links.filter(({ onCard }) => onCard)) {
+      if (!card.includes(`href="${renderedWorkHref(href, locale)}"`)) errors.push(`${file}: missing ${href} on work card ${record.id}`);
+    }
+  }
+  const tileNames = [...html.matchAll(/class="tl5 tile[^"]*" data-r="([^"]+)"/g)].map((match) => match[1]);
+  if (tileNames.join() !== HOME_REPOS.join()) errors.push(`${file}: unexpected homepage open-source highlights`);
+  if (!html.includes(`href="${localizedPath("/work/#open-source", locale)}"`)) errors.push(`${file}: missing full open-source list link`);
+  const listedConferences = [...html.matchAll(/data-conference="([^"]+)"/g)].map((match) => match[1]);
+  if (listedConferences.join() !== conferenceOrder.join()) errors.push(`${file}: presentations must appear once, newest first`);
+  const experienceCv = html.match(/<div class="cvd">[\s\S]*?<div class="btns">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const contactCv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  checkCvChoices(file, "experience", experienceCv, locale);
+  checkCvChoices(file, "contact", contactCv, locale);
   const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
   if (["937 human profiles", "52,141 simulated households", "50 runs per", "937 份人類", "52,141 戶", "50 次模擬"].some((value) => visibleCopy.includes(value.toLowerCase()))) errors.push(`${file}: research scale leaked onto homepage`);
   for (const id of ["research", "cv", "projects", "activity", "contact", "act5", "main"]) if (!html.includes(` id="${id}"`)) errors.push(`${file}: missing homepage section ${id}`);
@@ -60,9 +150,56 @@ for (const file of ["index.html", "zh/index.html"]) {
   else if (year && days.at(-1)[0] > year.days.at(-1)[0]) errors.push(`${file}: the homepage's commit data is newer than assets/commit-maps/year.json`);
   if (!/connect-src [^;]*https:\/\/raw\.githubusercontent\.com\/WenyuChiou\/wenyuchiou\.github\.io\/standalone-portfolio\/assets\/commit-maps\/year\.json[ ;]/.test(html)) errors.push(`${file}: the homepage policy does not allow reading the daily commit data`);
 }
+for (const file of ["publications/index.html", "zh/publications/index.html"]) {
+  const html = readFileSync(file, "utf8");
+  const locale = file.startsWith("zh/") ? "zh-TW" : "en";
+  for (const record of researchWorks) {
+    const start = html.indexOf(`data-work="${record.id}"`);
+    if (start === -1) {
+      errors.push(`${file}: missing research record ${record.id}`);
+      continue;
+    }
+    const entry = html.slice(start, html.indexOf("</li>", start));
+    for (const { href } of record.links) {
+      if (!entry.includes(`href="${renderedWorkHref(href, locale)}"`)) errors.push(`${file}: missing ${href} on research record ${record.id}`);
+    }
+  }
+}
+
+for (const file of ["work/index.html", "zh/work/index.html"]) {
+  const html = readFileSync(file, "utf8");
+  const repositories = [...html.matchAll(/data-repo-key="([^"]+)"/g)].map((match) => match[1]);
+  if (repositories.sort().join() !== ALL_REPOS.toSorted().join()) errors.push(`${file}: the open-source list must cover all tracked repositories`);
+}
+
 const recruiterFiles = ["hire/index.html", "zh/hire/index.html"];
+for (const prefix of ["", "zh/"]) {
+  for (const page of ["about", "work"]) {
+    const file = `${prefix}${page}/index.html`;
+    const html = readFileSync(file, "utf8");
+    const list = html.match(/<ul class="document-list">([\s\S]*?)<\/ul>/)?.[1] ?? "";
+    checkCvChoices(file, "documents", list, prefix ? "zh-TW" : "en");
+    if (page === "work") {
+      const date = html.indexOf(`<time dateTime="${githubData.checkedAt}">${githubData.checkedAt.slice(0, 10)}</time>`);
+      if (date < 0 || date > html.indexOf('class="repo-list"')) errors.push(`${file}: show the snapshot date before the repository counts`);
+    }
+  }
+}
 for (const file of recruiterFiles) {
   const html = readFileSync(file, "utf8");
+  const locale = file.startsWith("zh/") ? "zh-TW" : "en";
+  const actions = html.match(/<div class="hire-hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const { contact } = CONTENT[locale];
+  const [, resumeHref] = expectedCvFiles(locale);
+  for (const href of [resumeHref, `mailto:${contact.email}`, "#selected-projects"]) {
+    if (!actions.includes(`href="${href}"`)) errors.push(`${file}: missing hire header link ${href}`);
+  }
+  const contactActions = html.match(/<div class="hire-contact-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  if (!contactActions.includes(`href="${resumeHref}"`) || !html.includes(`data-resume-href="${resumeHref}"`)) {
+    errors.push(`${file}: recruiter contact and fit results must use the industry résumé in the page language`);
+  }
+  const projects = html.match(/<div class="hire-projects">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  if ((projects.match(/<article /g)?.length ?? 0) !== 3 || !projects.includes(localizedPath("/#household-spending", locale))) errors.push(`${file}: expected three selected projects including the household-spending case`);
   for (const marker of ["hire-role-title", "hire-own-title", "hire-evidence-title", "hire-fit-title", "hire-availability-title", "fit-explorer-title", "hire-contact-title"]) if (!html.includes(marker)) errors.push(`${file}: missing recruiter section ${marker}`);
   if (!html.includes('"@type":"WebPage"') || !html.includes('"@id":"https://wenyuchiou.github.io/#wenyu-chiou"')) errors.push(`${file}: recruiter identity JSON-LD is incomplete`);
   if (!html.includes('/assets/og/recruiter-brief.png')) errors.push(`${file}: missing recruiter social preview`);

@@ -86,15 +86,17 @@ const pdfFiles = [
 // Remove only the approved research-question wording before applying the
 // affirmative reproduction-claim rule to the rest of each document.
 const pdfAllowedQuestions = new Map([
-  ["assets/Wenyu_Chiou_Academic_CV.pdf", [
-    /evaluate\s+whether\s+large\s+language\s+models\s+\(LLMs\)\s+reproduce\s+empirically\s+observed\s+response\s+distributions\s+and\s+decision-making\s+relationships/giu,
-  ]],
   ["assets/Wenyu_Chiou_AI_Research_Resume.pdf", [
     /testing\s+whether\s+large\s+language\s+models\s+\(LLMs\)\s+reproduce\s+real\s+people's\s+response\s+patterns\s+and\s+decision-making\s+relationships/giu,
   ]],
 ]);
 for (const file of pdfFiles) {
   if (!existsSync(file) && requirePdfs) failures.push(`${file}: missing`);
+}
+const englishCv = "assets/Wenyu_Chiou_Academic_CV_EN.pdf";
+const aboutCv = "assets/Wenyu_Chiou_Academic_CV.pdf";
+if (existsSync(englishCv) && existsSync(aboutCv) && !readFileSync(englishCv).equals(readFileSync(aboutCv))) {
+  failures.push("The home and About links serve different English academic CVs. Rebuild with npm run pdf.");
 }
 const pdfTool = spawnSync("pdftotext", ["-v"], { encoding: "utf8" });
 if (!pdfTool.error) {

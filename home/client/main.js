@@ -1,4 +1,4 @@
-/* Homepage behaviour: tabs, the valley figure, workflow steps, project filter, reveal, pointer light, section pill, underlay river. */
+/* Homepage behavior: tab navigation, the valley figure, scroll reveals, and the river illustration. */
 (function(){
 var r=document.documentElement,q=location.search,doc=document;
 function $(s,c){return Array.prototype.slice.call((c||doc).querySelectorAll(s))}
@@ -16,28 +16,42 @@ bs.forEach(function(b){b.addEventListener("click",function(){pick(b,true)})});
 tb.addEventListener("keydown",function(e){var i=bs.indexOf(doc.activeElement);if(i<0||(e.key!=="ArrowRight"&&e.key!=="ArrowLeft"))return;e.preventDefault();var n=bs[(i+(e.key==="ArrowRight"?1:-1)+bs.length)%bs.length];n.focus();pick(n,true)});
 tb.pick=function(k,user){var b=bs.filter(function(x){return x.dataset.k===String(k)})[0];if(b)pick(b,user)}});
 
-/* Reveal a bookmarked research panel before the browser scrolls to it. */
+/* Keep the selected research panel available in both languages. */
 var researchTabs=one('.tabs[data-tabs="rs"]');
-var researchBookmarks={"#research":"papers","#research-conferences":"conferences","#household-spending":"side"};
-function openLinkedResearch(){
-  var key=researchBookmarks[location.hash];
-  if(!key)return;
-  var target=doc.getElementById(location.hash.slice(1));
+var researchBookmarks={"#research":"papers","#research-conferences":"conferences","#side-projects":"side"};
+var otherLocale=one("#lang"),otherHomepage=otherLocale.getAttribute("href");
+var sectionBookmarks=new Set(["#cv","#projects","#activity","#contact"]);
+function syncBookmark(){
+  var hash=location.hash,target=doc.getElementById(hash.slice(1));
+  var panel=target?.closest('[data-panel^="rs:"]');
+  var key=researchBookmarks[hash]||panel?.dataset.panel.slice(3);
+  otherLocale.setAttribute("href",otherHomepage+(key||sectionBookmarks.has(hash)?hash:""));
+  if(!key||!target)return;
   researchTabs.pick(key);
-  requestAnimationFrame(function(){if(target.getClientRects().length)target.scrollIntoView()})
+  requestAnimationFrame(function(){
+    if(!target.getClientRects().length)return;
+    target.classList.remove("rv","in");
+    target.scrollIntoView({behavior:"instant"});
+  })
 }
-openLinkedResearch();
-addEventListener("hashchange",openLinkedResearch);
+researchTabs.addEventListener("pick",function(event){
+  if(!event.detail.user)return;
+  var hash=Object.keys(researchBookmarks).find(function(hash){return researchBookmarks[hash]===event.detail.k});
+  history.replaceState(history.state,"",hash);
+  otherLocale.setAttribute("href",otherHomepage+hash);
+});
+syncBookmark();
+addEventListener("hashchange",syncBookmark);
 
-/* publications, posters and talks: hovering a row, focusing inside it or pressing its Details button shows that row's card */
-$(".pk").forEach(function(pk){var rows=$(".pkr",pk),cards=$(".pkd",pk),stacked=matchMedia("(max-width:980px)");
-/* stacked layout: the card sits under its row, so closing the card above would move the row away from the pointer;
-   there hover does nothing, and after a press or focus the page scrolls by the same amount so the row stays put */
-function show(k,row){var y=row&&row.getBoundingClientRect().top;
-rows.forEach(function(x){var on=x.dataset.pk===k;x.classList.toggle("on",on);one(".pkx",x).setAttribute("aria-pressed",on?"true":"false")});cards.forEach(function(c){c.classList.toggle("on",c.dataset.pk===k)});
-if(row){var d=row.getBoundingClientRect().top-y;if(d)scrollBy({top:d,behavior:"instant"})}}
-rows.forEach(function(x){x.addEventListener("mouseenter",function(){if(!stacked.matches)show(x.dataset.pk)});
-["focusin","click"].forEach(function(ev){x.addEventListener(ev,function(){show(x.dataset.pk,stacked.matches?x:null)})})})});
+var homeMenu=one(".home-menu");
+doc.addEventListener("keydown",function(event){
+  if(event.key!=="Escape"||!homeMenu.open||!homeMenu.contains(event.target))return;
+  homeMenu.open=false;
+  one("summary",homeMenu).focus();
+});
+doc.addEventListener("pointerdown",function(event){
+  if(homeMenu.open&&!homeMenu.contains(event.target))homeMenu.open=false;
+});
 
 /* valley: phases, river level, adaptation switch */
 var V=one("#valley"),rng=one("#lv"),sw=one("#adapt"),ring=one(".fig .ring .r1"),ftabs=one('.tabs[data-tabs="ph"]'),ph=0,adapt=false,vt,wt;
@@ -55,16 +69,6 @@ sw.addEventListener("click",function(){stopV();setAdapt(!adapt);wet()});
 phase(0);
 if(ST)ftabs.pick(2);else if(!RM)vt=setInterval(function(){ftabs.pick((ph+1)%4)},4600);
 
-/* workflow steps light up in turn; a step highlights its repo */
-var fb=$("#flow button"),fi=0,ft,rows=$(".tile");
-function flow(i){fb.forEach(function(b,j){b.classList.toggle("live",i===j)});var rr=i<0?"":fb[i].dataset.r;rows.forEach(function(x){x.classList.toggle("hl",!!rr&&x.dataset.r===rr)})}
-fb.forEach(function(b,i){b.addEventListener("click",function(){clearInterval(ft);flow(i)})});
-["pointerenter","focusin"].forEach(function(ev){one("#flow").addEventListener(ev,function(){clearInterval(ft)})});
-if(ST)flow(1);else if(!RM)ft=setInterval(function(){flow(fi);fi=(fi+1)%fb.length},2100);
-
-/* project list filter */
-one('.tabs[data-tabs="pj"]').addEventListener("pick",function(e){var k=e.detail.k,n=0;rows.forEach(function(x){var g=x.dataset.g,show=k==="all"||g.indexOf(k)>-1;x.classList.toggle("hide",!show);if(show&&e.detail.user){x.style.animation="none";x.offsetWidth;x.style.animation="pin .6s var(--ease) "+(n++*45)+"ms both"}});});
-
 /* reveal: blur-in once, then hand the element back to its own transitions */
 var rvs=$(".hero .intro>*,.fig,.mq,section .eb,section h2,.sub,section .tabs[data-tabs],section .blk,.cvd");
 rvs.forEach(function(el){el.classList.add("rv")});
@@ -77,11 +81,7 @@ setTimeout(sweep,60);setTimeout(sweep,900);
 /* pointer light on blocks */
 $(".blk").forEach(function(el){el.addEventListener("pointermove",function(e){var b=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-b.left)+"px");el.style.setProperty("--my",(e.clientY-b.top)+"px")})});
 
-/* nav: current section pill */
-var secs=$("main section[id]"),navA=$(".nav nav a"),nind=one(".nav .ind"),curId="";
-function navInd(){var a=navA.filter(function(x){return x.getAttribute("href")==="#"+curId})[0];navA.forEach(function(x){x.classList.toggle("cur",x===a)});
-if(a&&a.offsetWidth){nind.style.opacity=1;nind.style.width=a.offsetWidth+"px";nind.style.transform="translateX("+a.offsetLeft+"px)"}else nind.style.opacity=0}
-
+var secs=$("main section[id]");
 /* underlay: one river down the page, drawn as you scroll */
 var U=one("#under"),rv1,drop,rlen=0,rp=0,rt=0,ry0=0,rH=1,raf=0;
 function under(){var W=r.clientWidth,H=r.scrollHeight,gut=Math.max(16,(W-Math.min(1240,W-48))/2),gx=gut/2,wig=Math.min(34,gut*.45),side=1;U.setAttribute("width",W);U.setAttribute("height",H);U.setAttribute("viewBox","0 0 "+W+" "+H);
@@ -97,9 +97,9 @@ rv1=one(".rv1",U);drop=one(".drop",U);rlen=rv1.getTotalLength();rv1.style.stroke
 function lenAtY(y){var lo=0,hi=rlen;for(var i=0;i<18;i++){var m=(lo+hi)/2;if(rv1.getPointAtLength(m).y<y)lo=m;else hi=m}return lo}
 function draw(){var l=rp>=1?rlen:lenAtY(ry0+rH*rp),p=rv1.getPointAtLength(l);rv1.style.strokeDashoffset=rlen-l;drop.setAttribute("cx",p.x);drop.setAttribute("cy",p.y)}
 function loop(){rp+=(rt-rp)*.09;draw();raf=Math.abs(rt-rp)>.0004?requestAnimationFrame(loop):0}
-function onScroll(){var y=scrollY,c="";sweep();secs.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.45)c=s.id});if(c!==curId){curId=c;navInd()}
-if(ST||RM||!rlen)return;rt=Math.max(0,Math.min(1,(y+innerHeight*.72-ry0)/rH));if(!raf)raf=requestAnimationFrame(loop)}
-function relayout(){$(".tabs").forEach(placeInd);navInd();under();onScroll()}
+function onScroll(){sweep();
+if(ST||RM||!rlen)return;rt=Math.max(0,Math.min(1,(scrollY+innerHeight*.72-ry0)/rH));if(!raf)raf=requestAnimationFrame(loop)}
+function relayout(){$(".tabs").forEach(placeInd);under();onScroll()}
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",relayout);addEventListener("load",relayout);
 if(doc.fonts&&doc.fonts.ready)doc.fonts.ready.then(relayout);
 relayout();

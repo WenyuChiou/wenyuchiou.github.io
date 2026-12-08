@@ -8,6 +8,7 @@ import { DEPLOYMENT_CONFIG } from "../deployment-config.mjs";
 import { SEO } from "../seo.js";
 import { auditEditorialInteractions } from "./audit-editorial-interactions.mjs";
 import { auditPortfolioGuide } from "./audit-portfolio-guide.mjs";
+import conferenceRecords from "../data/conferences.json" with { type: "json" };
 
 const root = process.cwd();
 const browserCandidates = [process.env.CHROME_PATH, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe", process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Google", "Chrome", "Application", "chrome.exe") : null, "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium"].filter(Boolean);
@@ -207,6 +208,43 @@ const auditWorkDropdown = async (route) => {
   await mobile.close();
 };
 
+const auditLocaleBookmarks = async (width) => {
+  const page = await openPage("/", { width, height: 844, deviceScaleFactor: 1 });
+  try {
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    const followLink = async (selector) => {
+      await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click(selector)]);
+    };
+    for (const [route, headingId] of [
+      ["/work/#open-source", "oss-title"],
+      ["/work/#documents-title", "documents-title"],
+      ["/about/#documents-title", "documents-title"],
+    ]) {
+      if (headingId === "oss-title") await followLink('a[href="/work/#open-source"]');
+      else await page.goto(new URL(route, page.url()).href, { waitUntil: "networkidle0" });
+      for (const expected of [`/zh${route}`, route]) {
+        if (width === 390) await page.click(".menu-button");
+        await followLink(".locale-link");
+        const state = await page.evaluate((id) => {
+          const heading = document.getElementById(id)?.getBoundingClientRect();
+          const header = document.querySelector(".site-header").getBoundingClientRect();
+          const firstLink = id === "documents-title" ? document.querySelector(".document-link")?.getBoundingClientRect() : null;
+          return {
+            path: location.pathname + location.hash,
+            headingInView: Boolean(heading && heading.top >= header.bottom && heading.bottom <= innerHeight &&
+              (!firstLink || firstLink.top >= header.bottom)),
+          };
+        }, headingId);
+        if (state.path !== expected || !state.headingInView) {
+          failures.push(`Locale switch at ${width}px: expected ${expected} with heading in view, got ${state.path} (heading in view: ${state.headingInView})`);
+        }
+      }
+    }
+  } finally {
+    await page.close();
+  }
+};
+
 const auditPortfolioNavigator = async (route, query, expectedPath) => {
   const page = await openPage(route, { width: 390, height: 844, deviceScaleFactor: 1 });
   const launchVisible = await page.$eval(".navigator-launch", (button) => {
@@ -270,6 +308,54 @@ const auditRecruiterFitExplorer = async (route, role, jobDescription, expectedPa
   if (disclosure.expanded !== "true" || disclosure.hidden || !disclosure.controls || disclosure.controls !== disclosure.detailsId) failures.push(`${route}: fit evidence chain did not expand accessibly`);
   await page.setOfflineMode(false);
   await page.close();
+};
+
+const auditPublicationIcons = async (route, width) => {
+  const page = await browser.newPage();
+  const label = `${route} at ${width}px`;
+  try {
+    await page.setViewport({ width, height: 844, deviceScaleFactor: 1 });
+    await page.goto(origin + route, { waitUntil: "load" });
+    const pdf = 'li[data-work="household-spending"] a.resource-icon[href="/assets/household-spending-v116.pdf"]';
+    const resources = await page.evaluate(() => {
+      const icons = Array.from(document.querySelectorAll(".record-links .resource-icon"), (link) => {
+        const { width, height } = link.getBoundingClientRect();
+        return { width, height, name: link.querySelector(".sr-only")?.textContent, hasIcon: !!link.querySelector('svg[aria-hidden="true"]') };
+      });
+      const study = document.querySelector('li[data-work="household-spending"]');
+      const slides = study?.querySelector('a[href="https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a"]');
+      return {
+        icons,
+        hasStudyRepository: !!study?.querySelector('a.resource-icon[href^="https://github.com/WenyuChiou/AutoResearchAgent/"]'),
+        hasPoster: !!document.querySelector('li[data-work="agu25"] a.resource-icon[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
+        hasLabeledSlides: !!slides?.textContent.trim(),
+        fits: document.documentElement.scrollWidth <= window.innerWidth,
+      };
+    });
+    if (!resources.hasStudyRepository || !resources.hasPoster || !resources.hasLabeledSlides || !resources.fits ||
+        resources.icons.some(({ width, height, name, hasIcon }) => width < 44 || height < 44 || !name || !hasIcon)) {
+      failures.push(`${label}: research resources need reachable icon links with names, a labeled presentation, and no overflow`);
+    }
+    if (!await page.$(pdf)) {
+      failures.push(`${label}: missing the study PDF icon`);
+    } else {
+      await page.focus(pdf);
+      const active = await page.$eval(pdf, (link) => link === document.activeElement && getComputedStyle(link).outlineStyle !== "none");
+      if (!active) failures.push(`${label}: the PDF icon needs a visible keyboard focus state`);
+      if (route === "/publications/" && width === 1440) {
+        const response = page.waitForResponse(origin + "/assets/household-spending-v116.pdf", { timeout: 8000 });
+        const [result] = await Promise.all([response, page.keyboard.press("Enter")]);
+        if (result.status() !== 200) failures.push(`${label}: activating the PDF icon did not load the PDF`);
+      }
+    }
+    await page.goto(origin + route.replace("publications/", "work/floodabm/"), { waitUntil: "load" });
+    const caseIcons = await page.$$eval(".case-resources a.resource-icon", (links) => links.map((link) => link.getAttribute("href")));
+    if (!caseIcons.includes("https://github.com/WenyuChiou/FLOODABM") || !caseIcons.includes("/assets/AGU2025_poster_Wenyu_Chiou.pdf")) {
+      failures.push(`${label}: the FLOODABM case needs GitHub and poster PDF icons`);
+    }
+  } finally {
+    await page.close();
+  }
 };
 
 const auditWebMcp = async (route, expectedToolCount) => {
@@ -459,6 +545,49 @@ const auditHomepage = async (route, width) => {
   for (const problem of problems) failures.push(`${label}: ${problem}`);
   if (offHost.length) failures.push(`${label}: homepage requested hosts other than the local server: ${offHost.join(", ")}`);
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  const narrowMenu = width <= 480;
+  if (narrowMenu) await page.click(".home-menu > summary");
+  const navigationSelector = narrowMenu ? ".home-menu-panel a" : ".home-nav-links a";
+  const primaryLinks = await page.$$eval(navigationSelector, (links) => links.map((link) => {
+    const { width, height } = link.getBoundingClientRect();
+    return { path: new URL(link.href).pathname, usable: width >= 44 && height >= 44 };
+  }));
+  const expectedPaths = ["work", "research", "publications", "about"].map((part) => route + part + "/");
+  if (primaryLinks.map(({ path }) => path).join() !== expectedPaths.join() || primaryLinks.some(({ usable }) => !usable)) {
+    failures.push(`${label}: homepage primary destinations are incomplete or undersized`);
+  }
+  if (narrowMenu) {
+    await page.focus(navigationSelector);
+    await page.keyboard.press("Escape");
+    const menuClosed = await page.$eval(".home-menu", (menu) => !menu.open && document.activeElement === menu.querySelector("summary"));
+    if (!menuClosed) failures.push(`${label}: Escape did not close the homepage menu and restore focus`);
+  }
+  const contributionPanel = "#projects details.prh";
+  const contributionSummary = contributionPanel + " > summary";
+  if (await page.$eval(contributionPanel, (panel) => panel.open)) {
+    failures.push(label + ": external contributions should start collapsed");
+  }
+  await page.click(contributionSummary);
+  const contributionLayout = await page.$eval(contributionPanel, (panel) => {
+    const bounds = panel.getBoundingClientRect();
+    const summary = panel.querySelector("summary").getBoundingClientRect();
+    const cards = panel.querySelector(".ptm").getBoundingClientRect();
+    return {
+      open: panel.open,
+      belowSummary: cards.top >= summary.bottom - 1,
+      fillsWidth: Math.abs(cards.left - bounds.left) <= 1 && Math.abs(cards.right - bounds.right) <= 1,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      widths: Math.round(cards.width) + "/" + Math.round(bounds.width) + "px",
+    };
+  });
+  if (!contributionLayout.open || !contributionLayout.belowSummary || !contributionLayout.fillsWidth || contributionLayout.overflow) {
+    failures.push(label + ": expanded contribution cards must fill the width below the summary without horizontal overflow (" + contributionLayout.widths + ")");
+  }
+  await page.click(contributionSummary);
+  if (await page.$eval(contributionPanel, (panel) => panel.open)) {
+    failures.push(label + ": clicking the summary did not collapse external contributions");
+  }
+
   const researchTabs = '[data-tabs="rs"]';
   const householdCard = "#household-spending";
   const tabOrder = await page.$$eval(researchTabs + " button", (buttons) => buttons.map((button) => button.dataset.k).join(","));
@@ -467,7 +596,7 @@ const auditHomepage = async (route, width) => {
   } else {
     const visible = () => page.$eval(householdCard, (card) => card.getClientRects().length > 0);
     if (await visible()) failures.push(label + ": household spending is visible under Papers");
-    const paperCode = await page.$$eval('[data-panel="rs:papers"] .rcard a', (links) =>
+    const paperCode = await page.$$eval("#wrr-llm-flood .icon-action, #flood-abm .icon-action", (links) =>
       links.filter((link) => link.hostname === "github.com").map((link) => link.pathname).sort());
     if (paperCode.join(",") !== "/WenyuChiou/FLOODABM,/ethanyang28/LLM_ABM_Flood") {
       failures.push(label + ": the two papers must link to their respective GitHub repositories");
@@ -478,42 +607,71 @@ const auditHomepage = async (route, width) => {
     if (!await visible() || !await page.$(householdCard + ' a[href="/assets/household-spending-v116.pdf"]')) {
       failures.push(label + ": opening Side Projects did not show the household spending PDF link");
     }
-    const householdCode = await page.$$eval(householdCard + " a", (links) =>
-      links.find((link) => link.textContent.trim().startsWith("GitHub"))?.href);
+    const householdCode = await page.$$eval(householdCard + " .icon-action", (links) =>
+      links.find((link) => link.hostname === "github.com" && link.getAttribute("aria-label"))?.href);
     if (householdCode !== "https://github.com/WenyuChiou/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final") {
       failures.push(label + ": the household spending GitHub button did not link to the pinned project code");
+    }
+    const householdResources = await page.$eval(householdCard, (card) => ({
+      icons: Array.from(card.querySelectorAll(".icon-action"), (link) => ({
+        name: link.getAttribute("aria-label"),
+        width: link.getBoundingClientRect().width,
+        height: link.getBoundingClientRect().height,
+      })),
+      hasPreprint: !!card.querySelector('a[href="https://www.alphaxiv.org/abs/2612.llm-household-spending-aging"]'),
+      hasPresentation: !!card.querySelector('a[href="https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a"]'),
+    }));
+    if (householdResources.icons.length !== 2 || householdResources.icons.some(({ name, width, height }) => !name || width < 44 || height < 44) ||
+        !householdResources.hasPreprint || !householdResources.hasPresentation) {
+      failures.push(label + ": the household spending card needs labeled PDF and GitHub icons and the released preprint and presentation links");
     }
     await page.keyboard.press("ArrowLeft");
     if (await visible()) failures.push(label + ": household spending stayed visible when switching to Conferences");
     const conference = await page.$eval("#research-conferences", (panel) => ({
       visible: panel.getClientRects().length > 0,
-      records: Array.from(panel.querySelectorAll(".research-record"), (group) =>
-        Array.from(group.querySelectorAll("li[data-conference]"), (record) =>
-          `${record.dataset.conference}:${record.querySelector("time").dateTime}`)),
+      records: Array.from(panel.querySelectorAll("li[data-conference]"), (record) =>
+        `${record.dataset.conference}:${record.querySelector("time").dateTime}`),
+      years: Array.from(panel.querySelectorAll(".research-record h3"), (h) => h.textContent.trim()),
       hasPoster: !!panel.querySelector('a[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
-      showsScheduled: /Scheduled poster|已排定海報/.test(panel.querySelector('[data-conference="agu26"]')?.textContent || ""),
+      formats: Array.from(panel.querySelectorAll("li[data-conference] .event-date"), (date) => date.textContent),
       compact: Array.from(panel.querySelectorAll(".research-record")).every((section) =>
         getComputedStyle(section).paddingTop === "0px"),
     }));
-    const dateOrder = [
-      ["agu26:2026-12-09", "cercat26:2026-02-05", "agu25:2025-12-18", "agu23:2023-12-11"],
-      ["isdsa:2026-07-28", "ishc:2025-07-19"],
-    ];
-    if (!conference.visible || !conference.hasPoster || !conference.showsScheduled ||
-        JSON.stringify(conference.records) !== JSON.stringify(dateOrder)) {
+    const sorted = conferenceRecords.toSorted((left, right) => right.date.localeCompare(left.date));
+    const dateOrder = sorted.map(({ id, date }) => `${id}:${date}`);
+    const years = [...new Set(sorted.map(({ date }) => date.slice(0, 4)))];
+    const language = route.startsWith("/zh/") ? 1 : 0;
+    if (!conference.visible || !conference.hasPoster || sorted.some(({ format }, index) => !conference.formats[index]?.includes(format[language])) ||
+        conference.records.join() !== dateOrder.join() || conference.years.join() !== years.join()) {
       failures.push(label + ": the conference list did not show the verified posters, talks, dates, and scheduled status");
     }
     if (!conference.compact) failures.push(label + ": conference groups carry the top-level section spacing");
+    if (await page.$eval("a#lang", (link) => new URL(link.href).hash) !== "#research-conferences") {
+      failures.push(label + ": language switch lost the panel selected with the keyboard");
+    }
+    if (await page.$('#cv [data-panel="cv:pub"], #cv [data-panel="cv:talk"]') ||
+        !await page.$('#cv a[href="#research-conferences"]')) {
+      failures.push(label + ": experience must link to the single presentations timeline");
+    }
     await page.goto(origin + route + householdCard, { waitUntil: "load" });
     await page.waitForSelector(householdCard, { visible: true, timeout: 4000 }).catch(() => {
       failures.push(label + ": the household spending bookmark did not open the side-project tab");
     });
   }
-  const langPath = await page.$eval("a#lang", (link) => new URL(link.href).pathname);
-  if (langPath !== otherRoute) failures.push(`${label}: a#lang points to ${langPath}, expected ${otherRoute}`);
+  const target = otherRoute + householdCard;
+  const langPath = await page.$eval("a#lang", (link) => link.getAttribute("href"));
+  if (langPath !== target) failures.push(`${label}: a#lang points to ${langPath}, expected ${target}`);
   const [navigation] = await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.click("a#lang")]);
-  const landed = new URL(page.url()).pathname;
-  if (landed !== otherRoute || !navigation || navigation.status() !== 200) failures.push(`${label}: a#lang landed on ${landed} (HTTP ${navigation?.status()}), expected ${otherRoute}`);
+  const landed = new URL(page.url());
+  const visibleAfterSwitch = await page.waitForFunction((selector) => {
+    const card = document.querySelector(selector);
+    const header = document.querySelector("header.nav").getBoundingClientRect();
+    const bounds = card.getBoundingClientRect();
+    return bounds.height > 0 && bounds.top >= header.bottom && bounds.top < window.innerHeight;
+  }, { timeout: 4000 }, householdCard).catch(() => null);
+  if (landed.pathname + landed.hash !== target || navigation?.status() !== 200 || !visibleAfterSwitch) {
+    failures.push(`${label}: switching language did not keep the household spending project visible at ${target}`);
+  }
   await page.close();
 };
 
@@ -542,17 +700,17 @@ const auditHomepageBlockedYear = async (route, width) => {
   await page.close();
 };
 
-/* What the static layout must show: every tab panel, timeline stop and reference card, no control that needs the
+/* What the static layout must show: every tab panel, timeline stop and conference entry, no control that needs the
    homepage script, and (when asked) the two commit maps as loaded pictures. Runs inside the page. */
 const staticLayoutProblems = (withMaps) => {
   const problems = [];
   /* opacity is left out on purpose: the active panels fade in on load */
   const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
-  const content = [...document.querySelectorAll("[data-panel], .tdp, .pkd")];
+  const content = [...document.querySelectorAll("[data-panel], .tdp, [data-conference]")];
   if (content.length < 20) problems.push(`only ${content.length} panels, stops and cards found`);
   const missing = content.filter((el) => !shown(el)).map((el) => el.dataset.panel || el.dataset.td || el.id);
   if (missing.length) problems.push(`content not shown: ${missing.join(", ")}`);
-  const inert = [...document.querySelectorAll(".tabs[data-tabs], .pkx, .ti, .knobs, .a5s")].filter(shown).length;
+  const inert = [...document.querySelectorAll(".tabs[data-tabs], .ti, .knobs, .a5s")].filter(shown).length;
   if (inert) problems.push(`${inert} controls that need the script are still shown`);
   const maps = [...document.querySelectorAll("img.a5f")];
   if (maps.length !== 2 || maps.some((img) => !shown(img))) problems.push("the two static commit maps are not shown");
@@ -657,7 +815,7 @@ if (process.argv.includes("--semantic-only")) {
   process.exit(0);
 }
 
-try {
+async function auditFullSite() {
   await auditEditorialInteractions(browser, origin);
   await auditPortfolioGuide(browser, origin, failures);
   for (const route of ["/", "/zh/"]) {
@@ -736,6 +894,10 @@ try {
     }
     await page.close();
   }
+  for (const width of [390, 1440]) {
+    await auditLocaleBookmarks(width);
+    for (const route of ["/publications/", "/zh/publications/"]) await auditPublicationIcons(route, width);
+  }
   await auditWebMcp("/about/", 3);
   await auditWebMcp("/zh/about/", 3);
   for (const prefix of ["", "/zh"]) for (const slug of ["human-grounded-llm-evaluation", "floodabm"]) {
@@ -756,9 +918,19 @@ try {
 
   for (const route of ["/", "/zh/"]) {
     const page = await openPage(route, { width: 1440, height: 1000, deviceScaleFactor: 1 });
-    const expectedSocialHrefs = ["https://github.com/WenyuChiou", "https://www.linkedin.com/in/wenyu-chiou", "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", "mailto:wec324@lehigh.edu", "#cv"];
+    const expectedSocialHrefs = ["https://github.com/WenyuChiou", "https://www.linkedin.com/in/wenyu-chiou", "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", "mailto:wec324@lehigh.edu"];
     const socialLinks = await page.$$eval(".hero .links .ib", (links) => links.map((link) => ({ href: link.getAttribute("href"), name: link.textContent.trim(), title: link.title, width: link.getBoundingClientRect().width, height: link.getBoundingClientRect().height })));
-    if (socialLinks.length !== 5 || socialLinks.some((link, index) => link.href !== expectedSocialHrefs[index] || !link.name || !link.title || link.width < 44 || link.height < 44)) failures.push(`${route}: Hero social links are incomplete, misordered, unlabeled, or undersized: ${JSON.stringify(socialLinks)}`);
+    if (socialLinks.length !== expectedSocialHrefs.length || socialLinks.some((link, index) => link.href !== expectedSocialHrefs[index] || !link.name || !link.title || link.width < 44 || link.height < 44)) failures.push(`${route}: Hero social links are incomplete, misordered, unlabeled, or undersized: ${JSON.stringify(socialLinks)}`);
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+    const mobileActions = await page.$$eval(".hero-actions a", (links) => links.map((link) => {
+      const { width, height, top, bottom } = link.getBoundingClientRect();
+      return { href: link.getAttribute("href"), name: link.textContent.trim(), width, height, top, bottom, viewportHeight: window.innerHeight };
+    }));
+    const expectedActions = [`${route}work/`, `/assets/Wenyu_Chiou_Industry_Resume_${route === "/zh/" ? "zh-TW" : "EN"}.pdf`];
+    if (mobileActions.length !== expectedActions.length || mobileActions.some((link, index) =>
+      link.href !== expectedActions[index] || !link.name || link.width < 44 || link.height < 44 || link.top < 0 || link.bottom > link.viewportHeight)) {
+      failures.push(`${route}: homepage actions must be labeled, tappable, and within the first mobile viewport: ${JSON.stringify(mobileActions)}`);
+    }
     const removed = await page.evaluate(() => [".hero-media", ".hero-social-link", ".flagship", ".repo-preview", ".curated-note", "[data-provenance-island]", ".theme-button", ".menu-button", ".work-dropdown", ".navigator-launch", ".article-preview-list", ".article-byline"].filter((selector) => document.querySelector(selector)));
     if (removed.length) failures.push(`${route}: retired homepage elements are still present: ${removed.join(", ")}`);
     await page.close();
@@ -841,6 +1013,15 @@ try {
       failures.push(`${source}: could not check project site ${url}: ${error.message}`);
     }
   }
+}
+
+const navigationOnly = process.argv.includes("--navigation-only");
+try {
+  if (navigationOnly) {
+    for (const width of [390, 1440]) await auditLocaleBookmarks(width);
+  } else {
+    await auditFullSite();
+  }
 } finally {
   await browser.close();
   server.close();
@@ -851,4 +1032,6 @@ if (failures.length) {
   failures.forEach((failure) => console.error(`- ${failure}`));
   process.exit(1);
 }
-console.log(`browser-audit: ${Object.keys(SEO.routes).length} localized routes passed accessibility, layout, navigation, theme, interaction, link, PDF, and no-JavaScript checks`);
+console.log(navigationOnly
+  ? "browser-audit: committed desktop and mobile Work menus and bilingual bookmarks passed"
+  : `browser-audit: ${Object.keys(SEO.routes).length} localized routes passed accessibility, layout, navigation, theme, interaction, link, PDF, and no-JavaScript checks`);

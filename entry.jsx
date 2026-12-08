@@ -5,6 +5,7 @@ import { initPortfolioNavigator, trackPortfolioEvent } from "./navigator.js";
 import { initRecruiterFitExplorer } from "./fit-explorer.js";
 import { initWebMcpSiteTools } from "./webmcp.js";
 import { initProvenance } from "./features/provenance/loader.js";
+import { CV_FILES } from "./documents.js";
 
 document.documentElement.classList.add("js");
 const root = document.getElementById("root");
@@ -105,6 +106,18 @@ if (root) {
   } else {
     const menu = root.querySelector(".menu-button");
     const navigation = root.querySelector("#primary-navigation");
+    const localeLink = navigation?.querySelector(".locale-link");
+    if (localeLink && (page === "work" || page === "about")) {
+      const counterpart = localeLink.getAttribute("href");
+      const syncBookmark = () => {
+        const hash = window.location.hash;
+        const shared = hash === "#documents-title" || (page === "work" && hash === "#open-source");
+        localeLink.setAttribute("href", counterpart + (shared ? hash : ""));
+      };
+      syncBookmark();
+      window.addEventListener("hashchange", syncBookmark);
+    }
+
     menu?.addEventListener("click", () => {
       const open = navigation?.classList.toggle("is-open") || false;
       menu.setAttribute("aria-expanded", String(open));
@@ -164,16 +177,16 @@ document.addEventListener("click", (event) => {
   if (!link) return;
   const href = link.getAttribute("href") || "";
   const locale = root?.dataset.locale === "zh-TW" ? "zh-TW" : "en";
+  const cv = CV_FILES[locale];
+  const resumeTarget = locale === "en" ? "resume-en" : "resume-zh";
   let payload;
   if (link.closest(".hero-actions") && href.includes("/hire/")) payload = ["recruiter_brief_open", "hire"];
   else if (link.closest(".hero-work-link") && href === "#selected-work") payload = ["hero_work_click", "home"];
-  else if (link.closest(".hire-contact") && href.includes("Industry_Resume_EN")) payload = ["recruiter_resume_download", "resume-en"];
+  else if (link.closest(".hire-contact") && href === cv.industry) payload = ["recruiter_resume_download", resumeTarget];
   else if (link.closest(".hire-contact") && href.startsWith("mailto:")) payload = ["recruiter_contact_click", "email"];
   else if (link.closest(".hire-contact") && href.includes("linkedin.com")) payload = ["recruiter_contact_click", "linkedin"];
-  else if (href.includes("Industry_Resume_EN")) payload = ["industry_resume_download", "resume-en"];
-  else if (href.includes("Industry_Resume_zh-TW")) payload = ["industry_resume_download", "resume-zh"];
-  else if (href.includes("Academic_CV_EN")) payload = ["academic_cv_download", "resume-en"];
-  else if (href.includes("Academic_CV_zh-TW")) payload = ["academic_cv_download", "resume-zh"];
+  else if (href === cv.industry) payload = ["industry_resume_download", resumeTarget];
+  else if (href === cv.academic) payload = ["academic_cv_download", resumeTarget];
   else if (href.includes("human-grounded-llm-evaluation")) payload = ["case_open", "human-grounded-llm-evaluation"];
   else if (href.includes("/work/floodabm")) payload = ["case_open", "floodabm"];
   else if (href.includes("/articles/")) payload = ["article_open", "articles"];
