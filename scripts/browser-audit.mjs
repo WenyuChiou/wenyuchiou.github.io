@@ -228,9 +228,11 @@ const auditLocaleBookmarks = async (width) => {
         const state = await page.evaluate((id) => {
           const heading = document.getElementById(id)?.getBoundingClientRect();
           const header = document.querySelector(".site-header").getBoundingClientRect();
+          const firstLink = id === "documents-title" ? document.querySelector(".document-link")?.getBoundingClientRect() : null;
           return {
             path: location.pathname + location.hash,
-            headingInView: Boolean(heading && heading.top >= header.bottom && heading.bottom <= innerHeight),
+            headingInView: Boolean(heading && heading.top >= header.bottom && heading.bottom <= innerHeight &&
+              (!firstLink || firstLink.top >= header.bottom)),
           };
         }, headingId);
         if (state.path !== expected || !state.headingInView) {

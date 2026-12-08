@@ -245,7 +245,7 @@ ul,ol{margin:0;padding:0}
 
 .documents{background:var(--surface-2)}
 .documents-layout{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr);gap:80px;align-items:start}
-.documents h2{font-size:48px}
+.documents h2{font-size:48px;scroll-margin-block-start:2.5rem}
 .document-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line-strong)}
 .document-link{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:8px 6px;border-bottom:1px solid var(--line);color:var(--teal);text-underline-offset:3px}
 .document-link:hover,.document-link:focus-visible{background:var(--surface)}
