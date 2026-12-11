@@ -1,19 +1,19 @@
 {
-  "checkedAt": "2026-12-10T09:26:35.145Z",
+  "checkedAt": "2026-12-11T09:25:55.848Z",
   "owner": "WenyuChiou",
   "repositories": {
     "awesome-agentic-ai-zh": {
-      "stars": 9227,
+      "stars": 9231,
       "forks": 1133,
       "url": "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
     },
     "ai-research-skills": {
-      "stars": 734,
+      "stars": 737,
       "forks": 53,
       "url": "https://github.com/WenyuChiou/ai-research-skills"
     },
     "academic-writing-skills": {
-      "stars": 578,
+      "stars": 587,
       "forks": 38,
       "url": "https://github.com/WenyuChiou/academic-writing-skills"
     },
@@ -33,7 +33,7 @@
       "url": "https://github.com/WenyuChiou/codex-delegate"
     },
     "agent-board": {
-      "stars": 63,
+      "stars": 64,
       "forks": 8,
       "url": "https://github.com/WenyuChiou/agent-board"
     },
