@@ -56,8 +56,15 @@ if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]
 const conferenceOrder = conferences.toSorted((left, right) => right.date.localeCompare(left.date)).map(({ id }) => id);
 const studyCode = researchWorks.find(({ id }) => id === "household-spending")?.links
   .find(({ href }) => href.startsWith("https://github.com/"))?.href;
-if (!/^https:\/\/github\.com\/WenyuChiou\/AutoResearchAgent\/raw\/[0-9a-f]{40}\/course-final\/household-spending-project-code\.zip$/.test(studyCode)) {
-  errors.push("The preprint must link directly to the pinned household simulation ZIP");
+const simulationRepo = "https://github.com/WenyuChiou/household-spending-aging";
+if (studyCode !== simulationRepo) {
+  errors.push("The preprint must link to the household spending study repository");
+}
+for (const source of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
+  const entry = readFileSync(source, "utf8").split("\n").find(line => line.includes("household-spending-v116.pdf"));
+  if (!entry?.includes(`href="${simulationRepo}"`)) {
+    errors.push(`${source}: missing household spending study repository in the preprint entry`);
+  }
 }
 const downloads = new Map([
   ["household-spending", "household-spending-v116.pdf"],

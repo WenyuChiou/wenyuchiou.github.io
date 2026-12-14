@@ -84,7 +84,7 @@
     "citation": "Chiou, W., & Deng, H.",
     "links": [
       { "label": ["Download paper (PDF)", "下載論文（PDF）"], "href": "/assets/household-spending-v116.pdf", "onCard": true },
-      { "label": ["Download household spending simulation code from GitHub (ZIP)", "從 GitHub 下載家戶支出模擬程式碼（ZIP）"], "href": "https://github.com/WenyuChiou/AutoResearchAgent/raw/c1b429a975f42d841e6d6079b090d7bc6f6b3b1e/course-final/household-spending-project-code.zip", "onCard": true },
+      { "label": ["Household spending simulation code on GitHub", "在 GitHub 查看家戶支出模擬程式碼"], "href": "https://github.com/WenyuChiou/household-spending-aging", "onCard": true },
       { "label": ["alphaXiv preprint", "alphaXiv 預印本"], "href": "https://www.alphaxiv.org/abs/2612.llm-household-spending-aging", "onCard": true },
       { "label": ["Final Project Presentation", "期末報告簡報"], "href": "https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a", "kind": "slides", "onCard": true },
       { "label": ["Project overview", "專案說明"], "href": "/#household-spending" }

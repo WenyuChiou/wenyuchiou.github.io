@@ -330,7 +330,7 @@ const auditPublicationIcons = async (route, width) => {
       const slides = study?.querySelector('a[href="https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a"]');
       return {
         icons,
-        hasStudyCode: !!study?.querySelector('a.resource-icon[href$="/household-spending-project-code.zip"]'),
+        hasStudyCode: !!study?.querySelector('a.resource-icon[href="https://github.com/WenyuChiou/household-spending-aging"]'),
         hasPoster: !!document.querySelector('li[data-work="agu25"] a.resource-icon[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
         hasLabeledSlides: !!slides?.textContent.trim(),
         fits: document.documentElement.scrollWidth <= window.innerWidth,
@@ -621,8 +621,8 @@ const auditHomepage = async (route, width) => {
     }
     const householdCode = await page.$$eval(householdCard + " .icon-action", (links) =>
       links.find((link) => link.hostname === "github.com" && link.getAttribute("aria-label"))?.href);
-    if (!householdCode?.endsWith("/household-spending-project-code.zip")) {
-      failures.push(label + ": the household spending GitHub button must download the simulation code");
+    if (householdCode !== "https://github.com/WenyuChiou/household-spending-aging") {
+      failures.push(label + ": the household spending GitHub button must open the study repository");
     }
     const householdResources = await page.$eval(householdCard, (card) => ({
       icons: Array.from(card.querySelectorAll(".icon-action"), (link) => ({
