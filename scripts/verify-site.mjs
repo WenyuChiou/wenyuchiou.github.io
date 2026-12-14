@@ -54,6 +54,37 @@ if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]
   errors.push("work and conference IDs must be unique and use lowercase letters, digits, and hyphens");
 }
 const conferenceOrder = conferences.toSorted((left, right) => right.date.localeCompare(left.date)).map(({ id }) => id);
+const studyCode = researchWorks.find(({ id }) => id === "household-spending")?.links
+  .find(({ href }) => href.startsWith("https://github.com/"))?.href;
+if (!/^https:\/\/github\.com\/WenyuChiou\/AutoResearchAgent\/raw\/[0-9a-f]{40}\/course-final\/household-spending-project-code\.zip$/.test(studyCode)) {
+  errors.push("The preprint must link directly to the pinned household simulation ZIP");
+}
+const downloads = new Map([
+  ["household-spending", "household-spending-v116.pdf"],
+  ["agu26", "AGU2026_poster_Wenyu_Chiou.pdf"],
+  ["isdsa", "ISDSA2026_Chiou_slides.pdf"],
+  ["cercat26", "CERCat2026_poster_Wenyu_Chiou.pdf"],
+  ["agu25", "AGU2025_poster_Wenyu_Chiou.pdf"],
+  ["agu23", "AGU2023_poster_Chiou.pdf"],
+]);
+for (const [id, pdf] of downloads) {
+  const path = `assets/${pdf}`;
+  if (!existsSync(path) || readFileSync(path).subarray(0, 5).toString() !== "%PDF-") {
+    errors.push(`${id}: missing or invalid PDF at ${path}`);
+  }
+}
+function checkResearchDownloads(file, html, home) {
+  for (const [id, pdf] of downloads) {
+    const isStudyCard = home && id === "household-spending";
+    const selector = isStudyCard ? '<article id="household-spending"' : `data-${home ? "conference" : "work"}="${id}"`;
+    const start = html.indexOf(selector);
+    const section = html.slice(start, html.indexOf(isStudyCard ? "</article>" : "</li>", start));
+    const links = section.match(/<a\b[^>]*>/g) || [];
+    if (start < 0 || !links.some(link => link.includes(`href="/assets/${pdf}"`) && /\sdownload(?:[\s=>])/.test(link))) {
+      errors.push(`${file}: ${id} needs a direct download for ${pdf}`);
+    }
+  }
+}
 const renderedWorkHref = (href, locale) => (href.startsWith("/") && !href.startsWith("/assets/") ? localizedPath(href, locale) : href).replaceAll("&", "&amp;");
 const githubData = JSON.parse(readFileSync("data/github.json", "utf8"));
 const previousSnapshot = process.argv.indexOf("--previous-github");
@@ -126,6 +157,7 @@ for (const file of ["index.html", "zh/index.html"]) {
   if (tileNames.join() !== HOME_REPOS.join()) errors.push(`${file}: unexpected homepage open-source highlights`);
   if (!html.includes(`href="${localizedPath("/work/#open-source", locale)}"`)) errors.push(`${file}: missing full open-source list link`);
   const listedConferences = [...html.matchAll(/data-conference="([^"]+)"/g)].map((match) => match[1]);
+  checkResearchDownloads(file, html, true);
   if (listedConferences.join() !== conferenceOrder.join()) errors.push(`${file}: presentations must appear once, newest first`);
   const experienceCv = html.match(/<div class="cvd">[\s\S]*?<div class="btns">([\s\S]*?)<\/div>/)?.[1] ?? "";
   const contactCv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
@@ -153,6 +185,7 @@ for (const file of ["index.html", "zh/index.html"]) {
 for (const file of ["publications/index.html", "zh/publications/index.html"]) {
   const html = readFileSync(file, "utf8");
   const locale = file.startsWith("zh/") ? "zh-TW" : "en";
+  checkResearchDownloads(file, html, false);
   for (const record of researchWorks) {
     const start = html.indexOf(`data-work="${record.id}"`);
     if (start === -1) {

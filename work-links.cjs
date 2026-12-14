@@ -7,4 +7,8 @@ function workLinkKind({ href, kind }) {
   return "text";
 }
 
-module.exports = { workLinkKind, pdfOutline };
+function isLocalPdf(href) {
+  return href.startsWith("/assets/") && workLinkKind({ href }) === "pdf";
+}
+
+module.exports = { workLinkKind, isLocalPdf, pdfOutline };

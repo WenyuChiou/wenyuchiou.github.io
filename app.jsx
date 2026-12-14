@@ -37,7 +37,7 @@ import { FIT_ROLE_PRESETS } from "./fit-data.js";
 import { ProvenanceIsland } from "./features/provenance/island.jsx";
 import workLinks from "./work-links.cjs";
 
-const { workLinkKind, pdfOutline } = workLinks;
+const { workLinkKind, isLocalPdf, pdfOutline } = workLinks;
 const isExternal = (href) => /^(https?:)?\/\//.test(href);
 const lp = (href, locale) => (href.startsWith("/assets/") ? href : href.startsWith("/") ? localizedPath(href, locale) : href);
 const CASE_ROLE_LABELS = {
@@ -64,7 +64,7 @@ function WorkResourceLink({ link, locale, workTitle }) {
   const kind = workLinkKind(link);
   if (kind === "pdf" || kind === "github") {
     return (
-      <SmartLink className="icon-button resource-icon" href={link.href} locale={locale} title={link.label}>
+      <SmartLink className="icon-button resource-icon" href={link.href} locale={locale} title={link.label} download={isLocalPdf(link.href)}>
         {kind === "github" ? <Github aria-hidden="true" size={20} /> : (
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d={pdfOutline} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />

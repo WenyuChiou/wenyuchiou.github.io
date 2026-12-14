@@ -365,7 +365,7 @@ export const EN = {
   publicationsPage: {
     eyebrow: "Publications & talks",
     title: "Research record",
-    intro: "Published, under revision, and in-preparation work is labeled explicitly. Links include papers, code, official programs, posters, and institutional records.",
+    intro: "Use the PDF icons for papers, posters and slides. GitHub links lead to the code for each study.",
     groups: [
       {
         title: "Journal articles",
