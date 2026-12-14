@@ -27,7 +27,7 @@ const EN_META = {
   },
   publications: {
     title: "Publications & Talks — Wenyu Chiou",
-    description: "Journal articles, manuscripts, and presentations including Water Resources Research 2026, ISDSA 2026, AGU25, and ISHC 2025.",
+    description: "Journal articles, preprints and research code, with AGU and CERCat posters and ISDSA 2026 presentation slides.",
   },
   articles: {
     title: "Articles on LLM Evaluation, Agent Governance & Simulation — Wenyu Chiou",
@@ -52,7 +52,7 @@ const ZH_META = {
   "case:human-grounded-llm-evaluation": { title: "以人類證據為基礎的 LLM 評估｜邱文昱", description: "比較真人家戶與 LLM 生成的洪水保險問卷回答，檢查量測品質、決策路徑、家戶差異與重複回答。" },
   "case:floodabm": { title: "FLOODABM｜邱文昱", description: "涵蓋 52,141 個家戶、27 個人口普查區、2011 至 2023 年，且每個情境執行 50 次的耦合代理與巨災模型。" },
   research: { title: "研究計畫｜邱文昱", description: "串連心理計量、群體感知 LLM 評估、代理模擬、治理與人類—環境回饋的研究計畫。" },
-  publications: { title: "出版與演講｜邱文昱", description: "期刊文章、論文手稿與公開發表，包括 2026 Water Resources Research、ISDSA 2026、AGU25 與 ISHC 2025。" },
+  publications: { title: "出版與演講｜邱文昱", description: "期刊文章、預印本與研究程式碼，附 AGU、CERCat 海報與 ISDSA 2026 簡報。" },
   articles: { title: "LLM 評估、代理治理與行為模擬文章｜邱文昱", description: "以實測人類行為評估 LLM、在狀態更新前驗證代理提案，以及追蹤個別決策到系統後果的實務文章。" },
   "article:evaluating-llm-agents-against-measured-human-behavior": { title: "以實測人類行為評估 LLM 代理｜邱文昱", description: "說明為何 LLM 行為評估應比較決策結構、群體差異與穩定性，而不只看答案相似度。" },
   "article:why-governed-agents-need-validators-before-state-changes": { title: "為何代理必須在狀態更新前通過驗證｜邱文昱", description: "把 LLM 輸出視為提案，在改變狀態前完成驗證、針對性修正與稽核。" },

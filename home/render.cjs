@@ -1,7 +1,7 @@
 /* The homepage, written out as static HTML at build time (prerender.mjs calls renderHome once per locale).
    One language per page; the two commit maps are drawn in the browser by home/client/activity.js. */
 const { icon, bi, valley } = require("./lib.cjs");
-const { workLinkKind, pdfOutline } = require("../work-links.cjs");
+const { workLinkKind, isLocalPdf, pdfOutline } = require("../work-links.cjs");
 const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const conferenceRecords = require("../data/conferences.json");
 const researchWorks = require("../data/research-works.json");
@@ -72,7 +72,8 @@ function resourceLink(link, primary = false, compact = false) {
   const className = "btn" + (mark ? " icon-action" : compact ? " sm" : "") + (primary ? " pri" : "");
   const body = kind === "slides" ? `${icon("board", 18)}${label}` : `${label}${arr}`;
   const name = mark ? ` aria-label="${label}" title="${label}"` : "";
-  return `<a class="${className}" href="${escapeWorkText(href)}"${name}>${mark || body}</a>`;
+  const download = isLocalPdf(href) ? " download" : "";
+  return `<a class="${className}" href="${escapeWorkText(href)}"${name}${download}>${mark || body}</a>`;
 }
 const findings = (points) => `<div class="mine"><h4>${t("Key findings", "研究發現")}</h4><ul>${points.map((point) => `<li>${escapeWorkText(workText(point))}</li>`).join("")}</ul></div>`;
 function workCard(record) {
@@ -177,8 +178,8 @@ const conferenceTimeline = eventYears.map((year) => `<section class="research-re
   <ol>${events.filter(({ date }) => date.startsWith(year)).map((event) => `<li data-conference="${event.id}">
     <p class="event-date"><time datetime="${event.date}">${event.dates[eventLocale]}</time> · ${event.format[eventLocale]}</p>
     <h4 lang="en">${event.title}</h4>
-    <p class="event-venue">${event.venue[eventLocale]}</p>
-    <div class="btns">${eventLinks(event.links)}</div>
+    <p class="event-venue">${event.venue[eventLocale]}</p>${event.links.length ? `
+    <div class="btns">${eventLinks(event.links)}</div>` : ""}
   </li>`).join("")}</ol>
 </section>`).join("\n");
 /* the path: study and research on one time axis, every entry from cv/academic.html */
@@ -206,7 +207,7 @@ const lane = (i, en, zh) => `<p class="tlb">${t(en, zh)}</p><div class="tln l${i
 const years = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 const pathPanel = `<div class="tl" id="tl" role="group" aria-label="${zhPage ? "學習與研究的時間軸" : "Study and research on a time axis"}"><div class="tax">${years.map((y) => `<i style="--a:${px(y).toFixed(2)}%">${y}</i>`).join("")}<i class="now" style="--a:${px(NOW).toFixed(2)}%">${t("now", "現在")}</i></div>
 ${lane(0, "Study", "學歷")}${lane(1, "Research", "研究")}</div>
-<div class="td">${order.slice().reverse().map((k) => pathItems.find((x) => x.k === k)).map((x) => `<div class="tdp${x.k === "caws" ? " on" : ""}" data-td="${x.k}"><div><time>${t(...x.when)}</time><h3>${t(...x.role)}</h3><p>${t(...x.place)}</p>${x.links.length ? `<div class="btns">${x.links.map(([ic, e, z, h]) => `<a class="btn sm" href="${h}">${icon(ic, 16)}${t(e, z)}</a>`).join("")}</div>` : ""}</div>
+<div class="td">${order.slice().reverse().map((k) => pathItems.find((x) => x.k === k)).map((x) => `<div class="tdp${x.k === "caws" ? " on" : ""}" data-td="${x.k}"><div><time>${t(...x.when)}</time><h3>${t(...x.role)}</h3><p>${t(...x.place)}</p>${x.links.length ? `<div class="btns">${x.links.map(([ic, e, z, h]) => `<a class="btn sm" href="${h}"${isLocalPdf(h) ? " download" : ""}>${icon(ic, 16)}${t(e, z)}</a>`).join("")}</div>` : ""}</div>
 <ul>${x.pts.map(([e, z]) => `<li>${t(e, z)}</li>`).join("")}</ul></div>`).join("")}</div>`;
 /* .so = shown only in the static layout (no script), where the tab bar is hidden and every panel is open; .jo = a hint that only makes sense with the script */
 const cvLabels = { path: t("Path", "經歷"), award: t("Awards", "獎項") };

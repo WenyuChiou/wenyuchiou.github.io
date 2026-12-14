@@ -4,10 +4,11 @@
     "group": "posters",
     "date": "2026-12-09",
     "dates": ["Dec 9, 2026", "2026 年 12 月 9 日"],
-    "format": ["Scheduled poster", "已排定海報"],
-    "title": "Flood Adaptation Decision Pathways across Social Groups in Human and Large Language Model Survey Responses",
-    "venue": ["AGU26, San Francisco · GC33C", "AGU26，舊金山 · GC33C"],
-    "links": [["Meeting website", "大會網站", "https://www.agu.org/annual-meeting"]]
+    "format": ["Poster", "海報"],
+    "title": "Household Flood Insurance Willingness and Decision-Making Pathways: A Comparison of Responses from Humans and Large Language Models",
+    "venue": ["AGU26, San Francisco · GC33C-0389", "AGU26，舊金山 · GC33C-0389"],
+    "authors": "Chiou, W., Yang, Y. C. E., Sapat, A., Casagrande, D., Tanaka, T., Yotsui, S., and Otsuyama, K.",
+    "links": [["Download AGU 2026 poster (PDF)", "下載 AGU 2026 海報（PDF）", "/assets/AGU2026_poster_Wenyu_Chiou.pdf"]]
   },
   {
     "id": "isdsa",
@@ -18,7 +19,7 @@
     "title": "What Makes AI Believable? Comparing AI and Human Responses in Mental Health Risk Assessment",
     "venue": ["2026 ISDSA Meeting on Data Science and Analytics, Beijing", "2026 ISDSA 資料科學與分析年會，北京"],
     "authors": "Chiou, W., and Chiou, H.",
-    "links": [["Meeting website", "大會網站", "https://isdsa.org/meeting/2026"], ["Institutional record", "機構紀錄", "https://www.mgt.ntnu.edu.tw/%E9%82%B1%E7%9A%93%E6%94%BF"]]
+    "links": [["Download ISDSA 2026 slides (PDF)", "下載 ISDSA 2026 簡報（PDF）", "/assets/ISDSA2026_Chiou_slides.pdf"]]
   },
   {
     "id": "cercat26",
@@ -29,7 +30,7 @@
     "title": "Household Flood Adaptation and Financial Outcomes under Social Heterogeneity: A Coupled Agent-Based and Catastrophe Modeling Framework",
     "venue": ["CERCat Poster Session, Rice University, Houston", "CERCat 海報場次，休士頓萊斯大學"],
     "authors": "Chiou, W., Yang, Y. C. E., Tanaka, T., Jamrussri, S., and Feng, S.",
-    "links": [["Consortium event record", "主辦單位紀錄", "https://www.catmodeling.org/news"], ["Lehigh University coverage", "理海大學紀錄", "https://news.lehigh.edu/lehigh-partners-with-global-industry-leaders-to-revolutionize-catastrophe-modeling"]]
+    "links": [["Download CERCat 2026 poster (PDF)", "下載 CERCat 2026 海報（PDF）", "/assets/CERCat2026_poster_Wenyu_Chiou.pdf"]]
   },
   {
     "id": "agu25",
@@ -41,7 +42,7 @@
     "venue": ["AGU25, New Orleans · NH41E-0449", "AGU25，紐奧良 · NH41E-0449"],
     "authors": "Chiou, W., Yang, Y. C. E., Tanaka, T., Jamrussri, S., and Feng, S.",
     "note": ["Abstract 1890827. Homeowners and renters in the Passaic River Basin, simulated for 2011–2023.", "摘要編號 1890827。模擬 Passaic 河流域的屋主與租屋者，2011–2023。"],
-    "links": [["Poster PDF", "海報 PDF", "/assets/AGU2025_poster_Wenyu_Chiou.pdf"], ["Session notice", "場次公告", "https://www.catmodeling.org/news"], ["Official program", "大會議程", "https://agu.confex.com/agu/f/ScienceNexusAGU25"]]
+    "links": [["Download AGU 2025 poster NH41E-0449 (PDF)", "下載 AGU 2025 海報 NH41E-0449（PDF）", "/assets/AGU2025_poster_Wenyu_Chiou.pdf"]]
   },
   {
     "id": "agu25-floods-droughts",
@@ -52,7 +53,7 @@
     "title": "Modeling Household Adaptation to Climate Extremes Using Agent-Based Simulations for Floods and Droughts",
     "venue": ["AGU25, New Orleans · NH41E-0445", "AGU25，紐奧良 · NH41E-0445"],
     "authors": "Sohrabi, M., Yang, Y. C. E., Taysi, H., and Chiou, W.",
-    "links": [["Abstract 1858567", "摘要 1858567", "https://scixplorer.org/abs/2025AGUFMNH41E0445S/abstract"], ["Lehigh University record", "理海大學紀錄", "https://catmodeling.lehigh.edu/news/2025-proudly-presented-agu25"]]
+    "links": []
   },
   {
     "id": "ishc",
@@ -62,7 +63,7 @@
     "format": ["Oral presentation (co-author)", "口頭發表（共同作者）"],
     "title": "Investigating the Decision-Making Process and Causal Relationships between Flood Risk Perception and Adaptation Actions",
     "venue": ["2nd International Sociohydrology Conference, Tokyo · 38-03", "第二屆國際社會水文學會議，東京 · 38-03"],
-    "links": [["Official program", "大會議程", "https://ishc2025.t.u-tokyo.ac.jp/program/overall-program/"]]
+    "links": []
   },
   {
     "id": "agu23",
@@ -73,6 +74,6 @@
     "title": "Integrating Electrical Resistivity Tomography Techniques, Field Observations, and Numerical Simulations to Investigate Dynamics of Submarine Groundwater Discharge of the Taoyuan Tableland, Taiwan",
     "venue": ["AGU Fall Meeting 2023, San Francisco · H53I-1455", "AGU 2023 年會，舊金山 · H53I-1455"],
     "authors": "Li, M.-H., Chiou, W.-Y., and Chen, C.-C.",
-    "links": [["Meeting information", "大會資訊", "https://www.agu.org/Fall-Meeting-2023/Pages/About/FAQs"]]
+    "links": [["Download AGU 2023 poster (PDF)", "下載 AGU 2023 海報（PDF）", "/assets/AGU2023_poster_Chiou.pdf"]]
   }
 ]

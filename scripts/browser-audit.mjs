@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import http from "node:http";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import puppeteer from "puppeteer-core";
 import axe from "axe-core";
 import { DEPLOYMENT_CONFIG } from "../deployment-config.mjs";
@@ -311,9 +313,11 @@ const auditRecruiterFitExplorer = async (route, role, jobDescription, expectedPa
 };
 
 const auditPublicationIcons = async (route, width) => {
-  const page = await browser.newPage();
+  const downloadPath = fs.mkdtempSync(path.join(os.tmpdir(), "publication-audit-"));
+  const context = await browser.createBrowserContext({ downloadBehavior: { policy: "allow", downloadPath } });
   const label = `${route} at ${width}px`;
   try {
+    const page = await context.newPage();
     await page.setViewport({ width, height: 844, deviceScaleFactor: 1 });
     await page.goto(origin + route, { waitUntil: "load" });
     const pdf = 'li[data-work="household-spending"] a.resource-icon[href="/assets/household-spending-v116.pdf"]';
@@ -326,13 +330,13 @@ const auditPublicationIcons = async (route, width) => {
       const slides = study?.querySelector('a[href="https://wenyuchiou.github.io/AutoResearchAgent/?v=1d0c0a5fa98a"]');
       return {
         icons,
-        hasStudyRepository: !!study?.querySelector('a.resource-icon[href^="https://github.com/WenyuChiou/AutoResearchAgent/"]'),
+        hasStudyCode: !!study?.querySelector('a.resource-icon[href="https://github.com/WenyuChiou/household-spending-aging"]'),
         hasPoster: !!document.querySelector('li[data-work="agu25"] a.resource-icon[href="/assets/AGU2025_poster_Wenyu_Chiou.pdf"]'),
         hasLabeledSlides: !!slides?.textContent.trim(),
         fits: document.documentElement.scrollWidth <= window.innerWidth,
       };
     });
-    if (!resources.hasStudyRepository || !resources.hasPoster || !resources.hasLabeledSlides || !resources.fits ||
+    if (!resources.hasStudyCode || !resources.hasPoster || !resources.hasLabeledSlides || !resources.fits ||
         resources.icons.some(({ width, height, name, hasIcon }) => width < 44 || height < 44 || !name || !hasIcon)) {
       failures.push(`${label}: research resources need reachable icon links with names, a labeled presentation, and no overflow`);
     }
@@ -343,9 +347,16 @@ const auditPublicationIcons = async (route, width) => {
       const active = await page.$eval(pdf, (link) => link === document.activeElement && getComputedStyle(link).outlineStyle !== "none");
       if (!active) failures.push(`${label}: the PDF icon needs a visible keyboard focus state`);
       if (route === "/publications/" && width === 1440) {
-        const response = page.waitForResponse(origin + "/assets/household-spending-v116.pdf", { timeout: 8000 });
-        const [result] = await Promise.all([response, page.keyboard.press("Enter")]);
-        if (result.status() !== 200) failures.push(`${label}: activating the PDF icon did not load the PDF`);
+        const name = "household-spending-v116.pdf";
+        const target = path.join(downloadPath, name);
+        const expected = fs.readFileSync(path.join(root, "assets", name));
+        await page.keyboard.press("Enter");
+        for (let i = 0; i < 80 && fs.statSync(target, { throwIfNoEntry: false })?.size !== expected.length; i++) {
+          await delay(100);
+        }
+        if (!fs.existsSync(target) || !fs.readFileSync(target).equals(expected)) {
+          failures.push(`${label}: pressing Enter on the paper must download the exact study PDF`);
+        }
       }
     }
     await page.goto(origin + route.replace("publications/", "work/floodabm/"), { waitUntil: "load" });
@@ -354,7 +365,8 @@ const auditPublicationIcons = async (route, width) => {
       failures.push(`${label}: the FLOODABM case needs GitHub and poster PDF icons`);
     }
   } finally {
-    await page.close();
+    await context.close();
+    fs.rmSync(downloadPath, { recursive: true, force: true });
   }
 };
 
@@ -609,8 +621,8 @@ const auditHomepage = async (route, width) => {
     }
     const householdCode = await page.$$eval(householdCard + " .icon-action", (links) =>
       links.find((link) => link.hostname === "github.com" && link.getAttribute("aria-label"))?.href);
-    if (householdCode !== "https://github.com/WenyuChiou/AutoResearchAgent/tree/e77c1afd54089d83929d644088230e0eb6f48c8e/course-final") {
-      failures.push(label + ": the household spending GitHub button did not link to the pinned project code");
+    if (householdCode !== "https://github.com/WenyuChiou/household-spending-aging") {
+      failures.push(label + ": the household spending GitHub button must open the study repository");
     }
     const householdResources = await page.$eval(householdCard, (card) => ({
       icons: Array.from(card.querySelectorAll(".icon-action"), (link) => ({
@@ -643,7 +655,7 @@ const auditHomepage = async (route, width) => {
     const language = route.startsWith("/zh/") ? 1 : 0;
     if (!conference.visible || !conference.hasPoster || sorted.some(({ format }, index) => !conference.formats[index]?.includes(format[language])) ||
         conference.records.join() !== dateOrder.join() || conference.years.join() !== years.join()) {
-      failures.push(label + ": the conference list did not show the verified posters, talks, dates, and scheduled status");
+      failures.push(label + ": the conference list did not show the verified posters, talks, dates, and formats");
     }
     if (!conference.compact) failures.push(label + ": conference groups carry the top-level section spacing");
     if (await page.$eval("a#lang", (link) => new URL(link.href).hash) !== "#research-conferences") {
