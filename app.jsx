@@ -396,7 +396,7 @@ function PublicationsPage({ content, locale }) {
       <PageHero eyebrow={P.eyebrow} title={P.title} intro={P.intro} />
       <div className="wrap publication-groups">
         {groups.map((group, groupIndex) => (
-          <section className="publication-group" key={group.title} aria-labelledby={`pub-group-${groupIndex}`}>
+          <section className="publication-group" id={group.anchor} key={group.title} aria-labelledby={`pub-group-${groupIndex}`}>
             <h2 id={`pub-group-${groupIndex}`}>{group.title}</h2>
             <ol>
               {group.entries.map((entry) => (

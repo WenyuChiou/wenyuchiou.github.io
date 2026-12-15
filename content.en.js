@@ -384,6 +384,11 @@ export const EN = {
         entries: workEntries("projects", 0),
       },
       {
+        title: "Invited talks & seminars",
+        anchor: "seminars",
+        entries: conferenceEntries(0, ["seminars"]),
+      },
+      {
         title: "Conference presentations",
         entries: conferenceEntries(0),
       },

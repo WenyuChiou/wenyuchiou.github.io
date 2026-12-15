@@ -67,6 +67,7 @@ for (const source of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
   }
 }
 const downloads = new Map([
+  ["ncu-seminar-2026", "NCU2026_seminar_Wenyu_Chiou.pdf"],
   ["household-spending", "household-spending-v116.pdf"],
   ["agu26", "AGU2026_poster_Wenyu_Chiou.pdf"],
   ["isdsa", "ISDSA2026_Chiou_slides.pdf"],
@@ -193,6 +194,13 @@ for (const file of ["publications/index.html", "zh/publications/index.html"]) {
   const html = readFileSync(file, "utf8");
   const locale = file.startsWith("zh/") ? "zh-TW" : "en";
   checkResearchDownloads(file, html, false);
+  const seminars = html.match(/<section [^>]*id="seminars"[^>]*>[\s\S]*?<\/section>/)?.[0] || "";
+  for (const { id, group } of conferences) {
+    const selector = `data-work="${id}"`;
+    if (html.split(selector).length !== 2 || seminars.includes(selector) !== (group === "seminars")) {
+      errors.push(`${file}: ${id} must appear once in its own presentation group`);
+    }
+  }
   for (const record of researchWorks) {
     const start = html.indexOf(`data-work="${record.id}"`);
     if (start === -1) {

@@ -384,6 +384,11 @@ export const ZH_TW = {
         entries: workEntries("projects", 1),
       },
       {
+        title: "受邀演講與學術講座",
+        anchor: "seminars",
+        entries: conferenceEntries(1, ["seminars"]),
+      },
+      {
         title: "研討會發表",
         entries: conferenceEntries(1),
       },
