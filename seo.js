@@ -61,6 +61,13 @@ const ZH_META = {
   about: { title: "關於邱文昱", description: "在理海大學土木與環境工程系做博士研究，主題是人類決策證據、LLM 評估、受治理代理與耦合模擬。" },
 };
 
+function socialImage(page, locale) {
+  if (page === "home") return "/assets/og-card.png";
+  if (page === "hire") return "/assets/og/recruiter-brief.png";
+  if (page.startsWith("article:")) return `/assets/og/${page.slice(8)}.png`;
+  return `/assets/og/${page.replace(/^case:/, "")}${locale === "en" ? "" : "-zh"}.png`;
+}
+
 const routes = {};
 for (const locale of ["en", "zh-TW"]) {
   for (const page of PAGE_DEFINITIONS) {
@@ -78,7 +85,7 @@ for (const locale of ["en", "zh-TW"]) {
       alternate: siteUrl + localizedPath(page.path, locale === "en" ? "zh-TW" : "en"),
       xDefault: siteUrl + page.path,
       ogType: page.id.startsWith("case:") || page.id.startsWith("article:") ? "article" : "website",
-      ogImage: page.id === "hire" ? "/assets/og/recruiter-brief.png" : page.id.startsWith("article:") ? `/assets/og/${page.id.slice(8)}.png` : "/assets/og-card.png",
+      ogImage: socialImage(page.id, locale),
       ogImageAlt: page.id === "hire" ? (locale === "en" ? "Wenyu Chiou — LLM Evaluation and AI Research Engineer recruiter profile" : "邱文昱 — LLM 評估與 AI 研究職位摘要") : meta.title,
       lastModified: checkedAt,
     };

@@ -129,6 +129,14 @@ for (const page of PAGE_DEFINITIONS) {
     const expectedLang = locale === "en" ? "en" : "zh-Hant-TW";
     if (!html.includes(`<html lang="${expectedLang}" data-lang="${locale === "en" ? "en" : "zh"}" data-theme="dark">`)) errors.push(`${file}: wrong lang`);
     if (!html.includes(`<link rel="canonical" href="${meta.canonical}">`)) errors.push(`${file}: missing canonical`);
+    const preview = SEO.siteUrl + meta.ogImage;
+    if (!html.includes(`<meta property="og:image" content="${preview}">`) || !html.includes(`<meta name="twitter:image" content="${preview}">`)) errors.push(`${file}: incorrect social image`);
+    if (!existsSync(meta.ogImage.slice(1))) errors.push(`${file}: missing social preview file`);
+    if (page.id !== "home" && page.id !== "hire" && !page.id.startsWith("article:")) {
+      const slug = page.id.replace(/^case:/, "");
+      const expected = `/assets/og/${slug}${locale === "en" ? "" : "-zh"}.png`;
+      if (meta.ogImage !== expected) errors.push(`${file}: expected localized preview ${expected}`);
+    }
     if (!html.includes(`data-page="${page.id}"`)) errors.push(`${file}: wrong page id`);
     if (!html.includes("<h1")) errors.push(`${file}: no h1`);
     if (!html.includes('hreflang="en"') || !html.includes('hreflang="zh-Hant-TW"')) errors.push(`${file}: incomplete hreflang`);
