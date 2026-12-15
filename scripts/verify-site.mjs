@@ -138,6 +138,11 @@ for (const page of PAGE_DEFINITIONS) {
       if (meta.ogImage !== expected) errors.push(`${file}: expected localized preview ${expected}`);
     }
     if (!html.includes(`data-page="${page.id}"`)) errors.push(`${file}: wrong page id`);
+    if (page.id === "about") {
+      const caption = locale === "en" ? "Ph.D. Candidate in Civil and Environmental Engineering · Lehigh University" : "Lehigh University 土木與環境工程博士候選人";
+      if (!html.includes(`<figcaption>${caption}</figcaption>`)) errors.push(`${file}: inaccurate academic caption`);
+    }
+    if (["home", "about", "hire"].includes(page.id) && !html.includes('"jobTitle":"Ph.D. Candidate in Civil and Environmental Engineering"')) errors.push(`${file}: structured data must describe the current position`);
     if (!html.includes("<h1")) errors.push(`${file}: no h1`);
     if (!html.includes('hreflang="en"') || !html.includes('hreflang="zh-Hant-TW"')) errors.push(`${file}: incomplete hreflang`);
     if (page.id !== "home" && !html.includes('"@type":"BreadcrumbList"')) errors.push(`${file}: missing BreadcrumbList JSON-LD`);

@@ -47,7 +47,7 @@ export const ZH_TW = {
     snapshot: "GitHub REST API 資料快照",
   },
   hero: {
-    eyebrow: "LLM Evaluation & AI Research Engineer · Lehigh University",
+    eyebrow: "Lehigh University 土木與環境工程博士候選人",
     title: "邱文昱 Wenyu Chiou",
     headline: "我用人類行為證據評估 AI 決策，並設計驗證機制，讓代理的行動有依據、受約束。",
     intro: "AI 生成的回答可以很像真人，卻不一定保留不同群體的選擇模式。我用家戶問卷等人類資料了解人怎麼做決策，以此為依據建立並評估 LLM 代理與環境的耦合模型，再看兩者互動帶來哪些改變。",
@@ -398,7 +398,7 @@ export const ZH_TW = {
     eyebrow: "關於我",
     title: "邱文昱",
     bio: [
-      "我是理海大學土木與環境工程博士候選人，研究洪災風險與家戶的應對方式。",
+      "我研究不同家庭如何面對水災，以及為什麼會選擇買保險、保護住家或搬家。",
       "我從台灣的野外水文研究起步，做過水庫與沿海地下水研究。到理海大學的複雜適應水系統實驗室後，我在紐澤西州和紐約州進行問卷調查，了解家戶如何準備防洪。現在我把受訪家戶的決策與語言模型產生的決策相比，檢查兩者在哪些地方相符。",
     ],
     educationTitle: "學歷",
