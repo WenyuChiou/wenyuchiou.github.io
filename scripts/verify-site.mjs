@@ -148,7 +148,14 @@ for (const file of ["index.html", "zh/index.html"]) {
   const actions = html.match(/<div class="btns hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
   const workHref = localizedPath("/work/", locale);
   if (!actions.includes(`href="${workHref}"`)) errors.push(`${file}: homepage hero needs a localized Selected Work link`);
-  const [, resumeHref] = expectedCvFiles(locale);
+  const [academicHref, resumeHref] = expectedCvFiles(locale);
+  if (!actions.includes(`href="${academicHref}"`)) errors.push(`${file}: missing localized academic CV in hero`);
+  const figures = html.match(/<div class="hero-figures">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  const floodUrl = localizedPath("/work/floodabm/", locale);
+  const stars = githubData.repositories["awesome-agentic-ai-zh"].stars.toLocaleString("en-US");
+  for (const [href, number] of [[floodUrl, "937"], [floodUrl, "52,141"], ["https://github.com/WenyuChiou/awesome-agentic-ai-zh", stars]]) {
+    if (!figures.split("</a>").some((link) => link.includes(`href="${href}"`) && link.includes(`<strong>${number}</strong>`))) errors.push(`${file}: missing homepage figure ${number} with source`);
+  }
   if (!actions.includes(`href="${resumeHref}"`) || !existsSync(resumeHref.slice(1))) errors.push(`${file}: homepage hero needs the recruiter résumé PDF`);
   for (const record of researchWorks.filter(({ card }) => card)) {
     const start = html.indexOf(`<article id="${record.id}"`);
@@ -171,7 +178,7 @@ for (const file of ["index.html", "zh/index.html"]) {
   const contactCv = html.match(/<div class="btns contact-cv">([\s\S]*?)<\/div>/)?.[1] ?? "";
   checkCvChoices(file, "experience", experienceCv, locale);
   checkCvChoices(file, "contact", contactCv, locale);
-  const visibleCopy = html.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
+  const visibleCopy = html.replace(figures, figures.replace(/<strong>(937|52,141)<\/strong>/g, "")).replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
   if (["937 human profiles", "52,141 simulated households", "50 runs per", "937 份人類", "52,141 戶", "50 次模擬"].some((value) => visibleCopy.includes(value.toLowerCase()))) errors.push(`${file}: research scale leaked onto homepage`);
   for (const id of ["research", "cv", "projects", "activity", "contact", "act5", "main"]) if (!html.includes(` id="${id}"`)) errors.push(`${file}: missing homepage section ${id}`);
   /* the page's Content-Security-Policy blocks inline styles and inline scripts other than the hashed ones */
