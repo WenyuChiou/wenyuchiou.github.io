@@ -934,11 +934,17 @@ async function auditFullSite() {
     const socialLinks = await page.$$eval(".hero .links .ib", (links) => links.map((link) => ({ href: link.getAttribute("href"), name: link.textContent.trim(), title: link.title, width: link.getBoundingClientRect().width, height: link.getBoundingClientRect().height })));
     if (socialLinks.length !== expectedSocialHrefs.length || socialLinks.some((link, index) => link.href !== expectedSocialHrefs[index] || !link.name || !link.title || link.width < 44 || link.height < 44)) failures.push(`${route}: Hero social links are incomplete, misordered, unlabeled, or undersized: ${JSON.stringify(socialLinks)}`);
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
+    const riverInIntro = await page.evaluate(() => {
+      const river = document.querySelector("#under .rv0");
+      const hero = document.querySelector(".hero");
+      return river && river.getPointAtLength(0).y < hero.offsetTop + hero.offsetHeight;
+    });
+    if (riverInIntro) failures.push(`${route}: the river starts under the mobile intro`);
     const mobileActions = await page.$$eval(".hero-actions a", (links) => links.map((link) => {
       const { width, height, top, bottom } = link.getBoundingClientRect();
       return { href: link.getAttribute("href"), name: link.textContent.trim(), width, height, top, bottom, viewportHeight: window.innerHeight };
     }));
-    const expectedActions = [`${route}work/`, `/assets/Wenyu_Chiou_Industry_Resume_${route === "/zh/" ? "zh-TW" : "EN"}.pdf`];
+    const expectedActions = [`${route}work/`, `/assets/Wenyu_Chiou_Academic_CV_${route === "/zh/" ? "zh-TW" : "EN"}.pdf`, `/assets/Wenyu_Chiou_Industry_Resume_${route === "/zh/" ? "zh-TW" : "EN"}.pdf`];
     if (mobileActions.length !== expectedActions.length || mobileActions.some((link, index) =>
       link.href !== expectedActions[index] || !link.name || link.width < 44 || link.height < 44 || link.top < 0 || link.bottom > link.viewportHeight)) {
       failures.push(`${route}: homepage actions must be labeled, tappable, and within the first mobile viewport: ${JSON.stringify(mobileActions)}`);

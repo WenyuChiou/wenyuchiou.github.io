@@ -86,7 +86,7 @@ var secs=$("main section[id]");
 var U=one("#under"),rv1,drop,rlen=0,rp=0,rt=0,ry0=0,rH=1,raf=0;
 function under(){var W=r.clientWidth,H=r.scrollHeight,gut=Math.max(16,(W-Math.min(1240,W-48))/2),gx=gut/2,wig=Math.min(34,gut*.45),side=1;U.setAttribute("width",W);U.setAttribute("height",H);U.setAttribute("viewBox","0 0 "+W+" "+H);
 /* the river keeps to one gutter beside each section and crosses over in the empty band between sections */
-var px=W*.5,py=Math.min(innerHeight*.8,780),d="M"+px+" "+py,rings="";ry0=py;
+var hero=one(".hero"),px=W*.5,py=hero.offsetTop+hero.offsetHeight,d="M"+px+" "+py,rings="";ry0=py;
 secs.forEach(function(s,j){var T=s.offsetTop,P=parseFloat(getComputedStyle(s).paddingTop)||100,B=T+s.offsetHeight,x=side>0?W-gx:gx,y1=T+P*.85,my=(py+y1)/2,h=B-y1;
 d+="C"+px+" "+my+" "+x+" "+my+" "+x+" "+y1+"C"+(x-wig*side)+" "+(y1+h/3)+" "+(x+wig*side)+" "+(y1+2*h/3)+" "+x+" "+B;
 for(var k=0;k<5;k++)rings+='<ellipse class="cn" cx="'+x+'" cy="'+(y1+h/2)+'" rx="'+(110+k*80)+'" ry="'+(60+k*46)+'" transform="rotate('+(j%2?16:-16)+" "+x+" "+(y1+h/2)+')"/>';

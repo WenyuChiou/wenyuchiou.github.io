@@ -31,14 +31,19 @@ const phases = [
 ];
 const hero = `<div class="wrap hero">
 <div class="intro">
-<span class="who"><img src="${A}/portrait.jpg" alt="" width="72" height="72">${t("Hydrologist who builds AI agents", "水文出身，做 AI 代理")}</span>
+<span class="who"><img src="${A}/portrait.jpg" alt="" width="72" height="72">${t("Ph.D. Candidate · Lehigh University", "Lehigh University 博士候選人")}</span>
 <h1>${zhPage ? `<span class="zh"><span>邱文昱</span></span>` : `<span class="en"><span>Wenyu</span><span class="l2">Chiou</span></span>`}</h1>
-<p class="lead">${t(`I test ${em("AI-generated answers")} against household surveys and model how flood decisions affect household losses.`, `我用家戶問卷檢驗${em("AI 生成的回答")}，並模擬家戶的防洪選擇如何影響損失。`)}</p>
+<p class="lead">${t(`I test ${em("AI answers")} against household surveys and model how flood protection affects families’ losses.`, `我用家戶問卷檢驗 ${em("AI 的回答")}，也模擬防洪選擇如何影響家庭承擔的損失。`)}</p>
 <div class="btns hero-actions">
   <a class="btn pri" href="${base}work/">${t("Selected Work", "精選作品")}</a>
+  ${cvLink("academic")}
   ${cvLink("industry")}
 </div>
-<p class="hero-feature"><a href="${base}work/floodabm/">${t("FLOODABM · Household flood losses", "FLOODABM · 家戶洪災損失")}</a></p>
+<div class="hero-figures">
+  <a href="${base}work/floodabm/"><strong>937</strong>${t("Household survey responses", "家戶問卷回覆")}</a>
+  <a href="${base}work/floodabm/"><strong>52,141</strong>${t("Simulated households", "模擬家戶")}</a>
+  <a href="https://github.com/WenyuChiou/awesome-agentic-ai-zh"><strong>${n(starsOf("awesome-agentic-ai-zh"))}</strong>${t("GitHub stars on the AI guide", "AI 指南的 GitHub 星數")}</a>
+</div>
 <div class="links">${links.map(([k, l, h]) => `<a class="ib" href="${h}" aria-label="${l}" title="${l}">${bi(k, 22)}<span>${l}</span></a>`).join("")}</div>
 ${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
 </div>
