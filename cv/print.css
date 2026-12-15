@@ -452,8 +452,15 @@ body.doc-resume li {
 .cv2 .cv2-footer { margin-top: 2pt; padding-top: 2.5pt; }
 .cv2 .card { padding: 1pt 0 1pt 7pt; }
 .cv2 h2 { margin-bottom: 3pt; font-size: 10.8pt; }
-.cv2 .two-col { break-inside: auto; page-break-inside: auto; }
+.cv2 .two-col, .cv2 .cv-awards { break-inside: avoid; }
 .cv2 .group-label { break-after: avoid; page-break-after: avoid; }
+
+/* Keep both seminar links on the same line and reserve space for the CV footer. */
+.cv2 .seminar-links { white-space: nowrap; }
+.cv2 .pub-list .entry p { line-height: 1.25; }
+.cv2 .cv-awards .entry p { line-height: 1.25; }
+.cv2 .bullets li { line-height: 1.30; }
+.cv2 .card-body { line-height: 1.30; }
 
 /* Industry resume reframe — restore readable density after reducing the
    infrastructure inventory and foregrounding behavioral simulation. */
