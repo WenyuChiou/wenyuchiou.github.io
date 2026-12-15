@@ -106,7 +106,7 @@ const research = () => `<section id="research"><div class="wrap">
 <div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
 ${tabs("rs", [
   ["papers", `${icon("paper", 18)}${t("Papers", "論文")}`],
-  ["conferences", `${icon("person", 18)}${t("Presentations", "研討會發表")}`],
+  ["conferences", `${icon("person", 18)}${t("Presentations", "演講與發表")}`],
   ["side", `${icon("board", 18)}${t("Side Projects", "其他專案")}`],
 ], zhPage ? "研究成果" : "Research work")}</div>
 <div data-panel="rs:papers" class="on">
@@ -175,10 +175,11 @@ const eventYears = [...new Set(events.map(({ date }) => date.slice(0, 4)))];
 const eventLinks = (links) => links.map(([en, zh, href]) => resourceLink({ label: [en, zh], href }, false, true)).join("");
 const conferenceTimeline = eventYears.map((year) => `<section class="research-record">
   <h3>${year}</h3>
-  <ol>${events.filter(({ date }) => date.startsWith(year)).map((event) => `<li data-conference="${event.id}">
+  <ol>${events.filter(({ date }) => date.startsWith(year)).map((event) => `<li data-conference="${event.id}" id="${event.id}">
     <p class="event-date"><time datetime="${event.date}">${event.dates[eventLocale]}</time> · ${event.format[eventLocale]}</p>
     <h4 lang="en">${event.title}</h4>
-    <p class="event-venue">${event.venue[eventLocale]}</p>${event.links.length ? `
+    <p class="event-venue">${event.venue[eventLocale]}</p>${event.summary ? `
+    <p class="event-summary">${escapeWorkText(event.summary[eventLocale])}</p>` : ""}${event.links.length ? `
     <div class="btns">${eventLinks(event.links)}</div>` : ""}
   </li>`).join("")}</ol>
 </section>`).join("\n");
@@ -219,7 +220,7 @@ const cv = `<section id="cv"><div class="wrap">
 <div data-panel="cv:path" class="on">${cvLabel("path")}${pathPanel}</div>
 <div data-panel="cv:award">${cvLabel("award")}${cvTabs.award.map((r) => ln(...r)).join("")}</div>
 <div class="cvd"><span>${documents.title} · PDF</span><div class="btns">${cvLink("academic", "btn pri")}${cvLink("industry")}</div></div>
-<p class="cv-publications"><a href="#research-conferences">${t("Conference presentations", "研討會發表")}</a><a href="${base}publications/">${t("Full research record", "完整研究紀錄")}</a></p>
+<p class="cv-publications"><a href="#research-conferences">${t("Talks and posters", "演講與海報")}</a><a href="${base}publications/">${t("Full research record", "完整研究紀錄")}</a></p>
 </div></div></section>`;
 
 /* ---------- activity ---------- */

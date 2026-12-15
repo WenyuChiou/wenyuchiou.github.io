@@ -1,5 +1,20 @@
 [
   {
+    "id": "ncu-seminar-2026",
+    "group": "seminars",
+    "date": "2026-12-15",
+    "dates": ["Dec 15, 2026", "2026 年 12 月 15 日"],
+    "format": ["Departmental seminar", "系所專題演講"],
+    "title": "Advancing Models of Human–Flood Interactions with Large Language Models",
+    "venue": ["Graduate Institute of Hydrological and Oceanic Sciences, National Central University, Taoyuan, Taiwan", "國立中央大學水文與海洋科學研究所，桃園"],
+    "authors": "Wenyu Chiou",
+    "summary": ["I compared how households and language models answered questions about flood insurance. I then showed how insurance changes who pays for repairs and how raising a home reduces damage.", "我比較了家戶和語言模型對洪水保險問卷的回答，接著說明投保如何分攤修繕費用，以及墊高房屋如何減少淹水損害。"],
+    "links": [
+      ["Download NCU seminar slides (PDF)", "下載中央大學演講簡報（PDF）", "/assets/NCU2026_seminar_Wenyu_Chiou.pdf"],
+      ["Seminar announcement", "演講公告", "https://www.ihos.ncu.edu.tw/p/406-1004-14861,r25.php?Lang=zh-tw"]
+    ]
+  },
+  {
     "id": "agu26",
     "group": "posters",
     "date": "2026-12-09",
