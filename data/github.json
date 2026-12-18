@@ -1,20 +1,20 @@
 {
-  "checkedAt": "2026-12-17T09:21:28.017Z",
+  "checkedAt": "2026-12-18T09:21:32.664Z",
   "owner": "WenyuChiou",
   "repositories": {
     "awesome-agentic-ai-zh": {
-      "stars": 9295,
-      "forks": 1144,
+      "stars": 9299,
+      "forks": 1145,
       "url": "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
     },
     "ai-research-skills": {
-      "stars": 747,
-      "forks": 53,
+      "stars": 750,
+      "forks": 55,
       "url": "https://github.com/WenyuChiou/ai-research-skills"
     },
     "academic-writing-skills": {
-      "stars": 756,
-      "forks": 56,
+      "stars": 775,
+      "forks": 58,
       "url": "https://github.com/WenyuChiou/academic-writing-skills"
     },
     "zotero-skills": {
@@ -23,7 +23,7 @@
       "url": "https://github.com/WenyuChiou/zotero-skills"
     },
     "research-hub": {
-      "stars": 75,
+      "stars": 76,
       "forks": 18,
       "url": "https://github.com/WenyuChiou/research-hub"
     },
