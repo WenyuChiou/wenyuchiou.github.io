@@ -320,7 +320,7 @@ ul,ol{margin:0;padding:0}
 .research-methods{background:var(--surface-2)}
 .two-column{display:grid;grid-template-columns:1fr 1fr;gap:80px}
 .two-column h2{font-size:44px}
-.two-column ol:not(.education-list),.two-column ul{margin-top:28px;padding-left:20px}
+.two-column ol,.two-column ul{margin-top:28px;padding-left:20px}
 .two-column li{margin-top:12px}
 .limits-panel{padding:34px;background:var(--coral-soft)}
 .limits-panel>svg{margin-bottom:20px;color:var(--coral)}
@@ -343,12 +343,6 @@ ul,ol{margin:0;padding:0}
 .about-layout figcaption{margin-top:10px;color:var(--muted);font-size:.875rem}
 .prose p{font-family:var(--display);font-size:29px;line-height:1.42}
 .prose p+p{margin-top:30px}
-.education-list,.trajectory-list{list-style:none;margin-top:28px;border-top:1px solid var(--line-strong)}
-.education-list li,.trajectory-list li{padding:22px 0;margin:0;border-bottom:1px solid var(--line)}
-.education-list h3{font-size:22px}
-.education-list p{margin-top:5px;color:var(--muted)}
-.education-list span,.trajectory-list span{display:block;margin-top:10px;color:var(--teal);font-size:.875rem;font-weight:700}
-.trajectory-list p{margin-top:8px}
 
 .case-hero{padding-top:126px;padding-bottom:90px}
 .case-status{display:block;margin-bottom:18px;color:var(--amber);font-size:.875rem;font-weight:700}

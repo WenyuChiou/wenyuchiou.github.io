@@ -90,7 +90,6 @@ test('the homepage and About show all public profiles in both languages', () => 
 });
 
 test('recruiter and publications destinations remain in the prerendered site', () => {
-  assert.doesNotMatch(readFileSync('assets/app.bundle.js', 'utf8'), /\.\.\/features\/editorial\/Timeline\.jsx/);
   for (const prefix of ['', 'zh/']) {
     const html = readFileSync(`${prefix}about/index.html`, 'utf8');
     assert.match(html, /\/hire\//);

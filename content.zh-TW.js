@@ -402,18 +402,10 @@ export const ZH_TW = {
       "我從台灣的野外水文研究起步，做過水庫與沿海地下水研究。到理海大學的複雜適應水系統實驗室後，我在紐澤西州和紐約州進行問卷調查，了解家戶如何準備防洪。現在我把受訪家戶的決策與語言模型產生的決策相比，檢查兩者在哪些地方相符。",
     ],
     educationTitle: "學歷",
-    education: [
-      { degree: "土木與環境工程博士（Ph.D.）", school: "理海大學（Lehigh University）", date: "2024–至今（預計 2027 年 12 月畢業）" },
-      { degree: "水文與海洋科學碩士 (M.S.)", school: "國立中央大學", date: "2021–2023" },
-      { degree: "地球科學學士 (B.S.)", school: "國立中央大學", date: "2017–2021" },
-    ],
-    trajectoryTitle: "經歷軌跡",
-    timelineLabel: "時間軸",
-    trajectory: [
-      { year: "2020–2023", text: "在台灣進行野外、同位素、地下水與氣候數據研究。" },
-      { year: "2024–2025", text: "基於問卷的行為建模，以及家戶洪災耦合模擬。" },
-      { year: "2025–至今", text: "以人類行為證據為基礎的 LLM 評估、代理治理以及研究工作流系統。" },
-    ],
+    experienceTitle: "研究經歷",
+    recognitionTitle: "獎項與服務",
+    publicationsLink: "全部著作",
+    talksLink: "演講與海報",
   },
   caseStudies: {
     "human-grounded-llm-evaluation": {

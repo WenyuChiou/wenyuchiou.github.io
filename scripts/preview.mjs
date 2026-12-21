@@ -11,7 +11,7 @@ export function isPublicPath(relative) {
   const parts = relative.split('/');
   if (parts.some(part => !part || part.startsWith('.') || part.includes('\\') || part.includes(':'))) return false;
   if (relative.startsWith('assets/')) return Object.hasOwn(TYPES, path.extname(relative));
-  if (['styles.css', 'editorial.css', 'robots.txt', 'sitemap.xml', 'data/github.json', 'data/updates.json', 'features/editorial/interactions.css', 'features/editorial/timeline.js'].includes(relative)) return true;
+  if (['styles.css', 'editorial.css', 'robots.txt', 'sitemap.xml', 'data/github.json', 'data/updates.json', 'features/editorial/interactions.css'].includes(relative)) return true;
   if (parts.at(-1) !== 'index.html') return false;
   const route = parts[0] === 'zh' ? parts.slice(1, -1) : parts.slice(0, -1);
   return route.length === 0 || (ROUTES.has(route[0]) && (route.length === 1 || (route[0] === 'work' && route.length === 2)));

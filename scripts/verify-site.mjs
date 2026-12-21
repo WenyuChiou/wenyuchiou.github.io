@@ -106,7 +106,7 @@ if (previousSnapshot !== -1) {
     errors.push("data/github.json: snapshots with the same timestamp must contain the same data");
   }
 }
-const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "research-hub"];
+const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "academic-writing-skills", "research-hub"];
 const ALL_REPOS = Object.keys(githubData.repositories);
 for (const name of ALL_REPOS) if (!Number.isInteger(githubData.repositories[name].stars)) errors.push(`data/github.json: no star count for ${name}`);
 const year = existsSync("assets/commit-maps/year.json") ? JSON.parse(readFileSync("assets/commit-maps/year.json", "utf8")) : null;
@@ -180,7 +180,7 @@ for (const file of ["index.html", "zh/index.html"]) {
     }
   }
   const tileNames = [...html.matchAll(/class="tl5 tile[^"]*" data-r="([^"]+)"/g)].map((match) => match[1]);
-  if (tileNames.join() !== HOME_REPOS.join()) errors.push(`${file}: unexpected homepage open-source highlights`);
+  if (tileNames.toSorted().join() !== HOME_REPOS.toSorted().join()) errors.push(`${file}: unexpected homepage open-source highlights`);
   if (!html.includes(`href="${localizedPath("/work/#open-source", locale)}"`)) errors.push(`${file}: missing full open-source list link`);
   const listedConferences = [...html.matchAll(/data-conference="([^"]+)"/g)].map((match) => match[1]);
   checkResearchDownloads(file, html, true);

@@ -3,6 +3,7 @@
 const { icon, bi, valley } = require("./lib.cjs");
 const { workLinkKind, isLocalPdf, pdfOutline } = require("../work-links.cjs");
 const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
+const { NOW, experience, awards } = require("./experience.cjs");
 const conferenceRecords = require("../data/conferences.json");
 const researchWorks = require("../data/research-works.json");
 const { github, linkedin, scholar, orcid, threads } = require("../data/profile-links.json");
@@ -129,9 +130,10 @@ ${workCards(["preprints", "projects"])}
 const repos = [
   ["awesome-agentic-ai-zh", "map", "A trilingual roadmap for learning to build AI agents.", "一份三語的 AI 代理學習路線圖。"],
   ["ai-research-skills", "book", "Skills for finding research gaps, designing studies, and drafting papers.", "協助找研究缺口、設計研究及撰寫論文的技能。"],
+  ["academic-writing-skills", "book", "Writing and peer-review skills for academic manuscripts.", "協助撰寫與審查學術論文的技能。"],
   ["research-hub", "book", "A workspace that brings Zotero, Obsidian, and NotebookLM together.", "把 Zotero、Obsidian 和 NotebookLM 整合成一個研究工作區。"],
 ];
-const repoTiles = T5.layout(repos.map(([r, ic, e, z]) => ({ r, ic, e, z, v: starsOf(r) })), [1, 2], 340);
+const repoTiles = T5.layout(repos.map(([r, ic, e, z]) => ({ r, ic, e, z, v: starsOf(r) })), [1, 3], 340);
 const tileHtml = (x, top) => {
   const [bg, fg, f2] = T5.TILE;
   return `<a class="tl5 tile${top ? " t1" : ""}" data-r="${x.r}" href="${GHU}/${x.r}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}">
@@ -160,19 +162,6 @@ ${prBlock}
 
 /* ---------- cv ---------- */
 const ln = (when, en, zh, den, dzh, href) => `<div class="ln"><time>${when.includes("|") ? t(...when.split("|")) : when}</time><div><b>${href ? `<a href="${href}">${t(en, zh)}</a>` : t(en, zh)}</b><span>${t(den, dzh)}</span></div></div>`;
-const cvTabs = {
-  exp: [["2024–now|2024 至今", "Complex Adaptive Water Systems Lab, Lehigh University", "Lehigh University，Complex Adaptive Water Systems Lab", "Household survey, a coupled household and flood model, and LLM agents in human–water simulation.", "家戶問卷、家戶與洪災的耦合模型，以及人水系統模擬裡的 LLM 代理。"],
-    ["2023–24", "Research assistant, Surface Hydrology Group, National Central University", "中央大學地表水文研究室，研究助理", "2D and 3D groundwater modeling and calibration for the Taoyuan coastal zone.", "桃園海岸地區的 2D／3D 地下水數值模擬與率定。"],
-    ["Summer 2023|2023 夏", "Research intern, National Science and Technology Center for Disaster Reduction", "國家災害防救科技中心，暑期研究實習", "IPCC AR6 downscaled climate ensembles for Taiwan; automated multi-model comparison.", "處理台灣的 IPCC AR6 降尺度氣候模式系集，自動化多模式比較。"],
-    ["Summer 2020|2020 夏", "Research intern, Institute of Earth Sciences, Academia Sinica", "中央研究院地球科學研究所，大學部研究實習", "Stable-isotope hydrology at Feitsui Reservoir.", "翡翠水庫的穩定同位素水文。"]],
-  edu: [["2024–now|2024 至今", "Ph.D. program, Civil &amp; Environmental Engineering", "土木與環境工程博士班", "Lehigh University", "Lehigh University"],
-    ["2021–2023", "M.S., Hydrological and Oceanic Sciences", "水文與海洋科學碩士", "National Central University · Dean’s Award, College of Earth Sciences", "中央大學 · 地球科學學院院長獎"],
-    ["2017–2021", "B.S., Earth Sciences", "地球科學學士", "National Central University", "中央大學"]],
-  award: [["2023", "Dean’s Award, College of Earth Sciences", "地球科學學院院長獎", "National Central University", "中央大學"],
-    ["2021–2023", "Interdisciplinary Research Fellowship", "跨領域研究獎學金", "National Science and Technology Council, Taiwan", "國科會"],
-    ["2020", "Best Undergraduate Student Project and Report in Earth Sciences", "地球科學系最佳大學部專題與報告", "National Central University", "中央大學"],
-    ["2020–21", "Undergraduate Student Research Project Grant", "大專學生研究計畫", "National Science and Technology Council, Taiwan", "國科會"]],
-};
 const eventLocale = zhPage ? 1 : 0;
 const events = conferenceRecords.toSorted((left, right) => right.date.localeCompare(left.date));
 const eventYears = [...new Set(events.map(({ date }) => date.slice(0, 4)))];
@@ -188,24 +177,11 @@ const conferenceTimeline = eventYears.map((year) => `<section class="research-re
   </li>`).join("")}</ol>
 </section>`).join("\n");
 /* the path: study and research on one time axis, every entry from cv/academic.html */
-const Y0 = 2017.35, Y1 = 2027.1, NOW = 2026.86, px = (y) => (y - Y0) / (Y1 - Y0) * 100;
-const pathItems = [
-  { k: "bs", lane: 0, a: 2017.67, b: 2021.5, short: ["B.S. · NCU", "學士 · 中央大學"], when: ["Sep 2017 – Jun 2021", "2017/9 – 2021/6"], role: ["B.S., Earth Sciences", "地球科學學士"], place: ["National Central University, Taiwan", "國立中央大學"],
-    pts: [["Best Undergraduate Student Project and Report in Earth Sciences, 2020.", "2020 年地球科學系最佳大學部專題與報告。"], ["Undergraduate Student Research Project Grant, National Science and Technology Council.", "國科會大專學生研究計畫。"], ["GPA 3.9 / 4.3.", "GPA 3.9 / 4.3。"]], links: [] },
-  { k: "sinica", lane: 1, tiny: 1, a: 2020.5, b: 2020.67, short: ["Sinica", "中研院"], when: ["Jul – Aug 2020", "2020/7 – 8"], role: ["Undergraduate research intern", "大學部研究實習"], place: ["Institute of Earth Sciences, Academia Sinica", "中央研究院地球科學研究所"],
-    pts: [["Stable-isotope hydrology (δD, δ¹⁸O) at Feitsui Reservoir.", "翡翠水庫的穩定同位素水文（δD、δ¹⁸O）。"]], links: [] },
-  { k: "ms", lane: 0, a: 2021.67, b: 2023.5, short: ["M.S. · NCU", "碩士 · 中央大學"], when: ["Sep 2021 – Jun 2023", "2021/9 – 2023/6"], role: ["M.S., Hydrological and Oceanic Sciences", "水文與海洋科學碩士"], place: ["Surface Hydrology Group, National Central University", "國立中央大學 地表水文研究室"],
-    pts: [["Thesis: groundwater flow characteristics of the Taoyuan coastal zone.", "碩士論文：桃園海岸地區的地下水流動特性。"], ["Dean’s Award, College of Earth Sciences, 2023.", "2023 年地球科學學院院長獎。"], ["GPA 4.3 / 4.3.", "GPA 4.3 / 4.3。"]], links: [] },
-  { k: "ncdr", lane: 1, tiny: 1, a: 2023.5, b: 2023.67, short: ["NCDR", "災防中心"], when: ["Summer 2023", "2023 夏"], role: ["Summer research intern", "暑期研究實習"], place: ["National Science and Technology Center for Disaster Reduction, Taiwan", "國家災害防救科技中心"],
-    pts: [["Processed IPCC AR6 downscaled climate-model ensembles for Taiwan.", "處理台灣的 IPCC AR6 降尺度氣候模式系集。"], ["Automated the multi-model comparison in Python and MATLAB.", "用 Python 和 MATLAB 把多模式比較自動化。"]], links: [] },
-  { k: "ra", lane: 1, a: 2023.67, b: 2024.5, short: ["RA · NCU", "中大 RA"], when: ["2023 – 2024", "2023 – 2024"], role: ["Research assistant", "研究助理"], place: ["Surface Hydrology Group, National Central University", "國立中央大學 地表水文研究室"],
-    pts: [["2D and 3D groundwater numerical modeling and calibration for the Taoyuan coastal zone (HydroGeoChem).", "桃園海岸地區的 2D／3D 地下水數值模擬與率定（HydroGeoChem）。"], ["Evaluated nature-based solutions for groundwater and watershed management.", "評估地下水與集水區管理的自然解方。"]], links: [] },
-  { k: "phd", lane: 0, a: 2024.58, b: NOW, open: 1, short: ["Ph.D. program · Lehigh", "博士班 · Lehigh"], when: ["Aug 2024 – now", "2024/8 至今"], role: ["Ph.D. program, Civil &amp; Environmental Engineering", "土木與環境工程博士班"], place: ["Lehigh University", "Lehigh University"],
-    pts: [["Advisor: Prof. Y.C. Ethan Yang, Complex Adaptive Water Systems Lab.", "指導教授：Y.C. Ethan Yang，Complex Adaptive Water Systems Lab。"], ["Center for Catastrophe Modeling and Resilience.", "Center for Catastrophe Modeling and Resilience。"], ["Graduate Student Committee member, Civil &amp; Environmental Engineering, since 2025.", "2025 年起擔任系上研究生委員會委員。"]], links: [] },
-  { k: "caws", lane: 1, a: 2024.58, b: NOW, open: 1, short: ["CAWS Lab · Lehigh", "CAWS Lab · Lehigh"], when: ["Aug 2024 – now", "2024/8 至今"], role: ["Complex Adaptive Water Systems Lab", "Complex Adaptive Water Systems Lab"], place: ["Lehigh University", "Lehigh University"],
-    pts: [["Surveyed households in New Jersey and New York about flood adaptation in the Passaic River Basin.", "在紐澤西州與紐約州調查家戶如何因應帕塞伊克河流域的洪災。"], ["Built a coupled household and flood-catastrophe model with NFIP premium, payout and deductible rules.", "建立家戶與洪災巨災的耦合模型，含 NFIP 保費、理賠與自負額規則。"], ["Co-authored the 2026 Water Resources Research paper on large language models in human–water simulation.", "共同發表 2026 年 Water Resources Research 論文：大型語言模型用於人水系統模擬。"]],
-    links: [["paper", "WRR paper", "WRR 論文", DOI], ["env", "FLOODABM", "FLOODABM", "#research"], ["paper", "AGU25 poster", "AGU25 海報", POSTER]] },
-];
+const Y0 = 2017.35, Y1 = 2027.1, px = (y) => (y - Y0) / (Y1 - Y0) * 100;
+const escapeAmp = (pair) => pair.map((text) => text.replaceAll("&", "&amp;"));
+const pathLinks = { caws: [["paper", "WRR paper", "WRR 論文", DOI], ["env", "FLOODABM", "FLOODABM", "#research"], ["paper", "AGU25 poster", "AGU25 海報", POSTER]] };
+const servicePoint = ["Graduate Student Committee member, Civil &amp; Environmental Engineering, since 2025.", "2025 年起擔任系上研究生委員會委員。"];
+const pathItems = experience.map((item) => ({ ...item, role: escapeAmp(item.role), pts: [...item.pts.map(escapeAmp), ...(item.k === "phd" ? [servicePoint] : [])], links: pathLinks[item.k] ?? [] }));
 const order = pathItems.slice().sort((x, y) => x.a - y.a || x.lane - y.lane).map((x) => x.k);
 const ti = (x) => `<button class="ti${x.tiny ? " tiny" : ""}${x.open ? " open" : ""}" data-k="${x.k}" data-o="${order.indexOf(x.k)}" aria-pressed="${x.k === "caws"}" style="--a:${px(x.tiny ? x.b : x.a).toFixed(2)}%;--w:${(px(x.b) - px(x.a)).toFixed(2)}%"><b>${t(...x.short)}</b><span>${t(...x.role)} · ${t(...x.when)}</span></button>`;
 const lane = (i, en, zh) => `<p class="tlb">${t(en, zh)}</p><div class="tln l${i}">${pathItems.filter((x) => x.lane === i).map(ti).join("")}</div>`;
@@ -222,7 +198,7 @@ const cv = `<section id="cv"><div class="wrap">
 <div class="sec-h"><div><h2>${t(`Field hydrology first, then ${em("agents")}`, `先跑野外水文，再做${em("代理")}`)}</h2><p class="sub">${t("Isotopes at a reservoir, groundwater on a coast, climate ensembles, then households and floods.", "從水庫的同位素、海岸的地下水、氣候模式系集，到家戶與洪災。")}<span class="jo">${t(" Pick a stop.", "點一站看看。")}</span></p></div></div>
 <div class="blk sand cv"><div class="cvh">${tabs("cv", Object.entries(cvLabels), zhPage ? "經歷分頁" : "Experience sections")}</div>
 <div data-panel="cv:path" class="on">${cvLabel("path")}${pathPanel}</div>
-<div data-panel="cv:award">${cvLabel("award")}${cvTabs.award.map((r) => ln(...r)).join("")}</div>
+<div data-panel="cv:award">${cvLabel("award")}${awards.map((r) => ln(...r)).join("")}</div>
 <div class="cvd"><span>${documents.title} · PDF</span><div class="btns">${cvLink("academic", "btn pri")}${cvLink("industry")}</div></div>
 <p class="cv-publications"><a href="#research-conferences">${t("Talks and posters", "演講與海報")}</a><a href="${base}publications/">${t("Full research record", "完整研究紀錄")}</a></p>
 </div></div></section>`;

@@ -165,7 +165,7 @@ h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
 .about-layout figcaption{font-size:.875rem;line-height:1.55}
 .prose p{line-height:1.7}
 .prose p+p{margin-top:24px}
-.repo-stats,.data-note,.record-year,.breadcrumbs ol,.case-status,.document-link small,.education-list span,.trajectory-list span{font-size:.875rem}
+.repo-stats,.data-note,.record-year,.breadcrumbs ol,.case-status,.document-link small{font-size:.875rem}
 .case-resources{display:flex;flex-wrap:wrap;gap:6px 20px;margin:12px 0 0}
 .case-resources .text-link{min-height:44px}
 .case-overview p,.case-method p,.case-method li,.evidence-slice dd{font-size:1.125rem;line-height:1.75}

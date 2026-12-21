@@ -88,34 +88,14 @@ export async function auditEditorialInteractions(browser, origin) {
     try {
       await page.setViewport({ width: 1440, height: 1000 });
       await page.goto(origin + locale + "/about/", { waitUntil: "load" });
-      await page.$eval("[data-experience-timeline]", node => node.scrollIntoView({ block: "center", behavior: "instant" }));
-      await page.waitForSelector('[data-timeline-mode="desktop"]');
-      const summaries = await page.$$("[data-timeline-summary]");
-      const panelText = () => page.$eval("[data-timeline-panel-body]", node => node.textContent);
-      const latest = await panelText();
-      await summaries[0].hover();
-      await new Promise(resolve => setTimeout(resolve, 230));
-      assert.notEqual(await panelText(), latest, "hover previews another milestone");
-      await summaries[0].click();
-      const pinned = await panelText();
-      const semantics = await summaries[0].evaluate(node => ({
-        expanded: node.getAttribute('aria-expanded'), open: node.parentElement.open,
-        panel: document.getElementById(node.getAttribute('aria-controls'))?.hasAttribute('data-timeline-panel'),
-      }));
-      assert.deepEqual(semantics, { expanded: 'true', open: true, panel: true }, 'desktop disclosure describes its visible panel');
-      await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-      await summaries[1].focus();
-      assert.notEqual(await panelText(), pinned, 'BFCache pagehide retains keyboard interaction');
-      await page.keyboard.press("Escape");
-      assert.equal(await panelText(), pinned, "Escape restores pinned milestone");
-      await page.setViewport({ width: 390, height: 844 });
-      await page.waitForSelector('[data-timeline-mode="mobile"]');
-      const before = await summaries[0].evaluate(node => node.parentElement.open);
-      await summaries[0].click();
-      assert.equal(await summaries[0].evaluate(node => node.parentElement.open), !before, "mobile disclosure uses native click");
-      assert.equal(await summaries[0].evaluate(node => node.hasAttribute('aria-expanded')), false, 'mobile uses native disclosure semantics');
+      for (const width of [1440, 390]) {
+        await page.setViewport({ width, height: 1000 });
+        const path = await page.$$eval("[data-path]", nodes => nodes.map(node => ({ key: node.dataset.path, visible: node.getClientRects().length > 0, points: node.querySelectorAll("ul li").length })));
+        assert.deepEqual(path.map(item => item.key), ["caws", "ra", "ncdr", "sinica", "phd", "ms", "bs"], "every position and degree is listed, newest first");
+        assert(path.every(item => item.visible && item.points > 0), "every entry shows its details without a click");
+      }
     } finally { await page.close(); }
   }
-  console.log("editorial-interactions: 32 observatory locale/viewport/motion states (case page, single dark theme) and bilingual timeline preview/pin/Escape/mobile passed");
+  console.log("editorial-interactions: 32 observatory locale/viewport/motion states (case page, single dark theme) and the full bilingual experience list passed");
   } finally { await context.close(); }
 }

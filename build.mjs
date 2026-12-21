@@ -40,10 +40,9 @@ await esbuild.build({
   outfile: "assets/app.bundle.js",
   minify: true,
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"', __PROVENANCE_MODULE__: JSON.stringify(provenanceModule), __TIMELINE_MODULE__: JSON.stringify("/features/editorial/timeline.js?v=" + createHash("sha256").update(readFileSync("features/editorial/timeline.js", "utf8").replace(/\r\n/g, "\n")).digest("hex").slice(0, 8)) },
+  define: { "process.env.NODE_ENV": '"production"', __PROVENANCE_MODULE__: JSON.stringify(provenanceModule) },
   external: ["/assets/provenance/*"],
   plugins: [{ name: "deferred-provenance", setup(build) {
-    build.onResolve({ filter: /^\/features\/editorial\/timeline\.js\?v=/ }, args => ({ path: args.path, external: true }));
     build.onResolve({ filter: /features\/provenance\/island\.jsx$/ }, () => ({ path: path.resolve("features/provenance/client-island.jsx") }));
   } }],
   target: "es2020",

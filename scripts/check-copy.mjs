@@ -45,9 +45,10 @@ for (const file of files) {
 }
 
 const english = readFileSync("content.en.js", "utf8");
-for (const required of ["937", "52,141", "50 stochastic runs per scenario", "2024–Dec 2027 (expected)"]) {
+for (const required of ["937", "52,141", "50 stochastic runs per scenario"]) {
   if (!english.includes(required)) failures.push(`content.en.js: missing canonical evidence string: ${required}`);
 }
+if (!readFileSync("home/experience.cjs", "utf8").includes("Expected December 2027.")) failures.push("home/experience.cjs: missing the expected graduation date");
 
 for (const [locale, content] of Object.entries(CONTENT)) {
   const homepageIntroduction = JSON.stringify({

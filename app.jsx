@@ -1,10 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Timeline } from "./features/editorial/Timeline.jsx";
 import { GUIDE_INTENTS } from "./portfolio-guide-data.js";
 import { CV_FILES } from "./documents.js";
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BookOpenText,
@@ -18,7 +16,6 @@ import {
   GitCompareArrows,
   Github,
   House,
-  GraduationCap,
   Linkedin,
   Mail,
   Menu,
@@ -36,6 +33,7 @@ import githubData from "./data/github.json";
 import { FIT_ROLE_PRESETS } from "./fit-data.js";
 import { ProvenanceIsland } from "./features/provenance/island.jsx";
 import workLinks from "./work-links.cjs";
+import experienceData from "./home/experience.cjs";
 
 const { workLinkKind, isLocalPdf, pdfOutline } = workLinks;
 const isExternal = (href) => /^(https?:)?\/\//.test(href);
@@ -197,8 +195,8 @@ function Observatory({ content, locale }) {
 function RolesLegend({ content }) {
   const R = content.editorial.roles;
   return (
-    <div className="roles-legend">
-      <h3 className="roles-title">{R.title}</h3>
+    <details className="roles-legend">
+      <summary className="roles-title">{R.title}</summary>
       <dl className="roles-grid">
         {R.items.map((item) => {
           const Icon = ROLE_ICONS[item.id] || Users;
@@ -211,7 +209,7 @@ function RolesLegend({ content }) {
         })}
       </dl>
       <p className="roles-note">{R.note}</p>
-    </div>
+    </details>
   );
 }
 
@@ -262,28 +260,31 @@ function formatCount(value, locale) {
 function OpenSource({ content, locale }) {
   const O = content.openSource;
   const F = O.fieldLabels;
+  const starsOf = (repo) => githubData.repositories[repo.key]?.stars ?? 0;
+  const repos = O.repos.toSorted((left, right) => starsOf(right) - starsOf(left));
   return (
     <section id="open-source" className="section open-source" aria-labelledby="oss-title"><div className="wrap">
       <SectionHead eyebrow={O.eyebrow} title={O.title} intro={O.intro} id="oss-title" />
       <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubData.checkedAt}>{githubData.checkedAt.slice(0, 10)}</time></p>
-      <div className="repo-list">{O.repos.map((repo) => {
+      <div className="repo-list">{repos.map((repo) => {
         const stats = githubData.repositories[repo.key];
         return (
           <article className="repo-row" key={repo.key} data-repo-key={repo.key}>
-            <div className="repo-lead">
-              <Github className="repo-glyph" aria-hidden="true" size={20} />
-              <h3><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
+            <h3><Github className="repo-glyph" aria-hidden="true" size={18} /><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
+            <div className="repo-main">
               <p className="repo-desc">{repo.desc}</p>
-              {stats ? <p className="repo-stats"><strong>{formatCount(stats.stars, locale)}</strong> {content.labels.stars} <span aria-hidden="true">·</span> <strong>{formatCount(stats.forks, locale)}</strong> {content.labels.forks}</p> : null}
-              {repo.audience ? <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button> : null}
+              <div className="repo-actions">
+                <details className="repo-details">
+                  <summary>{O.detailsLabel}</summary>
+                  <dl className="repo-fields">
+                  {repo.audience ? <><div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div><div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div><div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div></> : null}
+                  <div><dt>{F.start}</dt><dd><SmartLink className="text-link" href={repo.start.href} locale={locale}>{repo.start.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></dd></div>
+                  </dl>
+                </details>
+                {repo.audience ? <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button> : null}
+              </div>
             </div>
-            <details className="repo-details">
-              <summary>{O.detailsLabel}</summary>
-              <dl className="repo-fields">
-              {repo.audience ? <><div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div><div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div><div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div></> : null}
-              <div><dt>{F.start}</dt><dd><SmartLink className="text-link" href={repo.start.href} locale={locale}>{repo.start.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></dd></div>
-              </dl>
-            </details>
+            {stats ? <p className="repo-stats"><strong>{formatCount(stats.stars, locale)}</strong> {content.labels.stars} <span aria-hidden="true">·</span> <span className="repo-forks">{formatCount(stats.forks, locale)} {content.labels.forks}</span></p> : null}
           </article>
         );
       })}</div>
@@ -385,7 +386,17 @@ function ResearchPage({ content, locale }) {
   const targets = ["human-evidence", "llm-evaluation", "governance-repair", "external-feedback"];
   const roles = ["human", "model", "validation", "environment"];
   const icons = [Users, GitCompareArrows, ShieldCheck, Waves];
-  return <><PageHero eyebrow={R.eyebrow} title={R.title} intro={R.intro} /><section className="section research-program" aria-label={R.eyebrow}><div className="wrap research-map"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M90 60H910" /></svg><ol>{R.questions.map((item, index) => { const Icon = icons[index]; return <li data-color-role={roles[index]} key={item.title}><a href={`#observatory-stage-${targets[index]}`}><span>0{index + 1}</span><Icon aria-hidden="true" size={22} /><h2>{item.title}</h2><p>{item.text}</p><ArrowDown aria-hidden="true" size={18} /></a></li>; })}</ol></div><div className="wrap"><RolesLegend content={content} /></div></section><section className="section research-methods"><div className="wrap two-column"><div><p className="eyebrow">{R.toolkitLabel}</p><h2>{R.methodsTitle}</h2><ol>{R.methods.map((item) => <li key={item}>{item}</li>)}</ol></div><div className="limits-panel"><AlertTriangle aria-hidden="true" /><h2>{R.limitsTitle}</h2><ul>{R.limits.map((item) => <li key={item}>{item}</li>)}</ul></div></div></section><Observatory content={content} locale={locale} /><Contact content={content} /></>;
+  return <><PageHero eyebrow={R.eyebrow} title={R.title} intro={R.intro} />
+    <section className="section research-program" aria-label={R.eyebrow}>
+      <div className="wrap research-map"><ol>{R.questions.map((item, index) => { const Icon = icons[index]; return <li data-color-role={roles[index]} key={item.title}><a href={`#observatory-stage-${targets[index]}`}><Icon aria-hidden="true" size={22} /><h2>{item.title}</h2><p>{item.text}</p></a></li>; })}</ol></div>
+      <div className="wrap"><RolesLegend content={content} /></div>
+    </section>
+    <Observatory content={content} locale={locale} />
+    <section className="section research-methods"><div className="wrap two-column">
+      <div><h2>{R.methodsTitle}</h2><ul>{R.methods.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div className="limits-panel"><h2>{R.limitsTitle}</h2><ul>{R.limits.map((item) => <li key={item}>{item}</li>)}</ul></div>
+    </div></section>
+    <Contact content={content} /></>;
 }
 
 function PublicationsPage({ content, locale }) {
@@ -424,6 +435,16 @@ function PublicationsPage({ content, locale }) {
   );
 }
 
+/* Study or research, newest first, from the same records as the homepage time axis. */
+function PathList({ lane, locale }) {
+  const pick = ([en, zh]) => (locale === "zh-TW" ? zh : en);
+  const items = experienceData.experience.filter((item) => item.lane === lane).toSorted((left, right) => right.a - left.a);
+  return <ol className="path-list">{items.map((item) => <li key={item.k} data-path={item.k}>
+    <p className="path-when">{pick(item.when)}</p>
+    <div><h3>{pick(item.role)}</h3><p className="path-place">{pick(item.place)}</p><ul>{item.pts.map((point) => <li key={point[0]}>{pick(point)}</li>)}</ul></div>
+  </li>)}</ol>;
+}
+
 function AboutPage({ content, locale }) {
   const A = content.aboutPage;
   return <>
@@ -431,13 +452,22 @@ function AboutPage({ content, locale }) {
     <section className="section about-body">
       <div className="wrap about-layout">
         <figure><img src="/assets/portrait.jpg" width="560" height="751" alt={content.editorial.portraitAlt} loading="eager" /><figcaption>{content.hero.eyebrow}</figcaption></figure>
-        <div className="prose">{A.bio.slice(1).map((text) => <p key={text}>{text}</p>)}<SmartLink className="button button-outline about-brief-link" href="/hire/" locale={locale}>{content.hire.primaryLabel}<ArrowRight aria-hidden="true" size={16} /></SmartLink></div>
+        <div className="prose">{A.bio.slice(1).map((text) => <p key={text}>{text}</p>)}<SmartLink className="button button-outline about-brief-link" href="/hire/" locale={locale}>{content.hire.primaryLabel}<ArrowRight aria-hidden="true" size={16} /></SmartLink><a className="button button-outline about-brief-link" href="#documents-title">{content.documents.title}<FileText aria-hidden="true" size={16} /></a></div>
       </div>
     </section>
-    <section className="section"><div className="wrap">
-      <div><p className="eyebrow"><GraduationCap aria-hidden="true" size={16} />{A.educationTitle}</p><h2>{A.educationTitle}</h2><ol className="education-list">{A.education.map((item) => <li key={item.degree}><h3>{item.degree}</h3><p>{item.school}</p><span>{item.date}</span></li>)}</ol></div>
+    <section className="section" id="experience" aria-labelledby="experience-title"><div className="wrap">
+      <h2 id="experience-title">{A.experienceTitle}</h2>
+      <PathList lane={1} locale={locale} />
+      <p className="path-more"><SmartLink className="text-link" href="/publications/" locale={locale}>{A.publicationsLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink><SmartLink className="text-link" href="/#research-conferences" locale={locale}>{A.talksLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink></p>
     </div></section>
-    <section className="section" id="experience"><div className="wrap"><SectionHead eyebrow={A.timelineLabel} title={A.trajectoryTitle} /><Timeline content={content} locale={locale} /></div></section>
+    <section className="section" aria-labelledby="education-title"><div className="wrap">
+      <h2 id="education-title">{A.educationTitle}</h2>
+      <PathList lane={0} locale={locale} />
+    </div></section>
+    <section className="section" aria-labelledby="recognition-title"><div className="wrap">
+      <h2 id="recognition-title">{A.recognitionTitle}</h2>
+      <ol className="path-list path-compact">{[...experienceData.service, ...experienceData.awards].map(([when, en, zh, placeEn, placeZh]) => <li key={en}><p className="path-when">{when.split("|").at(locale === "zh-TW" ? -1 : 0)}</p><div><h3>{locale === "zh-TW" ? zh : en}</h3><p className="path-place">{locale === "zh-TW" ? placeZh : placeEn}</p></div></li>)}</ol>
+    </div></section>
     <Documents content={content} /><Contact content={content} />
   </>;
 }
@@ -540,12 +570,12 @@ function CaseStudyPage({ content, locale, slug }) {
       <h2>{labels.changed}</h2><p>{C.learned}</p>
       <p>{C.relevance}</p>
     </div></section>
-    <section className="section"><div className="wrap"><SectionHead eyebrow={labels.artifact} title={labels.inspect} intro={C.artifact} id="artifact-title" /><CaseInteraction type={C.interaction} content={content} /></div></section>
     <section className="section case-method"><div className="wrap two-column">
       <div><h2>{labels.roleMethod}</h2><ol>{C.method.map((item) => <li key={item}>{item}</li>)}</ol></div>
-      <div className="limits-panel"><AlertTriangle aria-hidden="true" /><h2>{labels.validation}</h2><h3>{labels.validationShort}</h3><ul>{C.validation.map((item) => <li key={item}>{item}</li>)}</ul><h3>{labels.limitations}</h3><ul>{C.limitations.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div className="limits-panel"><h2>{labels.validation}</h2><h3>{labels.validationShort}</h3><ul>{C.validation.map((item) => <li key={item}>{item}</li>)}</ul><h3>{labels.limitations}</h3><ul>{C.limitations.map((item) => <li key={item}>{item}</li>)}</ul></div>
     </div></section>
     <EvidenceSlice content={content} locale={locale} slug={slug} />
+    <section className="section"><div className="wrap"><SectionHead eyebrow={labels.artifact} title={labels.inspect} intro={C.artifact} id="artifact-title" /><CaseInteraction type={C.interaction} content={content} /></div></section>
     <Contact content={content} />
   </article>;
 }
