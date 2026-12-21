@@ -19,7 +19,7 @@ const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span
 const tabs = (id, items, aria) => `<div class="tabs" role="tablist" data-tabs="${id}" aria-label="${aria}"><span class="ind"></span>${items.map(([k, l], i) => `<button role="tab" data-k="${k}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${l}</button>`).join("")}</div>`;
 const chip = (en, zh, live) => `<span class="chip${live ? " live" : ""}">${live ? "<i></i>" : ""}${t(en, zh)}</span>`;
 const starsOf = (r) => { const v = site.repositories[r] && site.repositories[r].stars; if (!(v >= 0)) throw new Error(`home: data/github.json has no star count for ${r}`); return v; };
-const asOf = site.checkedAt.slice(0, 10);
+const GUIDE = "awesome-agentic-ai-zh", asOf = site.checkedAt.slice(0, 10);
 
 /* ---------- hero ---------- */
 const links = [["github", github.label, GHU], ["linkedin", linkedin.label, LI], ["scholar", scholar.label, SCH], ["mail", "Email", "mailto:" + MAIL]];
@@ -31,23 +31,22 @@ const phases = [
 ];
 const hero = `<div class="wrap hero">
 <div class="intro">
-<span class="who"><img src="${A}/portrait.jpg" alt="" width="72" height="72">${t("Ph.D. Candidate · Lehigh University", "Lehigh University 博士候選人")}</span>
+<span class="who">${t("Ph.D. Candidate · Lehigh University", "Lehigh University 博士候選人")}</span>
+${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
 <h1>${zhPage ? `<span class="zh"><span>邱文昱</span></span>` : `<span class="en"><span>Wenyu</span><span class="l2">Chiou</span></span>`}</h1>
-<p class="lead">${t(`I test ${em("AI answers")} against household surveys and model how flood protection affects families’ losses.`, `我用家戶問卷檢驗 ${em("AI 的回答")}，也模擬防洪選擇如何影響家庭承擔的損失。`)}</p>
+<p class="lead">${t(`I study how people and AI make ${em("decisions")}, and build ${em("open-source")} tools for AI agents.`, `我研究人和 AI 怎麼${em("做決定")}，也開發 AI 代理的${em("開源工具")}。`)}</p>
 <div class="btns hero-actions">
   <a class="btn pri" href="${base}work/">${t("Selected Work", "精選作品")}</a>
   ${cvLink("academic")}
   ${cvLink("industry")}
 </div>
-<div class="hero-figures">
-  <a href="${base}work/floodabm/"><strong>937</strong>${t("Household survey responses", "家戶問卷回覆")}</a>
-  <a href="${base}work/floodabm/"><strong>52,141</strong>${t("Simulated households", "模擬家戶")}</a>
-  <a href="https://github.com/WenyuChiou/awesome-agentic-ai-zh"><strong>${n(starsOf("awesome-agentic-ai-zh"))}</strong>${t("GitHub stars on the AI guide", "AI 指南的 GitHub 星數")}</a>
-</div>
+<a class="hero-stars" href="${GHU}/${GUIDE}"><strong>${n(starsOf(GUIDE))}</strong><span>${t("GitHub stars", "GitHub 星數")}<code>${GUIDE}</code></span><span class="go" aria-hidden="true">↗</span></a>
 <div class="links">${links.map(([k, l, h]) => `<a class="ib" href="${h}" aria-label="${l}" title="${l}">${bi(k, 22)}<span>${l}</span></a>`).join("")}</div>
-${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
 </div>
-<div class="blk deep fig">
+<figure class="blk hero-photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="1108" height="1477" fetchpriority="high" decoding="async"><figcaption>${t("AGU 2025, New Orleans", "AGU 2025，紐奧良")}</figcaption></figure>
+</div>`;
+/* the flood illustration belongs to one study, so it sits inside that study's card (see workCard) */
+const floodFigure = `<div class="blk deep fig">
 <div class="stage"><svg id="valley" class="valley p0" viewBox="0 0 640 460" role="img" aria-label="${zhPage ? "示意圖：洪泛平原上的家戶做決定，河水上漲，結果再影響下一次決定" : "Illustration: households on a floodplain decide, the river rises, and the outcome feeds the next decision"}">${valley("hv")}</svg>
 <span class="note">${t("Illustration, not model output", "示意圖，不是模型結果")}</span>
 <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="r0" cx="22" cy="22" r="18"/><circle class="r1" cx="22" cy="22" r="18" pathLength="4" stroke-dasharray="1 4"/></svg></div>
@@ -56,9 +55,9 @@ ${tabs("ph", phases.map((p, i) => [i, `<b>${i + 1}</b>${t(p[0], p[1])}`]), zhPag
 ${phases.map((p, i) => `<p class="cap${i ? "" : " on"}" data-panel="ph:${i}"><b class="so">${i + 1} · ${t(p[0], p[1])}</b>${t(p[2], p[3])}<small${p[6] ? ' class="jo"' : ""}>${t(p[4], p[5])}</small></p>`).join("")}
 <div class="knobs"><label>${t("River", "水位")}<input type="range" id="lv" min="0" max="100" value="8" aria-label="${zhPage ? "河川水位" : "River level"}"></label><label><button class="sw" id="adapt" aria-pressed="false" aria-label="${zhPage ? "家戶調適" : "Households adapt"}"></button>${t("Households adapt", "家戶做調適")}</label></div>
 <div class="legend"><span><i style="background:#eef6f4"></i>${t("dry", "沒淹")}</span><span><i style="background:#f4a285"></i>${t("flooded", "淹水")}</span><span><i style="background:#f7d67f"></i>${t("flooded, insured", "淹水但有保險")}</span></div>
-</div></div></div>`;
+</div></div>`;
 const mqItems = [["Human–water interaction", "人水互動"], ["Decision-making under risk", "風險下的決策"], ["Agent-based modeling", "代理人基模型"], ["LLM multi-agent systems", "LLM 多代理系統"], ["Catastrophe modeling", "巨災模型"], ["Agent evaluation &amp; governance", "代理的評估與治理"]];
-const mq = `<div class="mq" aria-hidden="true"><div>${[0, 1].map(() => mqItems.map(([e, z]) => `<span>${t(e, z)}</span><b>✦</b>`).join("")).join("")}</div></div>`;
+const mq = `<div class="mq wrap"><div>${mqItems.map(([e, z]) => `<span>${t(e, z)}</span>`).join("")}</div></div>`;
 
 /* ---------- research ---------- */
 const escapeWorkText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -83,6 +82,7 @@ function resourceLink(link, primary = false, compact = false) {
 const findings = (points) => `<div class="mine"><h4>${t("Key findings", "研究發現")}</h4><ul>${points.map((point) => `<li>${escapeWorkText(workText(point))}</li>`).join("")}</ul></div>`;
 function workCard(record) {
   const { card, id, links, citation, status, title } = record;
+  const figure = id === "flood-abm" ? floodFigure : "";
   const [enBadge, zhBadge] = card.badge ?? status;
   const badge = workText([enBadge, zhBadge]) ? chip(escapeWorkText(enBadge), escapeWorkText(zhBadge)) : "";
   const headline = (card.title && workText(card.title)) || title;
@@ -93,15 +93,15 @@ function workCard(record) {
     `<a href="${escapeWorkText(card.credit.href)}">${escapeWorkText(workText(card.credit.label))}</a>`,
   ].filter(Boolean).join(" ");
   return [
-    `<article id="${escapeWorkText(id)}" class="blk ${card.tone === "aqua" ? "aqua" : "sand"} rcard">`,
+    `<article id="${escapeWorkText(id)}" class="blk sand rcard${figure ? " has-fig" : ""}">`,
     `<div>${badge}<h3>${escapeWorkText(headline)}</h3>`,
     summary ? `<p class="what">${escapeWorkText(workText(summary))}</p>` : "",
     citation && !credit ? `<p class="cite">${escapeWorkText(citation)}</p>` : "",
     actions ? `<div class="btns">${actions}</div>` : "",
+    figure && card.findings?.length ? findings(card.findings) : "",
     "</div>",
-    card.findings?.length ? findings(card.findings) : "",
+    figure || (card.findings?.length ? findings(card.findings) : ""),
     credit ? `<p class="work-credit">${credit}</p>` : "",
-    card.illustration ? `<span class="deco">${icon(card.illustration, 260)}</span>` : "",
     "</article>",
   ].filter(Boolean).join("\n");
 }
@@ -133,7 +133,7 @@ const repos = [
 ];
 const repoTiles = T5.layout(repos.map(([r, ic, e, z]) => ({ r, ic, e, z, v: starsOf(r) })), [1, 2], 340);
 const tileHtml = (x, top) => {
-  const [bg, fg, f2] = T5.starTone(x.v, repoTiles.max);
+  const [bg, fg, f2] = T5.TILE;
   return `<a class="tl5 tile${top ? " t1" : ""}" data-r="${x.r}" href="${GHU}/${x.r}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}">
   <span class="tp"><span class="ic1">${icon(x.ic, top ? 26 : 20)}</span><b class="nm">${x.r}</b><span class="go" aria-hidden="true">↗</span></span>
   <span class="ds">${t(x.e, x.z)}</span>
@@ -145,8 +145,7 @@ const repoBlock = `<div class="stm">${repoTiles.rows.map((row, index) => `<div c
 
 /* pull requests merged into other people's projects: how many, and what they did. Size = PRs, colour = the project's stars */
 const prTiles = T5.layout(PR.groups.map((g) => ({ g, v: g.prs.length })), [2, 99], 530);
-const prMax = Math.max(...PR.groups.map((g) => g.stars));
-const prTile = (x) => { const g = x.g, [bg, fg, f2] = T5.irisTone(g.stars, prMax), k = g.prs.length;
+const prTile = (x) => { const g = x.g, [bg, fg, f2] = T5.TILE, k = g.prs.length;
   return `<a class="tl5 ptile" href="${g.prs.at(-1).url}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}"><span class="tp"><b class="nm">${g.repo.replace("/", "/<wbr>")}</b></span><span class="us">★ ${g.starsK}</span>
 <span class="pn"><b>${k}</b><small>${t(k > 1 ? "PRs merged" : "PR merged", "個 PR 已合併")}</small></span><span class="ds">${t(g.didEn, g.didZh)}</span></a>`; };
 const prBlock = `<details class="prh"><summary>${t("Contributions to other projects", "對其他開源專案的貢獻")}</summary>
@@ -251,15 +250,14 @@ const contact = `<section id="contact"><div class="wrap">
 <div class="cgrid">
 ${cc("aqua w6 mail", "mailto:" + MAIL, "mail", MAIL, t("Internships, research, or the tools", "實習、研究，或這些工具"))}
 ${cc("", GHU, "github", github.label, "@WenyuChiou")}
-${cc("iris", LI, "linkedin", linkedin.label, "in/wenyu-chiou")}
-${cc("sand w4", SCH, "scholar", scholar.label, t("Papers and citations", "論文與引用"))}
+${cc("", LI, "linkedin", linkedin.label, "in/wenyu-chiou")}
+${cc("w4", SCH, "scholar", scholar.label, t("Papers and citations", "論文與引用"))}
 ${cc("w4", orcid.href, "person", orcid.label, "0009-0005-8006-1288")}
-${cc("iris w4", threads.href, "board", threads.label, "@wenyu_chiou")}
-<div class="blk cc sun w6">
+${cc("w4", threads.href, "board", threads.label, "@wenyu_chiou")}
+<div class="blk cc w12">
   <span class="bi">${bi("cv", 28)}</span>
   <div><b>${documents.title} · PDF</b><div class="btns contact-cv">${cvLink("academic")}${cvLink("industry")}</div></div>
 </div>
-<div class="blk cc w6 photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="900" height="1200" loading="lazy" decoding="async"></div>
 </div></div></section>`;
 
 /* links that leave the site open in a new tab without handing over the referrer, the same as on the inner pages */
@@ -267,7 +265,6 @@ const offSite = (html) => html.replace(/<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"(
 const primaryLinks = nav.map(({ href, label }) => `<a href="${base}${href.slice(1)}">${label}</a>`).join("");
 const footerLinks = [["#cv", "Experience", "經歷"], ["#activity", "Activity", "動態"], ["#contact", "Contact", "聯絡"], [`${base}hire/`, "Recruiter brief", "招募摘要"]];
 return offSite(`<a class="skip" href="#main">${zhPage ? "跳至主要內容" : "Skip to content"}</a>
-<svg id="under" aria-hidden="true"></svg>
 <header class="nav"><a class="brand" href="#top" aria-label="${zhPage ? "回到頁首" : "Top"}">WC</a><nav aria-label="${zhPage ? "主要導覽" : "Primary"}"><div class="home-nav-links">${primaryLinks}</div><details class="home-menu"><summary>${menuLabel}</summary><div class="home-menu-panel">${primaryLinks}</div></details></nav><a id="lang" href="${zhPage ? "/" : "/zh/"}" hreflang="${zhPage ? "en" : "zh-Hant-TW"}" lang="${zhPage ? "en" : "zh-Hant-TW"}" aria-label="${zhPage ? "Switch to English" : "切換到繁體中文"}">${zhPage ? "EN" : "中文"}</a></header>
 <main id="main">${hero}${mq}${research()}${cv}${projects}${activity}${contact}</main>
 <footer><div class="wrap"><nav aria-label="${zhPage ? "其他頁面" : "More pages"}">${footerLinks.map(([href, en, zh]) => `<a href="${href}">${zhPage ? zh : en}</a>`).join("")}</nav><p>© 2026 Wenyu Chiou · ${t("Design method: unslop by Damir Sokolovsky (CC BY 4.0)", "設計方法：Damir Sokolovsky 的 unslop（CC BY 4.0）")}</p></div></footer>`);

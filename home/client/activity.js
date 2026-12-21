@@ -128,7 +128,7 @@ show:show,go:function(i){if(i>=0&&C[i]&&!eaten[i]){manual=i;target=i}},key:funct
 var ctls=[];
 function panelOn(el){return el.classList.contains("on")}
 /* dam: a clock over the days */
-(function(){var el=host.querySelector('[data-a5="dam"]');if(!el)return;var stage=el.querySelector(".a5s"),PB=el.querySelector(".a5p"),api=null,i=ST?N-23:0,timer,playing=false,auto=!ST&&!RM,W0=0,drag=false;
+(function(){var el=host.querySelector('[data-a5="dam"]');if(!el)return;var stage=el.querySelector(".a5s"),PB=el.querySelector(".a5p"),api=null,i=ST||RM?N-23:0,timer,playing=false,auto=!ST&&!RM,W0=0,drag=false;
 function set(k){i=clamp(k,0,N-1);if(api)api.draw(i)}
 function rebuild(){var W=Math.floor(stage.clientWidth);if(!W)return;W0=W;api=dam(el,W);api.draw(i)}
 function tick(){timer=setTimeout(function(){if(i>=N-1){timer=setTimeout(function(){set(0);tick()},2400);return}set(i+1);tick()},56)}

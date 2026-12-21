@@ -33,12 +33,10 @@ import { FEATURE_CONTENT } from '../feature-content.js';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 
-const { starTone, irisTone, ratio } = createRequire(import.meta.url)('../home/tiles.cjs');
-test('homepage tile colours keep their text at 4.5:1 or better for every star count', () => {
-  for (const tone of [starTone, irisTone]) for (let value = 0; value <= 2000; value++) {
-    const [background, ink, softInk] = tone(value, 2000);
-    assert.ok(ratio(background, ink) >= 4.5 && ratio(background, softInk) >= 4.5, `${value}: ${background} ${ink} ${softInk}`);
-  }
+const { TILE, ratio } = createRequire(import.meta.url)('../home/tiles.cjs');
+test('homepage tiles keep their text at 4.5:1 or better', () => {
+  const [background, ...inks] = TILE;
+  for (const ink of [...inks, '#f7d67f']) assert.ok(ratio(background, ink) >= 4.5, `${background} ${ink}`);
 });
 
 test('both locales keep four primary destinations and two application contexts', () => {

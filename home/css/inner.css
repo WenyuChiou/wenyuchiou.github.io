@@ -1,6 +1,6 @@
 /* Inner pages (work, research, publications, recruiter brief, about): the homepage's type, background and shapes
    on top of styles.css. The palette itself lives in the :root tokens of styles.css. Loaded last. */
-body{background-image:radial-gradient(circle,rgba(236,244,242,.06) 1px,transparent 1.5px),radial-gradient(1100px 760px at 86% 0,#123a42 0,transparent 62%),radial-gradient(900px 700px at -8% 28%,#1b2148 0,transparent 60%);background-size:28px 28px,auto,auto;background-repeat:repeat,no-repeat,no-repeat;-webkit-font-smoothing:antialiased}
+body{background-image:radial-gradient(1100px 760px at 86% 0,#10313a 0,transparent 62%);background-repeat:no-repeat;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:600;letter-spacing:-.03em}
 :root:lang(zh-Hant-TW) h1,:root:lang(zh-Hant-TW) h2,:root:lang(zh-Hant-TW) h3{letter-spacing:0;line-height:1.2}
 .eyebrow{font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase}

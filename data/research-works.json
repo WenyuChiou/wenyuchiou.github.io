@@ -20,8 +20,7 @@
       "findings": [
         ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，使用語言模型的家戶採取防洪措施的步調，比依循固定規則的家戶緩慢。"],
         ["The wording of relocation options and how long agents remembered floods changed the actions they chose.", "搬遷選項怎麼寫，以及模擬家戶能記得多久以前的洪災，都會影響行動選擇。"]
-      ],
-      "illustration": "robot"
+      ]
     }
   },
   {
@@ -55,9 +54,7 @@
       "findings": [
         ["Insurance payouts reduced homeowners’ losses the most. Renters reduced their exposure mainly by moving.", "屋主主要靠保險理賠減少損失，租屋戶則主要靠搬遷降低洪災暴露。"],
         ["In the largest modeled flood, homeowners still lost more after payouts, even though insurance covered a similar share of damage for both groups.", "在模擬中最大的一場洪災裡，保險替屋主與租屋戶分攤的損失比例相近，但屋主在理賠後自行負擔的金額仍較高。"]
-      ],
-      "illustration": "env",
-      "tone": "aqua"
+      ]
     }
   },
   {
