@@ -14,7 +14,7 @@
 .tl5 .sn b{font:600 calc(20px + var(--u)*22px)/1 var(--display);letter-spacing:-.03em}
 .tl5 .sn small{font:500 13px var(--mono);color:var(--f2)}
 .tile.t1{padding:28px 32px}.tile.t1 .nm{font-size:20px}.tile.t1 .ic1{width:46px;height:46px;border-radius:13px}
-.ptile .pn{display:flex;align-items:baseline;gap:9px}
+.ptile .pn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px}
 .ptile .pn b{font:600 calc(34px + var(--u)*46px)/.9 var(--display);letter-spacing:-.04em}.ptile .pn small{font:500 13px var(--mono);color:var(--f2)}
 .ptile{justify-content:flex-start;gap:6px}.ptile .us{align-self:flex-start;margin-top:-2px}.ptile .pn{margin-top:auto}.ptile .ds{margin-top:2px}
 @container (max-width:200px){.tl5 .ds{font-size:13px}.tl5 .ic1{display:none}}@container (max-width:150px){.tile .ds{display:none}}

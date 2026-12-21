@@ -43,7 +43,7 @@ ${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
 <a class="hero-stars" href="${GHU}/${GUIDE}"><strong>${n(starsOf(GUIDE))}</strong><span>${t("GitHub stars", "GitHub 星數")}<code>${GUIDE}</code></span><span class="go" aria-hidden="true">↗</span></a>
 <div class="links">${links.map(([k, l, h]) => `<a class="ib" href="${h}" aria-label="${l}" title="${l}">${bi(k, 22)}<span>${l}</span></a>`).join("")}</div>
 </div>
-<figure class="blk hero-photo"><img src="${A}/agu2025-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="1108" height="1477" fetchpriority="high" decoding="async"><figcaption>${t("AGU 2025, New Orleans", "AGU 2025，紐奧良")}</figcaption></figure>
+<figure class="blk hero-photo"><img src="${A}/agu2025-photo.webp" srcset="${A}/agu2025-photo-720.webp 720w, ${A}/agu2025-photo.webp 1108w" sizes="(max-width:720px) calc(100vw - 32px), 720px" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="1108" height="1477" fetchpriority="high" decoding="async"><figcaption>${t("AGU 2025, New Orleans", "AGU 2025，紐奧良")}</figcaption></figure>
 </div>`;
 /* the flood illustration belongs to one study, so it sits inside that study's card (see workCard) */
 const floodFigure = `<div class="blk deep fig">
