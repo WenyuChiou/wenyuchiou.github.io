@@ -42,7 +42,7 @@ export const ZH_TW = {
     publication: "出版物",
     poster: "海報",
     open: "開啟",
-    stars: "stars",
+    stars: "顆星",
     forks: "forks",
     snapshot: "GitHub REST API 資料快照",
   },

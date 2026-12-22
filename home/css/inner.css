@@ -115,3 +115,36 @@ html{scroll-padding-top:96px}
 }
 .about-body .about-brief-link{margin-right:12px}
 @media (max-width:620px){.case-hero{padding-bottom:28px}}
+
+/* Polish: line breaks, one accent for links, rounded panels, balanced columns */
+h1,h2,h3{text-wrap:balance}
+p,dd,li,figcaption{text-wrap:pretty}
+@media (min-width:1001px){.flagship-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}}
+.flagship-links .text-link{color:var(--teal)}
+.publication-groups{padding-bottom:64px}
+.publication-group>h2{font-size:1.75rem}
+.publication-group li:last-child{margin-bottom:0;border-bottom:0}
+.contact-band{background:var(--surface)}
+.contact-layout{grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr)}
+.contact-actions ul{gap:4px 18px}
+.stage[open]{background:transparent}
+.stage-evidence,.stage-relevance{margin-top:0;align-self:start}
+.about-body img,.hire-hero img{border-radius:20px}
+.hire-role .hire-number,.hire-contact .hire-number{margin-bottom:8px}
+.hire-availability,.fit-explorer-shell{border-radius:20px}
+.fit-role-options{gap:8px;background:transparent}
+.fit-role-options label,.fit-role-options span{border-radius:14px}
+.fit-role-options span{border-color:var(--line)}
+.fit-role-options input:checked+span{box-shadow:none}
+.pw-inspector .guide-context-entry{padding:8px 16px;font-size:.9375rem}
+.navigator-header-entry .navigator-launch-copy small{display:none}
+@media (max-width:1000px){.contact-layout{grid-template-columns:minmax(0,1fr)}}
+.hire-project h3{color:var(--ink)}.hire-project .case-status{margin-bottom:0;color:var(--teal)}
+.case-hero ul{border-radius:14px;overflow:hidden}
+/* one tone for the tinted bands, one size for the numbered headings */
+.case-overview,.case-learned,.documents,.research-methods,.recruiter-fit{background:var(--surface)}
+.fit-explorer-shell{border:1px solid var(--line);background:var(--paper)}
+.hire-split h2,.hire-availability h2{font-size:2rem}
+@media (min-width:721px){.case-hero .case-resources{margin-top:20px}}
+:root[data-theme="dark"] .hire-project .case-status{color:var(--teal)}
+@media (max-width:720px){.hire-split h2,.hire-availability h2{font-size:1.625rem}}

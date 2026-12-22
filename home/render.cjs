@@ -112,8 +112,8 @@ const research = () => `<section id="research"><div class="wrap">
 <div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
 ${tabs("rs", [
   ["papers", `${icon("paper", 18)}${t("Papers", "論文")}`],
-  ["conferences", `${icon("person", 18)}${t("Presentations", "演講與發表")}`],
-  ["side", `${icon("board", 18)}${t("Side Projects", "其他專案")}`],
+  ["conferences", `${icon("board", 18)}${t("Presentations", "演講與發表")}`],
+  ["side", `${icon("book", 18)}${t("Side Projects", "其他專案")}`],
 ], zhPage ? "研究成果" : "Research work")}</div>
 <div data-panel="rs:papers" class="on">
 ${workCards(["journals", "manuscripts"])}
@@ -134,6 +134,8 @@ const repos = [
   ["research-hub", "book", "A workspace that brings Zotero, Obsidian, and NotebookLM together.", "把 Zotero、Obsidian 和 NotebookLM 整合成一個研究工作區。"],
 ];
 const repoTiles = T5.layout(repos.map(([r, ic, e, z]) => ({ r, ic, e, z, v: starsOf(r) })), [1, 3], 340);
+/* a small project still gets room for its one-line description: halfway between its true share and an equal split */
+repoTiles.rows.at(-1).items.forEach((x, _, row) => { x.w = (x.share + 1 / row.length) / 2 * 100; });
 const tileHtml = (x, top) => {
   const [bg, fg, f2] = T5.TILE;
   return `<a class="tl5 tile${top ? " t1" : ""}" data-r="${x.r}" href="${GHU}/${x.r}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}">
@@ -149,9 +151,9 @@ const repoBlock = `<div class="stm">${repoTiles.rows.map((row, index) => `<div c
 const contributions = groupContributions(site.contributions), mergedCount = site.contributions.items.length;
 const prTiles = T5.layout(contributions.map((g) => ({ g, v: g.prs.length })), [2, 99], 530);
 const prTile = (x) => { const g = x.g, [bg, fg, f2] = T5.TILE, k = g.prs.length;
-  return `<a class="tl5 ptile" href="${g.prs.at(-1).url}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}"><span class="tp"><b class="nm">${g.repo.replace("/", "/<wbr>")}</b></span><span class="us">★ ${g.starsK}</span>
+  return `<a class="tl5 ptile" href="${g.prs.at(-1).url}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}"><span class="tp"><b class="nm">${g.repo.replace(/[/_-]/g, "$&<wbr>")}</b></span><span class="us">★ ${g.starsK}</span>
 <span class="pn"><b>${k}</b><small>${t(k > 1 ? "PRs merged" : "PR merged", "個 PR 已合併")}</small></span><span class="ds">${t(g.didEn, g.didZh)}</span></a>`; };
-const prBlock = `<details class="prh"><summary>${t(`Contributions to other projects · ${mergedCount} merged PRs in ${contributions.length} projects`, `對其他開源專案的貢獻 · ${contributions.length} 個專案，合併 ${mergedCount} 個 PR`)}</summary>
+const prBlock = `<details class="prh"><summary>${t(`Contributions to other projects · ${mergedCount} merged PRs in ${contributions.length} projects`, `對其他開源專案的貢獻 · <span class="nb">${contributions.length} 個專案</span>，<span class="nb">合併 ${mergedCount} 個 PR</span>`)}</summary>
 <div class="stm ptm">${prTiles.rows.map((row) => `<div class="tr" style="--h:${row.h}px">${row.items.map(prTile).join("")}</div>`).join("")}</div>
 <p class="tmn">${t(`Public PR snapshot · ${asOf}. Each tile opens the latest merged PR for that project.`, `公開 PR 快照 · ${asOf}。點選專案可開啟當時最新一筆已合併的 PR。`)}</p></details>`;
 const projects = `<section id="projects"><div class="wrap">
@@ -196,7 +198,7 @@ const cvLabels = { path: t("Path", "經歷"), award: t("Awards", "獎項") };
 const cvLabel = (k) => `<h3 class="so">${cvLabels[k]}</h3>`;
 const cv = `<section id="cv"><div class="wrap">
 <p class="eb">02 · ${t("Experience", "經歷")}</p>
-<div class="sec-h"><div><h2>${t(`Field hydrology first, then ${em("agents")}`, `先跑野外水文，再做${em("代理")}`)}</h2><p class="sub">${t("Isotopes at a reservoir, groundwater on a coast, climate ensembles, then households and floods.", "從水庫的同位素、海岸的地下水、氣候模式系集，到家戶與洪災。")}<span class="jo">${t(" Pick a stop.", "點一站看看。")}</span></p></div></div>
+<div class="sec-h"><div><h2>${t(`Field hydrology first, then ${em("agents")}`, `先跑野外水文，再做${em("代理")}`)}</h2><p class="sub">${t("Isotopes at a reservoir, groundwater on a coast, climate ensembles, then households and floods.", "從水庫的同位素、海岸的地下水、<span class=\"nb\">氣候模式系集</span>，到家戶與洪災。")}<span class="jo">${t(" Pick a stop.", "點一站看看。")}</span></p></div></div>
 <div class="blk sand cv"><div class="cvh">${tabs("cv", Object.entries(cvLabels), zhPage ? "經歷分頁" : "Experience sections")}</div>
 <div data-panel="cv:path" class="on">${cvLabel("path")}${pathPanel}</div>
 <div data-panel="cv:award">${cvLabel("award")}${awards.map((r) => ln(...r)).join("")}</div>
@@ -229,8 +231,8 @@ ${cc("aqua w6 mail", "mailto:" + MAIL, "mail", MAIL, t("Internships, research, o
 ${cc("", GHU, "github", github.label, "@WenyuChiou")}
 ${cc("", LI, "linkedin", linkedin.label, "in/wenyu-chiou")}
 ${cc("w4", SCH, "scholar", scholar.label, t("Papers and citations", "論文與引用"))}
-${cc("w4", orcid.href, "person", orcid.label, "0009-0005-8006-1288")}
-${cc("w4", threads.href, "board", threads.label, "@wenyu_chiou")}
+${cc("w4", threads.href, "threads", threads.label, "@wenyu_chiou")}
+${cc("w4", orcid.href, "orcid", orcid.label, "0009-0005-8006-1288")}
 <div class="blk cc w12">
   <span class="bi">${bi("cv", 28)}</span>
   <div><b>${documents.title} · PDF</b><div class="btns contact-cv">${cvLink("academic")}${cvLink("industry")}</div></div>
