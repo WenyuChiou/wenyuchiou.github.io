@@ -15,7 +15,7 @@ export const ZH_TW = {
     { id: "research", label: "研究", href: "/research/" },
     { id: "publications", label: "著作與發表", href: "/publications/" },
     { id: "about", label: "關於我", href: "/about/" },
-    { id: "hire", label: "招募", href: "/hire/" },
+    { id: "cv", label: "履歷", href: "/about/#documents-title" },
   ],
   labels: {
     menu: "選單",

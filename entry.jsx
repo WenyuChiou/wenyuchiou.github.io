@@ -51,6 +51,11 @@ if (root) {
       window.addEventListener("hashchange", syncBookmark);
     }
 
+    // a link to a place on this same page closes the menu it came from
+    root.querySelector(".primary-nav")?.addEventListener("click", (event) => {
+      if (!event.target.closest("a") || menu?.getAttribute("aria-expanded") !== "true") return;
+      menu.click();
+    });
     menu?.addEventListener("click", () => {
       const open = navigation?.classList.toggle("is-open") || false;
       menu.setAttribute("aria-expanded", String(open));

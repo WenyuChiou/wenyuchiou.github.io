@@ -37,7 +37,7 @@ const EN_META = {
   "article:why-governed-agents-need-validators-before-state-changes": { title: "Why Governed Agents Need Validators Before State Changes — Wenyu Chiou", description: "A practical architecture that treats LLM outputs as proposals and validates, repairs, and audits them before state mutation." },
   "article:from-individual-decisions-to-system-consequences": { title: "From Individual Decisions to System Consequences — Wenyu Chiou", description: "How coupled simulation traces constrained decisions through environmental damage, updated state, and later behavior." },
   hire: {
-    title: "Hire Wenyu Chiou — LLM Evaluation & AI Research Engineer",
+    title: "Wenyu Chiou — LLM Evaluation & AI Research",
     description: "Recruiter brief for Wenyu Chiou: human-grounded LLM evaluation, governed agent systems, behavioral simulation, verified technical fit, availability, resume, and contact.",
   },
   about: {
@@ -57,7 +57,7 @@ const ZH_META = {
   "article:evaluating-llm-agents-against-measured-human-behavior": { title: "以實測人類行為評估 LLM 代理｜邱文昱", description: "說明為何 LLM 行為評估應比較決策結構、群體差異與穩定性，而不只看答案相似度。" },
   "article:why-governed-agents-need-validators-before-state-changes": { title: "為何代理必須在狀態更新前通過驗證｜邱文昱", description: "把 LLM 輸出視為提案，在改變狀態前完成驗證、針對性修正與稽核。" },
   "article:from-individual-decisions-to-system-consequences": { title: "從個別決策到系統後果｜邱文昱", description: "以耦合模擬追蹤受限決策、環境損害、狀態更新與後續行為。" },
-  hire: { title: "招聘邱文昱｜LLM 評估與 AI 研究職位摘要", description: "邱文昱的招聘摘要：以人類行為為基礎的 LLM 評估、受治理代理、行為模擬、可驗證技術能力、可任職時間、履歷與聯絡方式。" },
+  hire: { title: "邱文昱｜LLM 評估與 AI 研究", description: "邱文昱的招聘摘要：以人類行為為基礎的 LLM 評估、受治理代理、行為模擬、可驗證技術能力、可任職時間、履歷與聯絡方式。" },
   about: { title: "關於邱文昱", description: "在理海大學土木與環境工程系做博士研究，主題是人類決策證據、LLM 評估、受治理代理與耦合模擬。" },
 };
 

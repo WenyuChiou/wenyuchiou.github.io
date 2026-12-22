@@ -120,7 +120,7 @@ function SiteHeader({ content, locale, page, basePath }) {
           <ChevronDown className="menu-open-icon" aria-hidden="true" size={16} />
           <ChevronDown className="menu-close-icon" aria-hidden="true" size={16} />
         </button>
-        <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label={locale === "zh-TW" ? "主要導覽" : "Primary"}>
+        <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} onClick={(event) => { if (event.target.closest("a")) setOpen(false); }} aria-label={locale === "zh-TW" ? "主要導覽" : "Primary"}>
           <ul>
             {content.nav.map((item) => {
               const isCurrent = page === item.id || (page.startsWith("case:") && item.id === "work");
@@ -512,7 +512,7 @@ function CaseStudyPage({ content, locale, slug }) {
   </article>;
 }
 
-const FOOTER_LINKS = [["/#cv", "Experience", "經歷"], ["/#activity", "Activity", "動態"], ["/#contact", "Contact", "聯絡"], ["/hire/", "Hire me", "招募"]];
+const FOOTER_LINKS = [["/#cv", "Experience", "經歷"], ["/#activity", "Activity", "動態"], ["/#contact", "Contact", "聯絡"], ["/hire/", "Recruiter brief", "招募摘要"]];
 
 function SiteFooter({ locale }) {
   const zh = locale === "zh-TW";

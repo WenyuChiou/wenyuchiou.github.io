@@ -323,6 +323,24 @@ const auditInternshipLink = async (route) => {
   await page.close();
 };
 
+/* The menu's CV link reaches both files from every page, and never leaves the open menu on top of them. */
+const auditCvLink = async (route, prefix) => {
+  const page = await openPage(route, { width: 390, height: 844, deviceScaleFactor: 1 });
+  try {
+    await page.click(".menu-button");
+    await page.waitForSelector(".primary-nav.is-open", { timeout: 4000 });
+    await page.click('#primary-navigation a[href$="#documents-title"]');
+    await page.waitForFunction((path) => location.pathname === path && location.hash === "#documents-title", { timeout: 8000 }, `${prefix}/about/`);
+    await delay(1500);
+    const state = await page.evaluate(() => ({ open: Boolean(document.querySelector(".primary-nav.is-open")), files: [...document.querySelectorAll(".document-link")].map((link) => { const box = link.getBoundingClientRect(); return box.top > 0 && box.bottom < innerHeight; }) }));
+    if (state.open || state.files.length !== 2 || state.files.includes(false)) failures.push(`${route}: the CV link must show both files with the menu closed (${JSON.stringify(state)})`);
+  } catch (error) {
+    failures.push(`${route}: the CV link failed: ${error.message}`);
+  } finally {
+    await page.close();
+  }
+};
+
 /* Moving down hides the menu and the guide button, moving up brings them back, and the guide never sits on the contact links. */
 const auditStepAside = async (route, width) => {
   const page = await openPage(route, { width, height: 844, deviceScaleFactor: 1 });
@@ -609,9 +627,9 @@ const auditHomepage = async (route, width) => {
   const navigationSelector = narrowMenu ? ".home-menu-panel a" : ".home-nav-links a";
   const primaryLinks = await page.$$eval(navigationSelector, (links) => links.map((link) => {
     const { width, height } = link.getBoundingClientRect();
-    return { path: new URL(link.href).pathname, usable: width >= 44 && height >= 44 };
+    return { path: new URL(link.href).pathname + new URL(link.href).hash, usable: width >= 44 && height >= 44 };
   }));
-  const expectedPaths = ["work", "research", "publications", "about", "hire"].map((part) => route + part + "/");
+  const expectedPaths = ["work/", "research/", "publications/", "about/", "about/#documents-title"].map((part) => route + part);
   if (primaryLinks.map(({ path }) => path).join() !== expectedPaths.join() || primaryLinks.some(({ usable }) => !usable)) {
     failures.push(`${label}: homepage primary destinations are incomplete or undersized`);
   }
@@ -979,6 +997,7 @@ async function auditFullSite() {
   await auditPortfolioNavigator("/zh/work/", "找洪水模型", "/zh/work/floodabm/");
   for (const route of ["/hire/", "/zh/hire/"]) await auditRecruiterBrief(route);
   for (const route of ["/", "/zh/"]) await auditInternshipLink(route);
+  for (const prefix of ["", "/zh"]) for (const path of ["/about/", "/hire/", "/work/"]) await auditCvLink(prefix + path, prefix);
   for (const [route, width] of [["/", 390], ["/", 1440], ["/research/", 390], ["/research/", 1280], ["/zh/hire/", 390], ["/work/floodabm/", 1280]]) await auditStepAside(route, width);
   await auditSemanticNavigator();
   await auditPrimaryNav("/work/floodabm/");

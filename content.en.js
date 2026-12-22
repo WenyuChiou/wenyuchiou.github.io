@@ -15,7 +15,7 @@ export const EN = {
     { id: "research", label: "Research", href: "/research/" },
     { id: "publications", label: "Publications", href: "/publications/" },
     { id: "about", label: "About", href: "/about/" },
-    { id: "hire", label: "Hire me", href: "/hire/" },
+    { id: "cv", label: "CV", href: "/about/#documents-title" },
   ],
   labels: {
     menu: "Menu",
