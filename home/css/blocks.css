@@ -146,6 +146,6 @@
 .research-record li.has-preview{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px 32px}
 .rcard.has-preview .mine{margin-top:28px}
 .rcard .preview img{max-height:560px}
-@media (max-width:1000px){.research-record li.has-preview{grid-template-columns:minmax(0,1fr) 220px;column-gap:20px}}
+@media (max-width:1000px){.rcard .preview img{max-height:360px}.research-record li.has-preview{grid-template-columns:minmax(0,1fr) 220px;column-gap:20px}}
 @media (max-width:640px){.research-record li.has-preview{grid-template-columns:minmax(0,1fr)}.research-record .preview{margin-top:6px}.rcard .preview img{max-height:340px}}
 @media (prefers-reduced-motion:reduce){.preview{transition:none}.preview:hover{transform:none}}

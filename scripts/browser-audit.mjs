@@ -967,7 +967,7 @@ async function auditFullSite() {
   const repoRows = await workRepoPage.evaluate(() => ({ previews: document.querySelectorAll(".repo-row .preview img").length, glyphs: document.querySelectorAll(".repo-glyph").length, rows: document.querySelectorAll(".repo-list > *").length }));
   if (repoRows.previews < PREVIEWED_REPOS || repoRows.glyphs !== repoRows.rows) failures.push(`/work/: every listed tool should show its glyph icon and its preview picture (${JSON.stringify(repoRows)}, expected ${PREVIEWED_REPOS} previews)`);
   /* a preview is lazy, so scroll to each one before asking whether its picture arrived */
-  for (const [route, minimum] of [["/work/", PREVIEWED_REPOS], ["/zh/work/", PREVIEWED_REPOS], ["/publications/", 10], ["/zh/publications/", 10]]) {
+  for (const [route, minimum] of [["/work/", PREVIEWED_REPOS], ["/zh/work/", PREVIEWED_REPOS], ["/publications/", 11], ["/zh/publications/", 11]]) {
     const page = route === "/work/" ? workRepoPage : await openPage(route, { width: 390, height: 844, deviceScaleFactor: 1 });
     const pictures = await page.evaluate(async () => {
       const links = [...document.querySelectorAll("a.preview")];

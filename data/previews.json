@@ -144,5 +144,10 @@
     "src": "/assets/previews/forest-water-energy.webp",
     "width": 800,
     "height": 1132
+  },
+  "https://agupubs.onlinelibrary.wiley.com/doi/pdf/10.1029/2025WR042111": {
+    "src": "/assets/previews/wrr-2026.webp",
+    "width": 800,
+    "height": 1050
   }
 }
