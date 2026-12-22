@@ -165,7 +165,13 @@ for (const page of PAGE_DEFINITIONS) {
 const enKeys = Object.keys(CONTENT.en.caseStudies).sort().join(",");
 const zhKeys = Object.keys(CONTENT["zh-TW"].caseStudies).sort().join(",");
 if (enKeys !== zhKeys) errors.push(`case-study locale mismatch: en=${enKeys}; zh=${zhKeys}`);
-if (CONTENT.en.observatory.stages.length !== 6 || CONTENT["zh-TW"].observatory.stages.length !== 6) errors.push("both locales must have six evidence stages");
+/* older links and redirects point at these six places on the research page, so every one must stay on it */
+for (const file of ["research/index.html", "zh/research/index.html"]) {
+  const html = readFileSync(file, "utf8");
+  for (const id of ["human-evidence", "decision-pathways", "behavioral-simulation", "llm-evaluation", "governance-repair", "external-feedback"]) if (html.split(`id="observatory-stage-${id}"`).length !== 2) errors.push(`${file}: research step ${id} must appear exactly once`);
+}
+const stepIds = (locale) => CONTENT[locale].researchPage.steps.map(({ id }) => id).join();
+if (stepIds("en") !== stepIds("zh-TW")) errors.push("both locales must have the same research steps");
 if (routes.some(({ page }) => page === "articles" || page.startsWith("article:"))) errors.push("withdrawn generated articles must not be indexed");
 for (const file of ["index.html", "zh/index.html"]) {
   const html = readFileSync(file, "utf8");

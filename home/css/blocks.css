@@ -1,7 +1,6 @@
 /* round 5: small type floor, commit bars in the project list, upstream PR block, reservoir commit maps */
 
 /* small type: nothing under 12.5px */
-.eb{font-size:13px}.chip{font-size:13px;height:32px}
 .fig .note,.fig .tabs button b,.legend,.rowh,.hud dt,.mine h4,.cvd>span{font-size:12.5px}
 .fig .cap small,.fig .knobs,.flow li button code,.hud .y,.hud .hint,footer,.rcard .cite,.cc code{font-size:13px}
 .hud .hint{color:var(--mut);line-height:1.5}footer{color:var(--mut)}
@@ -139,10 +138,6 @@
 @media (max-width:480px){.rcard .chip{font-size:12px;padding-inline:11px}}
 
 /* previews: the first page of a paper, poster or deck beside its record */
-.preview{display:block;align-self:start;overflow:hidden;border:1px solid var(--bd);border-radius:14px;background:#fff;transition:transform .25s var(--e),box-shadow .25s var(--e)}
-.preview img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;object-position:top}
-.preview:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgb(43 52 45/.16)}
-.preview:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
 .research-record li.has-preview{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px 32px}
 .rcard.has-preview .mine{margin-top:28px}
 .rcard .preview img{max-height:560px}

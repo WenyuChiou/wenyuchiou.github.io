@@ -10,75 +10,8 @@ import { CV_FILES } from "./documents.js";
 document.documentElement.classList.add("js");
 const root = document.getElementById("root");
 
-function initDisclosureGroup(selector) {
-  const disclosures = [...document.querySelectorAll(selector)];
-  disclosures.forEach((disclosure) => {
-    disclosure.addEventListener("toggle", () => {
-      if (!disclosure.open) return;
-      disclosures.forEach((other) => {
-        if (other !== disclosure && other.open) other.open = false;
-      });
-    });
-  });
-  return disclosures;
-}
-
 function initProgressiveEnhancement() {
-  const workDropdowns = initDisclosureGroup(".work-dropdown");
-  initDisclosureGroup(".flagship-entry");
-
-  const desktopDropdown = window.matchMedia("(min-width: 981px)");
-  workDropdowns.forEach((dropdown) => {
-    const summary = dropdown.querySelector(":scope > summary");
-    const preview = () => {
-      if (!desktopDropdown.matches || dropdown.open) return;
-      dropdown.dataset.preview = "true";
-      dropdown.open = true;
-    };
-    const closePreview = () => {
-      if (dropdown.dataset.preview !== "true") return;
-      delete dropdown.dataset.preview;
-      dropdown.open = false;
-    };
-    dropdown.addEventListener("pointerenter", preview);
-    dropdown.addEventListener("pointerleave", closePreview);
-    dropdown.addEventListener("focusin", preview);
-    dropdown.addEventListener("focusout", (event) => {
-      if (!dropdown.contains(event.relatedTarget)) closePreview();
-    });
-    summary?.addEventListener("click", (event) => {
-      if (dropdown.dataset.preview !== "true") return;
-      event.preventDefault();
-      delete dropdown.dataset.preview;
-      dropdown.open = true;
-    });
-  });
-
-  document.addEventListener("pointerdown", (event) => {
-    workDropdowns.forEach((dropdown) => {
-      if (dropdown.open && !dropdown.contains(event.target)) {
-        delete dropdown.dataset.preview;
-        dropdown.open = false;
-      }
-    });
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    const openDropdown = workDropdowns.find((dropdown) => dropdown.open);
-    if (!openDropdown) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    const summary = openDropdown.querySelector(":scope > summary");
-    summary?.focus();
-    delete openDropdown.dataset.preview;
-    openDropdown.open = false;
-  });
-  workDropdowns.forEach((dropdown) => {
-    dropdown.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => { dropdown.open = false; }));
-  });
-
-  const revealTargets = [...document.querySelectorAll(".section-head, .flagship-entry, .update-item")]
-    .filter((target) => !target.closest(".expertise"));
+  const revealTargets = [...document.querySelectorAll(".section-head")];
   if (!revealTargets.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   revealTargets.forEach((target, index) => {
     target.classList.add("scroll-reveal");
@@ -125,45 +58,10 @@ if (root) {
     });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || menu?.getAttribute("aria-expanded") !== "true") return;
-      if (navigation?.querySelector(".work-dropdown[open]")) return;
       navigation?.classList.remove("is-open");
       menu.setAttribute("aria-expanded", "false");
       menu.setAttribute("aria-label", menu.dataset.openLabel);
       menu.focus();
-    });
-    /* a link to a research stage opens that stage; opening one closes the one above it, so settle after that */
-    const openStage = (hash) => {
-      const stage = /^#observatory-stage-[a-z-]+$/.test(hash) && root.querySelector(hash);
-      if (!stage) return;
-      stage.open = true;
-      const settle = () => stage.open && stage.querySelector("summary").scrollIntoView({ block: "start", behavior: "instant" });
-      requestAnimationFrame(settle);
-      window.setTimeout(settle, 320);
-    };
-    openStage(window.location.hash);
-    root.addEventListener("click", (event) => {
-      const link = event.target.closest('a[href^="#observatory-stage-"]');
-      if (link) window.setTimeout(() => openStage(link.getAttribute("href")));
-    });
-    root.querySelectorAll(".stage").forEach((stage) => {
-      const summary = stage.querySelector("summary");
-      let userRequested = false;
-      summary?.addEventListener("pointerdown", () => { userRequested = true; });
-      summary?.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") userRequested = true;
-      });
-      summary?.addEventListener("keyup", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        window.setTimeout(() => {
-          if (stage.open) summary.scrollIntoView({ block: "start", behavior: "instant" });
-        }, 50);
-      });
-      stage.addEventListener("toggle", () => {
-        const shouldPosition = stage.open && userRequested;
-        userRequested = false;
-        if (!shouldPosition) return;
-        requestAnimationFrame(() => summary?.scrollIntoView({ block: "start", behavior: "instant" }));
-      });
     });
   }
   initProgressiveEnhancement();

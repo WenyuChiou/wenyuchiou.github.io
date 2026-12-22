@@ -55,7 +55,7 @@ for (const [locale, content] of Object.entries(CONTENT)) {
     hero: content.hero,
     expertise: content.expertise,
     flagship: content.flagship,
-    observatory: content.observatory,
+    research: content.researchPage,
   });
   for (const metric of ["937", "52,141", "50 stochastic runs per scenario", "每情境 50 次模擬"]) {
     if (homepageIntroduction.includes(metric)) failures.push(`${locale}: homepage introduction contains research-scale metric: ${metric}`);

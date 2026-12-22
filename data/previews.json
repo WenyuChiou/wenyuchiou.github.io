@@ -117,28 +117,14 @@
     }
   },
   "/work/floodabm/": {
-    "en": {
-      "src": "/assets/previews/case-floodabm.webp",
-      "width": 800,
-      "height": 400
-    },
-    "zh": {
-      "src": "/assets/previews/case-floodabm-zh.webp",
-      "width": 800,
-      "height": 400
-    }
+    "src": "/assets/previews/case-floodabm.webp",
+    "width": 960,
+    "height": 800
   },
   "/work/human-grounded-llm-evaluation/": {
-    "en": {
-      "src": "/assets/previews/case-human-grounded-llm-evaluation.webp",
-      "width": 800,
-      "height": 400
-    },
-    "zh": {
-      "src": "/assets/previews/case-human-grounded-llm-evaluation-zh.webp",
-      "width": 800,
-      "height": 400
-    }
+    "src": "/assets/previews/case-human-grounded-llm-evaluation.webp",
+    "width": 960,
+    "height": 800
   },
   "https://www.twaes.org.tw/ae/htmdata/06704004.pdf": {
     "src": "/assets/previews/forest-water-energy.webp",

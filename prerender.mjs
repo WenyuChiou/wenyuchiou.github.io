@@ -68,14 +68,14 @@ const HOME_HTML = Object.fromEntries(Object.entries(CONTENT).map(([locale, conte
     cvFiles: CV_FILES[locale], documents: content.documents, ...homeData });
   return [locale, extractStyles(home, homeClasses)];
 }));
-const homeCssSource = [...["fonts", "base", "blocks", "tiles"].map((name) => readText(`home/css/${name}.css`)), VALLEY_CSS, readText("home/css/site.css"), styleRules(homeClasses)].join("\n");
+const homeCssSource = [...["fonts", "shared", "base", "blocks", "tiles"].map((name) => readText(`home/css/${name}.css`)), VALLEY_CSS, readText("home/css/site.css"), styleRules(homeClasses)].join("\n");
 const homeCss = (await esbuild.transform(homeCssSource, { loader: "css", minify: true, legalComments: "none" })).code;
 const homeJsSource = ["main", "activity", "path"].map((name) => readText(`home/client/${name}.js`)).join("\n");
 const homeJs = (await esbuild.transform(homeJsSource, { loader: "js", minify: true, target: "es2019", legalComments: "none" })).code;
 mkdirSync(path.join(ROOT, "assets/home"), { recursive: true });
 writeFileSync(path.join(ROOT, "assets/home/home.css"), homeCss);
 writeFileSync(path.join(ROOT, "assets/home/home.js"), homeJs);
-const innerCss = (await esbuild.transform(readText("home/css/inner.css"), { loader: "css", minify: true, legalComments: "none" })).code;
+const innerCss = (await esbuild.transform(readText("home/css/shared.css") + readText("home/css/inner.css"), { loader: "css", minify: true, legalComments: "none" })).code;
 writeFileSync(path.join(ROOT, "assets/home/inner.css"), innerCss);
 globalThis.__HOME_HTML__ = HOME_HTML;
 const HOME_STYLES = [

@@ -102,6 +102,12 @@ const cards = [
   ["publications",papers(),clay,["Publications",["Papers, talks,","and posters"]],["學術成果",["論文、演講","與海報"]]],
   ["about",field(),pine,["About",["Wenyu Chiou"]],["關於我",["邱文昱"]]],
 ];
+/* the same illustrations without words, for the case cards on the work, research and publications pages (data/previews.json) */
+for (const [slug, art] of cards.filter(([slug]) => ["floodabm", "human-grounded-llm-evaluation"].includes(slug))) {
+  const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="800" viewBox="0 20 480 400"><rect y="20" width="480" height="400" fill="#d9e9e4"/>${art}</svg>`;
+  await sharp(Buffer.from(picture)).webp({ quality: 88 }).toFile(fileURLToPath(new URL(`../assets/previews/case-${slug}.webp`, import.meta.url)));
+}
+if (process.argv.includes("--pictures-only")) process.exit(0);
 for (const [slug,art,color,en,tw] of cards) {
   for (const zh of [false,true]) {
     const [label,lines] = zh ? tw : en;

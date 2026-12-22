@@ -114,46 +114,40 @@ const auditCaseControl = async (route, selector, expectedClass, resultSelector) 
   await page.close();
 };
 
-const auditEvidenceStage = async (route) => {
+/* Each step pill must bring its own card into view below the header, by pointer and by keyboard. */
+const auditStepLinks = async (route) => {
   const page = await openPage(route, { width: 1440, height: 1000, deviceScaleFactor: 1 });
-  const initial = await page.evaluate(() => [...document.querySelectorAll(".stage")].map((stage) => stage.open));
-  if (initial.filter(Boolean).length !== 1 || !initial[0]) failures.push(`${route}: evidence chain did not start with exactly the first chapter open`);
-  const secondSummary = await page.$(".stage:nth-child(2) summary");
-  if (!secondSummary) {
-    failures.push(`${route}: second evidence-stage disclosure was not found`);
-    await page.close();
-    return;
+  const hashes = await page.$$eval(".step-nav a", (links) => links.map((link) => link.getAttribute("href")));
+  const steps = await page.$$eval(".step", (items) => items.map((item) => `#${item.id}`));
+  if (steps.length < 5 || hashes.join() !== steps.join()) failures.push(`${route}: step links do not match the research steps (${hashes.join(", ")})`);
+  for (const [index, hash] of hashes.entries()) {
+    if (index % 2) {
+      await page.focus(`.step-nav a[href="${hash}"]`);
+      await page.keyboard.press("Enter");
+    } else await page.click(`.step-nav a[href="${hash}"]`);
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const state = await page.evaluate((target) => {
+      const card = document.querySelector(target);
+      return { top: Math.round(card.getBoundingClientRect().top), header: Math.round(document.querySelector(".site-header").getBoundingClientRect().bottom), title: card.querySelector("h2").getBoundingClientRect().height > 0 };
+    }, hash);
+    if (!state.title || state.top < state.header - 24 || state.top > 240) failures.push(`${route}: a step link did not show ${hash} below the header (${JSON.stringify(state)})`);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   }
-  await secondSummary.focus();
-  await page.keyboard.press("Enter");
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  const state = await page.evaluate(() => {
-    const stages = [...document.querySelectorAll(".stage")];
-    const second = stages[1]?.getBoundingClientRect();
-    const header = document.querySelector(".site-header")?.getBoundingClientRect();
-    return { open: stages.map((stage) => stage.open), secondTop: second?.top, headerBottom: header?.bottom };
-  });
-  if (state.open.filter(Boolean).length !== 1 || !state.open[1] || state.open[0]) failures.push(`${route}: evidence-stage switch did not leave exactly the second chapter open`);
-  if (state.secondTop == null || state.headerBottom == null || state.secondTop < state.headerBottom || state.secondTop > state.headerBottom + 120) failures.push(`${route}: opened evidence chapter did not settle below the sticky header (${Math.round(state.secondTop)}px vs ${Math.round(state.headerBottom)}px)`);
   await page.close();
 };
 
-/* A link to a stage, from another page or from the cards above, must open it below the header. */
+/* Links saved from the earlier page, and links from other pages, must still land on the right step. */
 const auditStageLinks = async (route) => {
-  const page = await openPage(`${route}#observatory-stage-governance-repair`, { width: 1440, height: 1000, deviceScaleFactor: 1 });
-  const read = (id) => page.evaluate((stageId) => {
-    const stage = document.getElementById(stageId);
-    return { open: stage.open, others: document.querySelectorAll(".stage[open]").length, top: Math.round(stage.getBoundingClientRect().top) };
-  }, `observatory-stage-${id}`);
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  const arrived = await read("governance-repair");
-  await page.evaluate(() => document.querySelector('.research-map a[href="#observatory-stage-llm-evaluation"]').click());
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  const clicked = await read("llm-evaluation");
-  for (const [how, state] of Object.entries({ arrived, clicked })) {
-    if (!state.open || state.others !== 1 || state.top < 40 || state.top > 240) failures.push(`${route}: a link to a research stage did not open it in view (${how}: ${JSON.stringify(state)})`);
+  for (const id of ["human-evidence", "decision-pathways", "llm-evaluation", "governance-repair", "behavioral-simulation", "external-feedback"]) {
+    const page = await openPage(`${route}#observatory-stage-${id}`, { width: 1440, height: 1000, deviceScaleFactor: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const state = await page.evaluate((target) => {
+      const card = document.getElementById(target)?.closest(".step");
+      return card && { top: Math.round(card.getBoundingClientRect().top), height: Math.round(card.getBoundingClientRect().height) };
+    }, `observatory-stage-${id}`);
+    if (!state || !state.height || state.top < 40 || state.top > 240) failures.push(`${route}: a link to a research stage did not show it (${id}: ${JSON.stringify(state)})`);
+    await page.close();
   }
-  await page.close();
 };
 
 /* Every research topic on the homepage must lead to its own visible record. */
@@ -199,52 +193,33 @@ const auditMobileMenu = async (route) => {
   await page.close();
 };
 
-const auditWorkDropdown = async (route) => {
+/* The header must be the same four plain links on every page, on desktop, in the phone menu, and by keyboard. */
+const auditPrimaryNav = async (route) => {
+  const home = await openPage(route.startsWith("/zh/") ? "/zh/" : "/", { width: 1440, height: 1000, deviceScaleFactor: 1 });
+  const read = (page) => page.$$eval("#primary-navigation a", (links) => links.map((link) => {
+    const box = link.getBoundingClientRect();
+    return { text: link.textContent.trim(), href: link.getAttribute("href"), visible: box.width > 0 && box.height > 0 && getComputedStyle(link).visibility !== "hidden" };
+  }));
+  const expected = await read(home);
+  await home.close();
+  const same = (links) => JSON.stringify(links.map(({ text, href }) => [text, href])) === JSON.stringify(expected.map(({ text, href }) => [text, href]));
   const desktop = await openPage(route, { width: 1440, height: 1000, deviceScaleFactor: 1 });
-  await desktop.hover(".work-dropdown > summary");
-  const hoverState = await desktop.$eval(".work-dropdown", (details) => ({ open: details.open, visible: getComputedStyle(details.querySelector(".work-dropdown-panel")).display !== "none" }));
-  if (!hoverState.open || !hoverState.visible) failures.push(`${route}: Work dropdown did not open semantically on desktop hover`);
-  await desktop.keyboard.press("Escape");
-  const hoverEscaped = await desktop.$eval(".work-dropdown", (details) => ({ open: details.open, focused: document.activeElement === details.querySelector("summary") }));
-  if (hoverEscaped.open || !hoverEscaped.focused) failures.push(`${route}: Escape did not close an unpinned Work hover preview`);
-  await desktop.hover("main");
+  const links = await read(desktop);
+  if (links.length !== 4 || !same(links) || links.some((link) => !link.visible)) failures.push(`${route}: header links differ from the homepage (${JSON.stringify(links)})`);
+  if (await desktop.$("#primary-navigation details, #primary-navigation button")) failures.push(`${route}: header has a nested menu`);
   await desktop.focus(".brand");
-  await desktop.focus(".work-dropdown > summary");
   await desktop.keyboard.press("Tab");
-  await desktop.keyboard.press("Escape");
-  const focusedEscaped = await desktop.$eval(".work-dropdown", (details) => ({ open: details.open, focused: document.activeElement === details.querySelector("summary") }));
-  if (focusedEscaped.open || !focusedEscaped.focused) failures.push(`${route}: Escape did not close a Work preview from an inner link`);
-  await desktop.click(".work-dropdown > summary");
-  await new Promise((resolve) => setTimeout(resolve, 60));
-  const clickedOpen = await desktop.$eval(".work-dropdown", (details) => ({ open: details.open, preview: details.hasAttribute("data-preview"), explicitAria: details.querySelector("summary")?.hasAttribute("aria-expanded") }));
-  if (!clickedOpen.open || clickedOpen.preview || clickedOpen.explicitAria) failures.push(`${route}: Work dropdown click did not pin its native expanded state`);
-  await desktop.keyboard.press("Escape");
-  const escaped = await desktop.$eval(".work-dropdown", (details) => ({ open: details.open, focused: document.activeElement === details.querySelector("summary") }));
-  if (escaped.open || !escaped.focused) failures.push(`${route}: Escape did not close Work dropdown and restore focus`);
-  await desktop.click(".work-dropdown > summary");
-  await desktop.$eval("main", (main) => main.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
-  if (await desktop.$eval(".work-dropdown", (details) => details.open)) failures.push(`${route}: outside pointer interaction did not close Work dropdown`);
+  if (!await desktop.evaluate(() => document.activeElement === document.querySelector("#primary-navigation a"))) failures.push(`${route}: first header link is not next in keyboard order`);
   await desktop.close();
 
   const mobile = await openPage(route);
-  await mobile.click(".menu-button");
-  await mobile.focus(".work-dropdown > summary");
-  await mobile.keyboard.press("Space");
+  await mobile.focus(".menu-button");
+  await mobile.keyboard.press("Enter");
   await new Promise((resolve) => setTimeout(resolve, 60));
+  const menu = await read(mobile);
+  if (!same(menu) || menu.some((link) => !link.visible)) failures.push(`${route}: phone menu links are incomplete (${JSON.stringify(menu)})`);
   await mobile.keyboard.press("Tab");
-  const mobileState = await mobile.$eval(".work-dropdown", (details) => ({
-    open: details.open,
-    explicitAria: details.querySelector("summary")?.hasAttribute("aria-expanded"),
-    firstLinkFocused: document.activeElement === details.querySelector(".work-dropdown-all"),
-  }));
-  if (!mobileState.open || mobileState.explicitAria || !mobileState.firstLinkFocused) failures.push(`${route}: mobile Work disclosure is not keyboard-operable`);
-  await mobile.keyboard.press("Escape");
-  const mobileClosed = await mobile.$eval(".work-dropdown", (details) => ({
-    open: details.open,
-    summaryFocused: document.activeElement === details.querySelector("summary"),
-    navOpen: document.querySelector("#primary-navigation")?.classList.contains("is-open"),
-  }));
-  if (mobileClosed.open || !mobileClosed.summaryFocused || !mobileClosed.navOpen) failures.push(`${route}: mobile Escape did not close only the nested Work disclosure`);
+  if (!await mobile.evaluate(() => document.activeElement === document.querySelector("#primary-navigation a"))) failures.push(`${route}: phone menu is not keyboard-operable`);
   await mobile.close();
 };
 
@@ -940,7 +915,7 @@ async function auditFullSite() {
   }
 
   for (const route of ["/work/", "/zh/work/"]) {
-    await auditWorkDropdown(route);
+    await auditPrimaryNav(route);
     const page = await openPage(route);
     if (!await page.$('.flagship-record.case-simulation .flagship-links a[href="https://github.com/WenyuChiou/FLOODABM"]')) {
       failures.push(`${route}: the FLOODABM card lacks a direct GitHub link`);
@@ -956,7 +931,7 @@ async function auditFullSite() {
   for (const prefix of ["", "/zh"]) for (const slug of ["human-grounded-llm-evaluation", "floodabm"]) {
     await auditWebMcp(`${prefix}/work/${slug}/`, 4);
   }
-  for (const route of ["/research/", "/zh/research/"]) await auditEvidenceStage(route);
+  for (const route of ["/research/", "/zh/research/"]) await auditStepLinks(route);
   for (const route of ["/research/", "/zh/research/"]) await auditStageLinks(route);
   for (const route of ["/", "/zh/"]) await auditTopicLinks(route);
   await auditPortfolioNavigator("/work/", "agent governance constraints", "/research/");
@@ -964,7 +939,7 @@ async function auditFullSite() {
   await auditRecruiterFitExplorer("/hire/", "agent-systems", "Build validators and audit traces for agent actions. Operate a production Kubernetes platform.", "/research/");
   await auditRecruiterFitExplorer("/zh/hire/", "ai-science", "建立水文與社會水文模型。管理正式環境 Kubernetes 平台。", "/zh/work/floodabm/");
   await auditSemanticNavigator();
-  await auditWorkDropdown("/work/floodabm/");
+  await auditPrimaryNav("/work/floodabm/");
 
   const workRepoPage = await openPage("/work/", { width: 390, height: 844, deviceScaleFactor: 1 });
   const repoRows = await workRepoPage.evaluate(() => ({ previews: document.querySelectorAll(".repo-row .preview img").length, glyphs: document.querySelectorAll(".repo-glyph").length, rows: document.querySelectorAll(".repo-list > *").length }));
@@ -1004,7 +979,7 @@ async function auditFullSite() {
       link.href !== expectedActions[index] || !link.name || link.width < 44 || link.height < 44 || link.top < 0 || link.bottom > link.viewportHeight)) {
       failures.push(`${route}: homepage actions must be labeled, tappable, and within the first mobile viewport: ${JSON.stringify(mobileActions)}`);
     }
-    const removed = await page.evaluate(() => [".hero-media", ".hero-social-link", ".flagship", ".repo-preview", ".curated-note", "[data-provenance-island]", ".theme-button", ".menu-button", ".work-dropdown", ".navigator-launch", ".article-preview-list", ".article-byline"].filter((selector) => document.querySelector(selector)));
+    const removed = await page.evaluate(() => [".hero-media", ".hero-social-link", ".flagship", ".repo-preview", ".curated-note", "[data-provenance-island]", ".theme-button", ".menu-button", ".navigator-launch", ".article-preview-list", ".article-byline"].filter((selector) => document.querySelector(selector)));
     if (removed.length) failures.push(`${route}: retired homepage elements are still present: ${removed.join(", ")}`);
     await page.close();
   }
@@ -1067,12 +1042,12 @@ async function auditFullSite() {
     await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
     await page.setJavaScriptEnabled(false);
     const response = await page.goto(`http://127.0.0.1:${port}${route}`, { waitUntil: "load" });
-    const staticState = await page.evaluate(() => { const floatingNavigator = document.querySelector(".portfolio-navigator"); const fitExplorer = document.querySelector("[data-recruiter-fit-explorer]"); const fitForm = fitExplorer?.querySelector("[data-fit-form]"); const fitNoScript = fitExplorer?.querySelector(".fit-noscript"); return { h1: document.querySelector("h1")?.textContent?.trim(), stages: document.querySelectorAll(".stage").length, provenanceStages: document.querySelectorAll(".pw-stages>li").length, visibleProvenance: [...document.querySelectorAll(".pw-static-flow section:first-of-type li>p")].filter((item) => getComputedStyle(item).display !== "none").length, artifacts: document.querySelectorAll(".interactive-artifact").length, links: document.querySelectorAll("a[href]").length, recruiterSections: document.querySelectorAll(".hire-page .section").length, fitExplorerVisible: fitExplorer ? getComputedStyle(fitExplorer).display !== "none" : false, fitFormVisible: fitForm ? getComputedStyle(fitForm).display !== "none" : false, fitNoScriptVisible: fitNoScript ? getComputedStyle(fitNoScript).display !== "none" : false, explicitDisclosureAria: document.querySelectorAll("details > summary[aria-expanded]").length, navigatorVisible: floatingNavigator ? getComputedStyle(floatingNavigator).display !== "none" : false }; });
+    const staticState = await page.evaluate(() => { const floatingNavigator = document.querySelector(".portfolio-navigator"); const fitExplorer = document.querySelector("[data-recruiter-fit-explorer]"); const fitForm = fitExplorer?.querySelector("[data-fit-form]"); const fitNoScript = fitExplorer?.querySelector(".fit-noscript"); return { h1: document.querySelector("h1")?.textContent?.trim(), steps: document.querySelectorAll(".step h2").length, provenanceStages: document.querySelectorAll(".pw-stages>li").length, visibleProvenance: [...document.querySelectorAll(".pw-static-flow section:first-of-type li>p")].filter((item) => getComputedStyle(item).display !== "none").length, artifacts: document.querySelectorAll(".interactive-artifact").length, links: document.querySelectorAll("a[href]").length, recruiterSections: document.querySelectorAll(".hire-page .section").length, fitExplorerVisible: fitExplorer ? getComputedStyle(fitExplorer).display !== "none" : false, fitFormVisible: fitForm ? getComputedStyle(fitForm).display !== "none" : false, fitNoScriptVisible: fitNoScript ? getComputedStyle(fitNoScript).display !== "none" : false, explicitDisclosureAria: document.querySelectorAll("details > summary[aria-expanded]").length, navigatorVisible: floatingNavigator ? getComputedStyle(floatingNavigator).display !== "none" : false }; });
     const pageType = SEO.routes[route].page;
-    if (!response || response.status() !== 200 || !staticState.h1 || staticState.links < 5 || staticState.explicitDisclosureAria !== 0 || staticState.navigatorVisible || (pageType.startsWith("case:") && staticState.artifacts !== 1) || (pageType === "hire" && (staticState.recruiterSections !== 5 || !staticState.fitExplorerVisible || staticState.fitFormVisible || !staticState.fitNoScriptVisible))) failures.push(`${route}: no-JavaScript fallback incomplete`);
+    if (!response || response.status() !== 200 || !staticState.h1 || staticState.links < 5 || staticState.explicitDisclosureAria !== 0 || staticState.navigatorVisible || (pageType.startsWith("case:") && staticState.artifacts !== 1) || (pageType === "research" && staticState.steps < 5) || (pageType === "hire" && (staticState.recruiterSections !== 5 || !staticState.fitExplorerVisible || staticState.fitFormVisible || !staticState.fitNoScriptVisible))) failures.push(`${route}: no-JavaScript fallback incomplete`);
     if (pageType !== "home") {
-      await page.click(".work-dropdown > summary");
-      if (!(await page.$eval(".work-dropdown", (details) => details.open))) failures.push(`${route}: no-JavaScript Work disclosure did not open natively`);
+      const navLinks = await page.$$eval("#primary-navigation a", (links) => links.filter((link) => link.getBoundingClientRect().height > 0).length);
+      if (navLinks !== 4) failures.push(`${route}: header links are not all visible without JavaScript (${navLinks})`);
     }
     await page.close();
   }

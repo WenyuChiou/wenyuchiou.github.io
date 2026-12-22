@@ -5,26 +5,16 @@ import {
   AlertTriangle,
   ArrowRight,
   ArrowUpRight,
-  BookOpenText,
   Check,
   Compass,
   ChevronDown,
   ChevronRight,
-  Download,
   Droplets,
-  FileText,
-  GitCompareArrows,
-  Github,
-  House,
-  Linkedin,
-  Mail,
-  Presentation,
   RotateCcw,
   Search,
   ShieldCheck,
   Sparkles,
   Users,
-  Waves,
   X,
 } from "lucide-react";
 import { CONTENT, counterpartPath, localizedPath } from "./content.js";
@@ -33,19 +23,25 @@ import { FIT_ROLE_PRESETS } from "./fit-data.js";
 import { ProvenanceIsland } from "./features/provenance/island.jsx";
 import workLinks from "./work-links.cjs";
 import experienceData from "./home/experience.cjs";
+import siteIcons from "./home/icons.cjs";
 
 const { workLinkKind, isLocalPdf, pdfOutline, previewOf, recordPreview } = workLinks;
+const { IC, BRAND } = siteIcons;
 const isExternal = (href) => /^(https?:)?\/\//.test(href);
 const lp = (href, locale) => (href.startsWith("/assets/") ? href : href.startsWith("/") ? localizedPath(href, locale) : href);
-const CASE_ROLE_LABELS = {
-  en: { evaluation: "Evaluation", governance: "Governance", simulation: "Simulation" },
-  "zh-TW": { evaluation: "評估", governance: "治理", simulation: "模擬" },
-};
-const ROLE_ICONS = { respondent: Users, household: House, llm: GitCompareArrows, research: BookOpenText };
-const CASE_ROLES = {
-  "human-grounded-llm-evaluation": { role: "evaluation", Icon: GitCompareArrows },
-  floodabm: { role: "simulation", Icon: Waves },
-};
+const CASE_ROLES = { "human-grounded-llm-evaluation": "evaluation", floodabm: "simulation" };
+const TINTS = ["sage", "peach", "iris"];
+
+/* "*word*" in a headline marks its accented word, as on the homepage */
+const Rich = ({ text }) => text.split("*").map((part, index) => (index % 2 ? <em className="em" key={index}>{part}</em> : part));
+const Arr = () => <span className="arr" aria-hidden="true">↗</span>;
+
+/* The homepage's icons: line icons and brand marks from home/icons.cjs. */
+function Ico({ name, size = 22 }) {
+  const brand = BRAND[name];
+  if (brand) return <svg className="ic bm" viewBox={`0 0 ${brand[0]} ${brand[0]}`} width={size} height={size} aria-hidden="true"><path d={brand[1]} /></svg>;
+  return <svg className="ic" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: IC[name] }} />;
+}
 
 function SmartLink({ href, locale, children, className, download = false, title, provenanceCase = false }) {
   const resolved = lp(href, locale);
@@ -57,12 +53,13 @@ function SmartLink({ href, locale, children, className, download = false, title,
   );
 }
 
-function WorkResourceLink({ link, locale, workTitle }) {
+/* A PDF or a repository is a round icon, anything else a labelled button: the homepage's resourceLink(). */
+function WorkResourceLink({ link, locale, workTitle, primary = false }) {
   const kind = workLinkKind(link);
   if (kind === "pdf" || kind === "github") {
     return (
-      <SmartLink className="icon-button resource-icon" href={link.href} locale={locale} title={link.label} download={isLocalPdf(link.href)}>
-        {kind === "github" ? <Github aria-hidden="true" size={20} /> : (
+      <SmartLink className={`btn icon-action resource-icon${primary ? " pri" : ""}`} href={link.href} locale={locale} title={link.label} download={isLocalPdf(link.href)}>
+        {kind === "github" ? <Ico name="github" size={20} /> : (
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d={pdfOutline} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
             <text x="12" y="16" textAnchor="middle" fill="currentColor" fontSize="5.8" fontWeight="750">PDF</text>
@@ -72,10 +69,9 @@ function WorkResourceLink({ link, locale, workTitle }) {
       </SmartLink>
     );
   }
-  const Icon = kind === "slides" ? Presentation : ArrowUpRight;
   return (
-    <SmartLink className="text-link" href={link.href} locale={locale}>
-      {link.label}<Icon aria-hidden="true" size={16} />
+    <SmartLink className={primary ? "btn pri" : "btn"} href={link.href} locale={locale}>
+      {kind === "slides" ? <Ico name="board" size={18} /> : null}{link.label}{kind === "slides" ? null : <Arr />}{workTitle ? <span className="sr-only">: {workTitle}</span> : null}
     </SmartLink>
   );
 }
@@ -92,19 +88,12 @@ function Preview({ preview, href, isPdf = false, title, locale }) {
   );
 }
 
-function SectionHead({ eyebrow, title, intro, action, locale, id }) {
+function SectionHead({ eyebrow, title, intro, id }) {
   return (
     <header className="section-head">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2 id={id}>{title}</h2>
-        {intro ? <p className="section-intro">{intro}</p> : null}
-      </div>
-      {action ? (
-        <SmartLink className="text-link section-action" href={action.href} locale={locale}>
-          {action.label}<ArrowUpRight aria-hidden="true" size={16} />
-        </SmartLink>
-      ) : null}
+      {eyebrow ? <p className="eb">{eyebrow}</p> : null}
+      <h2 id={id}><Rich text={title} /></h2>
+      {intro ? <p className="section-intro">{intro}</p> : null}
     </header>
   );
 }
@@ -116,7 +105,6 @@ function SiteHeader({ content, locale, page, basePath }) {
     if (!open) return undefined;
     const closeOnEscape = (event) => {
       if (event.key !== "Escape") return;
-      if (document.querySelector(".work-dropdown[open]")) return;
       if (document.querySelector(".navigator-dialog[open]")) return;
       setOpen(false);
       menuRef.current?.focus();
@@ -143,27 +131,7 @@ function SiteHeader({ content, locale, page, basePath }) {
           <ul>
             {content.nav.map((item) => {
               const isCurrent = page === item.id || (page.startsWith("case:") && item.id === "work");
-              if (item.id !== "work") return <li key={item.id}><a href={localizedPath(item.href, locale)} aria-current={isCurrent ? "page" : undefined}>{item.label}</a></li>;
-              return (
-                <li className="work-dropdown-item" key={item.id}>
-                  <details className="work-dropdown" data-work-dropdown>
-                    <summary aria-current={isCurrent ? "page" : undefined}>
-                      <span>{item.label}</span><ChevronDown className="work-dropdown-chevron" aria-hidden="true" size={16} />
-                    </summary>
-                    <div className="work-dropdown-panel">
-                      <SmartLink className="work-dropdown-all" href={item.href} locale={locale}>
-                        <span>{content.labels.allWork}</span><ArrowUpRight aria-hidden="true" size={15} />
-                      </SmartLink>
-                      {content.flagship.items.map((project) => (
-                        <SmartLink className="work-dropdown-project" href={project.href} locale={locale} key={project.slug}>
-                          <span className="work-dropdown-index">{project.index}</span>
-                          <span><strong>{project.title}</strong><small>{project.line}</small></span>
-                        </SmartLink>
-                      ))}
-                    </div>
-                  </details>
-                </li>
-              );
+              return <li key={item.id}><a href={localizedPath(item.href, locale)} aria-current={isCurrent ? "page" : undefined}>{item.label}</a></li>;
             })}
           </ul>
         </nav>
@@ -175,130 +143,98 @@ function SiteHeader({ content, locale, page, basePath }) {
   );
 }
 
-function Observatory({ content, locale }) {
-  const O = content.observatory;
+/* What happens to a proposed action, drawn as the check itself: rules in the middle, three ways out. */
+function GateFigure({ gate }) {
   return (
-    <section id="observatory" className="section observatory" aria-labelledby="observatory-title">
-      <div className="wrap">
-        <SectionHead eyebrow={O.eyebrow} title={O.title} intro={O.intro} id="observatory-title" />
-        <p className="interaction-hint">{O.hint}</p>
-        <div className="stage-chain">
-          {O.stages.map((stage, index) => (
-            <details className="stage" id={`observatory-stage-${stage.id}`} name="observatory-stages" key={stage.id} open={index === 0}>
-              <summary><span className="stage-number">{stage.number}</span><span className="stage-title">{stage.title}</span><ChevronRight className="stage-chevron" aria-hidden="true" size={18} /></summary>
-              <div className="stage-body">
-                <p className="stage-question">{stage.question}</p>
-                <dl className="stage-evidence">
-                  <div><dt>{O.fields.input}</dt><dd>{stage.input}</dd></div><div><dt>{O.fields.method}</dt><dd>{stage.method}</dd></div><div><dt>{O.fields.output}</dt><dd>{stage.output}</dd></div><div className="stage-risk"><dt>{O.fields.risk}</dt><dd>{stage.risk}</dd></div>
-                </dl>
-                <div className="stage-relevance"><span>{O.fields.teams}</span><p>{stage.relevance}</p></div>
-                {stage.caseStudy && <SmartLink className="text-link" href={stage.caseStudy} locale={locale}>{content.labels.details}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink>}
-              </div>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className="gate">
+      <p className="gate-box"><Ico name="robot" size={30} />{gate.from}</p>
+      <span className="gate-line" aria-hidden="true" />
+      <p className="gate-box gate-rules"><Ico name="gate" size={30} />{gate.rules}</p>
+      <span className="gate-line" aria-hidden="true" />
+      <ul>{["pass", "repair", "stop"].map((way) => <li className={`gate-${way}`} key={way}>{gate[way]}</li>)}</ul>
+    </div>
   );
 }
 
-function RolesLegend({ content }) {
-  const R = content.editorial.roles;
+const STEP_LOOK = { "human-evidence": ["sand", "human"], "llm-evaluation": ["iris", "robot"], "governance-repair": ["peach", "gate"], "behavioral-simulation": ["sage", "env"], "external-feedback": ["sun", "map"] };
+
+function ResearchStep({ step, number, locale }) {
+  const preview = recordPreview(step.links, locale);
+  const title = step.question.replaceAll("*", "");
   return (
-    <details className="roles-legend">
-      <summary className="roles-title">{R.title}</summary>
-      <dl className="roles-grid">
-        {R.items.map((item) => {
-          const Icon = ROLE_ICONS[item.id] || Users;
-          return (
-            <div className="role-item" key={item.id} data-color-role={item.colorRole}>
-              <dt><span className="role-mark" aria-hidden="true"><Icon size={18} /></span><strong>{item.name}</strong></dt>
-              <dd>{item.text}</dd>
-            </div>
-          );
-        })}
-      </dl>
-      <p className="roles-note">{R.note}</p>
-    </details>
+    <article className={`blk rcard step tint-${STEP_LOOK[step.id][0]}`} id={`observatory-stage-${step.id}`}>
+      {step.also?.map((id) => <span className="anchor" id={`observatory-stage-${id}`} key={id} />)}
+      <div>
+        <p className="step-label"><Ico name={STEP_LOOK[step.id][1]} size={26} />{number} · {step.label}</p>
+        <h2><Rich text={step.question} /></h2>
+        <p className="what">{step.answer}</p>
+        <ul className="chips">{step.methods.map((method) => <li className="chip" key={method}>{method}</li>)}</ul>
+        {step.links.length ? <div className="btns">{step.links.map((link, index) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={title} primary={!index} />)}</div> : null}
+      </div>
+      {step.gate ? <GateFigure gate={step.gate} /> : preview ? <Preview preview={preview} href={preview.href} isPdf={preview.isPdf} title={title} locale={locale} /> : null}
+    </article>
   );
 }
+
 
 function FlagshipCards({ content, locale }) {
   const F = content.flagship;
-  const E = content.editorial;
   return (
     <section id="selected-work" className="section flagship" aria-labelledby="flagship-title"><div className="wrap">
-      <h2 id="flagship-title">{F.title}</h2>
-      <div className="flagship-list">{F.items.map((item) => {
-        const { role, Icon } = CASE_ROLES[item.slug];
-        const source = content.evidenceSlices[item.slug]?.sources?.[0];
-        const repository = content.caseStudies[item.slug]?.links.find((link) => link.href.startsWith("https://github.com/"));
+      <SectionHead eyebrow={`01 · ${content.workPage.researchEyebrow}`} title={F.title} id="flagship-title" />
+      <div className="leaf tint-leaf">{F.items.map((item) => {
         const preview = previewOf(item.href, locale);
         return (
-        <article className={`flagship-record case-${role}${preview ? " has-preview" : ""}`} key={item.slug}>
-          <header className="flagship-head">
-            <span className="flagship-meta">{item.index}</span>
-            <h3>{item.title}</h3>
-            <span className="flagship-signal"><Icon aria-hidden="true" size={18} /><span>{CASE_ROLE_LABELS[locale]?.[role] || role}</span></span>
-          </header>
-          <dl className="flagship-facts">
-            <div><dt>{E.whyLabel}</dt><dd>{item.line}</dd></div>
-            <div><dt>{E.contributionShortLabel}</dt><dd>{item.outcome}</dd></div>
-          </dl>
-          <p className="flagship-links">
-            <SmartLink className="text-link flagship-case-link" href={item.href} locale={locale}>{content.labels.details}<ArrowUpRight aria-hidden="true" size={16} /><span className="sr-only">: {item.title}</span></SmartLink>
-            {repository ? <WorkResourceLink link={repository} locale={locale} workTitle={item.title} /> : null}
-            {source ? <span className="flagship-source"><span>{E.sourceLabel}</span><WorkResourceLink link={source} locale={locale} workTitle={item.title} /></span> : null}
-          </p>
-          <details className={`flagship-entry case-${role}`} name="selected-work-projects">
-            <summary className="flagship-trigger"><span>{E.expandLabel}</span><ChevronDown className="flagship-chevron" aria-hidden="true" size={18} /></summary>
-            <div className="flagship-panel">
-              <p>{item.role}</p><dl className="flagship-detail"><div><dt>{E.methodLabel}</dt><dd>{item.practice.join(" · ")}</dd></div><div><dt>{E.limitsLabel}</dt><dd>{E.limits[item.slug]}</dd></div></dl>
+        <article className={`blk rcard flagship-record case-${CASE_ROLES[item.slug]}`} key={item.slug}>
+          <div>
+            <p className="chip">{item.title}</p>
+            <h3>{item.line}</h3>
+            <p className="what">{item.outcome}</p>
+            <div className="btns flagship-links">
+              <SmartLink className="btn pri" href={item.href} locale={locale}>{F.readCase}<Arr /><span className="sr-only">: {item.title}</span></SmartLink>
+              {item.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={item.title} />)}
             </div>
-          </details>
+          </div>
           {preview ? <Preview preview={preview} href={item.href} title={item.title} locale={locale} /> : null}
         </article>
       );})}</div>
-      <div className="section-tail"><SmartLink className="text-link" href="/#household-spending" locale={locale}>{F.harnessLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink></div>
+      <p className="more"><SmartLink className="btn" href="/#household-spending" locale={locale}>{F.moreCase}<Arr /></SmartLink></p>
     </div></section>
   );
 }
 
-function formatCount(value, locale) {
-  if (value < 1000) return String(value);
-  return `${Math.floor(value / 100) / 10}K`;
+
+/* every tracked repository, most starred first; the ones without written copy use their GitHub description */
+function listedTools(content) {
+  const written = content.openSource.repos;
+  const starsOf = (repo) => githubRepositories[repo.key]?.stars ?? 0;
+  const discovered = Object.entries(githubRepositories).filter(([key, repo]) => repo.discovered && !written.some((item) => item.key === key)).map(([key, repo]) => ({ key, name: key, href: repo.url, desc: repo.description, descLang: "en" }));
+  return [...written, ...discovered].toSorted((left, right) => starsOf(right) - starsOf(left));
 }
+
+const TOOL_ICONS = { "awesome-agentic-ai-zh": "map", "agent-board": "board", "agent-collab-skills": "robot", "codex-delegate": "robot", "zotero-skills": "paper" };
 
 function OpenSource({ content, locale }) {
   const O = content.openSource;
-  const F = O.fieldLabels;
-  const starsOf = (repo) => githubRepositories[repo.key]?.stars ?? 0;
-  const discovered = Object.entries(githubRepositories).filter(([key, repo]) => repo.discovered && !O.repos.some((item) => item.key === key)).map(([key, repo]) => ({ key, name: key, href: repo.url, desc: repo.description, descLang: "en" }));
-  const repos = [...O.repos, ...discovered].toSorted((left, right) => starsOf(right) - starsOf(left));
   return (
     <section id="open-source" className="section open-source" aria-labelledby="oss-title"><div className="wrap">
-      <SectionHead eyebrow={O.eyebrow} title={O.title} intro={O.intro} id="oss-title" />
+      <SectionHead eyebrow={`02 · ${O.eyebrow}`} title={O.title} id="oss-title" />
       <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubCheckedAt}>{githubCheckedAt.slice(0, 10)}</time></p>
-      <div className="repo-list">{repos.map((repo) => {
+      <div className="repo-list">{listedTools(content).map((repo, index) => {
         const stats = githubRepositories[repo.key];
         const preview = previewOf(repo.key, locale);
+        const start = repo.start && repo.start.href !== repo.href ? repo.start : null;
         return (
-          <article className={`repo-row${preview ? " has-preview" : ""}`} key={repo.key} id={`tool-${repo.key}`} data-repo-key={repo.key}>
-            <h3><Github className="repo-glyph" aria-hidden="true" size={18} /><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
+          <article className={`blk repo-row tint-${index ? TINTS[(index - 1) % TINTS.length] : "sun"}`} key={repo.key} id={`tool-${repo.key}`} data-repo-key={repo.key}>
             <div className="repo-main">
+              <h3><span className="repo-glyph"><Ico name={TOOL_ICONS[repo.key] ?? "book"} size={26} /></span>{repo.name}</h3>
               <p className="repo-desc" lang={repo.descLang}>{repo.desc}</p>
-              <div className="repo-actions">
-                {repo.start ? <details className="repo-details">
-                  <summary>{O.detailsLabel}</summary>
-                  <dl className="repo-fields">
-                  {repo.audience ? <><div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div><div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div><div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div></> : null}
-                  <div><dt>{F.start}</dt><dd><SmartLink className="text-link" href={repo.start.href} locale={locale}>{repo.start.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></dd></div>
-                  </dl>
-                </details> : null}
-                {repo.audience ? <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button> : null}
+              {stats ? <p className="repo-stats"><strong>{stats.stars.toLocaleString("en-US")}</strong> {content.labels.stars}</p> : null}
+              <div className="btns">
+                <SmartLink className="btn pri" href={repo.href} locale={locale}><Ico name="github" size={18} />{O.openRepository}<span className="sr-only">: {repo.name}</span></SmartLink>
+                {start ? <SmartLink className="btn" href={start.href} locale={locale}>{start.label}<Arr /></SmartLink> : null}
               </div>
             </div>
-            {stats ? <p className="repo-stats"><strong>{formatCount(stats.stars, locale)}</strong> {content.labels.stars} <span aria-hidden="true">·</span> <span className="repo-forks">{formatCount(stats.forks, locale)} {content.labels.forks}</span></p> : null}
             {preview ? <Preview preview={preview} href={repo.href} title={repo.name} locale={locale} /> : null}
           </article>
         );
@@ -306,7 +242,6 @@ function OpenSource({ content, locale }) {
     </div></section>
   );
 }
-
 
 function SystemConsequenceMap({ flow, activeStage = 0, compact = false }) {
   const humanActive = Math.min(activeStage, 2);
@@ -340,34 +275,32 @@ function SystemConsequenceMap({ flow, activeStage = 0, compact = false }) {
 }
 
 
-function EvidenceSlice({ content, locale, slug }) {
-  const E = content.evidenceSlices[slug];
-  const L = content.evidenceLabels;
-  const fields = [[L.input, E.input], [L.validation, E.validation], [L.consequence, E.consequence]];
-  return <section className="section evidence-slice" aria-labelledby="evidence-slice-title"><div className="wrap"><SectionHead eyebrow={L.eyebrow} title={L.title} id="evidence-slice-title" /><dl>{fields.map(([label, value], index) => <div key={label}><dt><span>0{index + 1}</span>{label}</dt><dd>{value}</dd></div>)}</dl><p className="evidence-sources"><strong>{L.sources}</strong>{E.sources.map((source) => <SmartLink href={source.href} locale={locale} className="text-link" key={source.href}>{source.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink>)}</p></div></section>;
-}
-
-
-
 function Documents({ content }) {
   const { title, names } = content.documents;
-  return <section className="section documents" aria-labelledby="documents-title">
-    <div className="wrap documents-layout">
-      <div><p className="eyebrow">PDF</p><h2 id="documents-title">{title}</h2></div>
-      <ul className="document-list">{Object.entries(CV_FILES[content.locale]).map(([type, href]) => (
-        <li key={type}>
-          <a className="document-link" href={href} hrefLang={content.locale} type="application/pdf" download>
-            <FileText aria-hidden="true" size={20} /><strong>{names[type]}</strong><Download aria-hidden="true" size={18} />
-          </a>
-        </li>
+  return <section className="section documents" aria-labelledby="documents-title"><div className="wrap">
+    <div className="blk sand cvd">
+      <h2 id="documents-title">{title}</h2>
+      <ul className="document-list">{Object.entries(CV_FILES[content.locale]).map(([type, href], index) => (
+        <li key={type}><a className={`btn document-link${index ? "" : " pri"}`} href={href} hrefLang={content.locale} type="application/pdf" download><Ico name="paper" size={18} />{names[type]}</a></li>
       ))}</ul>
     </div>
-  </section>;
+  </div></section>;
 }
 
-function Contact({ content, showBrief = true }) {
+const LINK_ICONS = { "github.com": "github", "www.linkedin.com": "linkedin", "scholar.google.com": "scholar", "orcid.org": "orcid", "www.threads.com": "threads" };
+
+function Contact({ content }) {
   const C = content.contact;
-  return <section id="contact" className="contact-band" aria-labelledby="contact-title"><div className="wrap contact-layout"><div><p className="eyebrow">{C.eyebrow}</p><h2 id="contact-title">{C.title}</h2><p>{C.text}</p>{showBrief ? <SmartLink className="contact-brief-link" href="/about/#documents-title" locale={content.locale}>{content.editorial.aboutLink}<ArrowRight aria-hidden="true" size={15} /></SmartLink> : null}</div><div className="contact-actions"><a className="button button-light" href={`mailto:${C.email}`}><Mail aria-hidden="true" size={18} />{C.email}</a>{C.workAuth && <p>{C.workAuth}</p>}<ul>{C.links.map((link) => <li key={link.href}><SmartLink href={link.href} locale={content.locale}>{link.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></li>)}</ul></div></div></section>;
+  return <section id="contact" className="section" aria-labelledby="contact-title"><div className="wrap">
+    <div className="blk pine hello">
+      <div>
+        <h2 id="contact-title"><Rich text={C.title} /></h2>
+        <a className="hello-mail" href={`mailto:${C.email}`}>{C.email}<Arr /></a>
+        <p className="mut">{C.text}</p>
+      </div>
+      <div className="links">{C.links.map(({ href, label }) => <SmartLink className="ib" href={href} locale={content.locale} title={label} key={href}><Ico name={LINK_ICONS[new URL(href).hostname]} /><span>{label}</span></SmartLink>)}</div>
+    </div>
+  </div></section>;
 }
 
 /* The homepage is static HTML written by home/render.cjs at build time (header, main and footer included);
@@ -376,69 +309,60 @@ function Home({ locale }) {
   return <div id="top" dangerouslySetInnerHTML={{ __html: globalThis.__HOME_HTML__?.[locale] || "" }} />;
 }
 
-function PageHero({ eyebrow, title, intro }) {
-  return <header className="page-hero wrap"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p>{intro}</p></header>;
+function PageHero({ title, lead, children }) {
+  return <header className="page-hero wrap"><h1><Rich text={title} /></h1><p className="lead">{lead}</p>{children}</header>;
 }
 
 function Breadcrumbs({ content, locale, page }) {
-  if (page === "home") return null;
-  const parent = page.startsWith("case:")
-    ? { label: content.workPage.title, href: "/work/" }
-    : null;
-  const current = page.startsWith("case:")
-    ? content.caseStudies[page.slice(5)]?.title
-    : ({ work: content.workPage.title, research: content.researchPage.title, publications: content.publicationsPage.title, hire: content.hire.navLabel, about: content.aboutPage.title })[page];
-  return <nav className="breadcrumbs wrap" aria-label={locale === "zh-TW" ? "階層導覽" : "Breadcrumb"}><ol><li><SmartLink href="/" locale={locale}>{locale === "zh-TW" ? "首頁" : "Home"}</SmartLink></li>{parent ? <li><SmartLink href={parent.href} locale={locale}>{parent.label}</SmartLink></li> : null}<li aria-current="page">{current}</li></ol></nav>;
+  if (!page.startsWith("case:")) return null;
+  const parent = { label: content.workPage.title, href: "/work/" };
+  const current = content.caseStudies[page.slice(5)]?.title;
+  return <nav className="breadcrumbs wrap" aria-label={locale === "zh-TW" ? "階層導覽" : "Breadcrumb"}><ol><li><SmartLink href="/" locale={locale}>{locale === "zh-TW" ? "首頁" : "Home"}</SmartLink></li><li><SmartLink href={parent.href} locale={locale}>{parent.label}</SmartLink></li><li aria-current="page">{current}</li></ol></nav>;
 }
 
 function WorkPage({ content, locale }) {
   const W = content.workPage;
-  return <><PageHero eyebrow={W.eyebrow} title={W.title} intro={W.intro} /><FlagshipCards content={content} locale={locale} /><OpenSource content={content} locale={locale} /><Documents content={content} /><Contact content={content} /></>;
+  return <><PageHero title={W.headline} lead={W.lead.replace("{tools}", countWord(listedTools(content).length, locale))} /><FlagshipCards content={content} locale={locale} /><OpenSource content={content} locale={locale} /><Documents content={content} /><Contact content={content} /></>;
+}
+
+function countWord(value, locale) {
+  return (locale === "zh-TW" ? null : ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][value]) ?? String(value);
 }
 
 function ResearchPage({ content, locale }) {
   const R = content.researchPage;
-  const targets = ["human-evidence", "llm-evaluation", "governance-repair", "external-feedback"];
-  const roles = ["human", "model", "validation", "environment"];
-  const icons = [Users, GitCompareArrows, ShieldCheck, Waves];
-  return <><PageHero eyebrow={R.eyebrow} title={R.title} intro={R.intro} />
-    <section className="section research-program" aria-label={R.eyebrow}>
-      <div className="wrap research-map"><ol>{R.questions.map((item, index) => { const Icon = icons[index]; return <li data-color-role={roles[index]} key={item.title}><a href={`#observatory-stage-${targets[index]}`}><Icon aria-hidden="true" size={22} /><h2>{item.title}</h2><p>{item.text}</p></a></li>; })}</ol></div>
-      <div className="wrap"><RolesLegend content={content} /></div>
-    </section>
-    <Observatory content={content} locale={locale} />
-    <section className="section research-methods"><div className="wrap two-column">
-      <div><h2>{R.methodsTitle}</h2><ul>{R.methods.map((item) => <li key={item}>{item}</li>)}</ul></div>
-      <div className="limits-panel"><h2>{R.limitsTitle}</h2><ul>{R.limits.map((item) => <li key={item}>{item}</li>)}</ul></div>
-    </div></section>
+  return <><PageHero title={R.headline} lead={R.lead}>
+      <nav className="step-nav" aria-label={locale === "zh-TW" ? "研究步驟" : "Research steps"}>{R.steps.map((step, index) => <a className={`btn tint-${STEP_LOOK[step.id][0]}`} href={`#observatory-stage-${step.id}`} key={step.id}><Ico name={STEP_LOOK[step.id][1]} size={20} />{index + 1} · {step.label}</a>)}</nav>
+    </PageHero>
+    <section className="section research-steps" aria-label={R.title}><div className="wrap">{R.steps.map((step, index) => <ResearchStep step={step} number={index + 1} locale={locale} key={step.id} />)}</div></section>
     <Contact content={content} /></>;
 }
 
+const GROUP_TINTS = ["sage", "sage", "iris", "iris", "peach", "peach"];
+
 function PublicationsPage({ content, locale }) {
   const P = content.publicationsPage;
-  const groups = P.groups.filter((group) => group.entries.length);
   return (
     <>
-      <PageHero eyebrow={P.eyebrow} title={P.title} intro={P.intro} />
-      <div className="wrap publication-groups">
-        {groups.map((group, groupIndex) => (
-          <section className="publication-group" id={group.anchor} key={group.title} aria-labelledby={`pub-group-${groupIndex}`}>
+      <PageHero title={P.headline} lead={P.lead} />
+      <div className="publication-groups">
+        {P.groups.map((group, groupIndex) => group.entries.length ? (
+          <section className="section publication-group" id={group.anchor} key={group.title} aria-labelledby={`pub-group-${groupIndex}`}><div className="wrap">
             <h2 id={`pub-group-${groupIndex}`}>{group.title}</h2>
-            <ol>
+            <ol className={`leaf tint-${GROUP_TINTS[groupIndex]}`}>
               {group.entries.map((entry) => {
                 const preview = recordPreview(entry.links, locale);
                 return (
-                <li key={entry.id} data-work={entry.id} className={preview ? "has-preview" : undefined}>
-                  <span className="record-year">{entry.year}</span>
+                <li key={entry.id} data-work={entry.id} className="blk record">
                   <article>
-                    {entry.status && <p className="status-label">{entry.status}</p>}
+                    <p className="chips"><span className="chip">{entry.year}</span>{entry.status ? <span className="chip">{entry.status}</span> : null}</p>
                     <h3>{entry.title}</h3>
                     {entry.summary && <p>{entry.summary}</p>}
-                    {entry.citation && <p>{entry.citation}</p>}
+                    {entry.citation && <p className="cite">{entry.citation}</p>}
                     {entry.links.length > 0 && (
-                      <p className="record-links">
+                      <div className="btns record-links">
                         {entry.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={entry.title} />)}
-                      </p>
+                      </div>
                     )}
                   </article>
                   {preview && <Preview preview={preview} href={preview.href} isPdf={preview.isPdf} title={entry.title} locale={locale} />}
@@ -446,8 +370,8 @@ function PublicationsPage({ content, locale }) {
                 );
               })}
             </ol>
-          </section>
-        ))}
+          </div></section>
+        ) : null)}
       </div>
       <Contact content={content} />
     </>
@@ -467,25 +391,28 @@ function PathList({ lane, locale }) {
 function AboutPage({ content, locale }) {
   const A = content.aboutPage;
   return <>
-    <PageHero eyebrow={A.eyebrow} title={A.title} intro={A.bio[0]} />
-    <section className="section about-body">
-      <div className="wrap about-layout">
-        <figure><img src="/assets/portrait.jpg" width="560" height="751" alt={content.editorial.portraitAlt} loading="eager" /><figcaption>{content.hero.eyebrow}</figcaption></figure>
-        <div className="prose">{A.bio.slice(1).map((text) => <p key={text}>{text}</p>)}<SmartLink className="button button-outline about-brief-link" href="/hire/" locale={locale}>{content.hire.primaryLabel}<ArrowRight aria-hidden="true" size={16} /></SmartLink><a className="button button-outline about-brief-link" href="#documents-title">{content.documents.title}<FileText aria-hidden="true" size={16} /></a></div>
+    <header className="wrap about-body">
+      <div className="about-intro">
+        <h1>{A.title}</h1>
+        <p className="lead">{A.bio[0]}</p>
+        {A.bio.slice(1).map((text) => <p className="about-text" key={text}>{text}</p>)}
+        <div className="btns"><a className="btn pri" href="#documents-title"><Ico name="paper" size={18} />{content.documents.title}</a><SmartLink className="btn" href="/hire/" locale={locale}>{content.hire.primaryLabel}<Arr /></SmartLink></div>
       </div>
-    </section>
+      <figure className="blk"><img src="/assets/portrait.jpg" width="560" height="751" alt={content.editorial.portraitAlt} loading="eager" /><figcaption>{content.hero.eyebrow}</figcaption></figure>
+    </header>
     <section className="section" id="experience" aria-labelledby="experience-title"><div className="wrap">
       <h2 id="experience-title">{A.experienceTitle}</h2>
-      <PathList lane={1} locale={locale} />
-      <p className="path-more"><SmartLink className="text-link" href="/publications/" locale={locale}>{A.publicationsLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink><SmartLink className="text-link" href="/#research-conferences" locale={locale}>{A.talksLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink></p>
+      <div className="blk sand"><PathList lane={1} locale={locale} />
+        <div className="btns"><SmartLink className="btn" href="/publications/" locale={locale}>{A.publicationsLink}<Arr /></SmartLink><SmartLink className="btn" href="/#research-conferences" locale={locale}>{A.talksLink}<Arr /></SmartLink></div>
+      </div>
     </div></section>
     <section className="section" aria-labelledby="education-title"><div className="wrap">
       <h2 id="education-title">{A.educationTitle}</h2>
-      <PathList lane={0} locale={locale} />
+      <div className="blk tint-sage"><PathList lane={0} locale={locale} /></div>
     </div></section>
     <section className="section" aria-labelledby="recognition-title"><div className="wrap">
       <h2 id="recognition-title">{A.recognitionTitle}</h2>
-      <ol className="path-list path-compact">{[...experienceData.service, ...experienceData.awards].map(([when, en, zh, placeEn, placeZh]) => <li key={en}><p className="path-when">{when.split("|").at(locale === "zh-TW" ? -1 : 0)}</p><div><h3>{locale === "zh-TW" ? zh : en}</h3><p className="path-place">{locale === "zh-TW" ? placeZh : placeEn}</p></div></li>)}</ol>
+      <div className="blk"><ol className="path-list path-compact">{[...experienceData.service, ...experienceData.awards].map(([when, en, zh, placeEn, placeZh]) => <li key={en}><p className="path-when">{when.split("|").at(locale === "zh-TW" ? -1 : 0)}</p><div><h3>{locale === "zh-TW" ? zh : en}</h3><p className="path-place">{locale === "zh-TW" ? placeZh : placeEn}</p></div></li>)}</ol></div>
     </div></section>
     <Documents content={content} /><Contact content={content} />
   </>;
@@ -503,7 +430,7 @@ function HirePage({ content, locale }) {
     ...H.projectSummaries[slug],
     title,
     href,
-    role: CASE_ROLES[slug].role,
+    role: CASE_ROLES[slug],
   }));
   projects.push({ ...H.harnessProject, href: "/#household-spending", role: "governance" });
   const emailHref = `mailto:${content.contact.email}`;
@@ -511,36 +438,36 @@ function HirePage({ content, locale }) {
   return <div className="hire-page">
     <header className="hire-hero wrap">
       <div>
-        <p className="eyebrow">{H.eyebrow}</p>
+        <p className="eb">{H.eyebrow}</p>
         <h1>{H.title}</h1>
-        <p className="hire-intro">{H.intro}</p>
+        <p className="hire-intro lead">{H.intro}</p>
         <div className="hire-hero-actions">
-          <a className="button button-dark" href={resumeHref} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a>
-          <a className="button button-outline" href={emailHref}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a>
-          <a className="text-link" href="#selected-projects">{H.evidenceTitle}<ArrowRight aria-hidden="true" size={15} /></a>
+          <a className="btn pri" href={resumeHref} download><Ico name="paper" size={18} />{H.resumeLabel}</a>
+          <a className="btn" href={emailHref}><Ico name="mail" size={18} />{H.emailLabel}</a>
+          <a className="btn" href="#selected-projects">{H.evidenceTitle}<Arr /></a>
         </div>
       </div>
       <figure><img src="/assets/agu2026-photo-portrait.webp" width="360" height="480" alt={content.hero.imageAlt} /><figcaption>{content.hero.imageCaption}</figcaption></figure>
     </header>
-    <section className="section hire-profile" aria-labelledby="hire-role-title"><div className="wrap"><div className="hire-split hire-role"><div><p className="hire-number">01</p><h2 id="hire-role-title">{H.roleFitTitle}</h2></div><p>{H.roleFitText}</p></div><div className="hire-section-title hire-own-title"><p className="hire-number">02</p><h2 id="hire-own-title">{H.ownTitle}</h2></div><ol className="hire-ownership">{H.own.map((item, index) => <li data-color-role={["human", "validation", "system"][index]} key={item.title}><span>0{index + 1}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol></div></section>
+    <section className="section hire-profile" aria-labelledby="hire-role-title"><div className="wrap"><div className="hire-role"><div><p className="hire-number">01</p><h2 id="hire-role-title">{H.roleFitTitle}</h2></div><p>{H.roleFitText}</p></div><div className="hire-section-title hire-own-title"><p className="hire-number">02</p><h2 id="hire-own-title">{H.ownTitle}</h2></div><ol className="hire-ownership">{H.own.map((item, index) => <li className={`blk tint-${TINTS[index]}`} key={item.title}><h3>{item.title}</h3><p>{item.text}</p></li>)}</ol></div></section>
     <section id="selected-projects" className="section hire-evidence" aria-labelledby="hire-evidence-title">
       <div className="wrap">
         <div className="hire-section-title"><p className="hire-number">03</p><h2 id="hire-evidence-title">{H.evidenceTitle}</h2><p>{H.evidenceIntro}</p></div>
         <div className="hire-projects">
           {projects.map(({ title, href, role, status, summary }) => (
-            <article className={`hire-project case-${role}`} key={href}>
-              <p className="case-status">{status}</p>
+            <article className={`blk hire-project case-${role}`} key={href}>
+              {status ? <p className="chip">{status}</p> : null}
               <h3>{title}</h3>
               <p>{summary}</p>
-              <SmartLink className="text-link" href={href} locale={locale}>{H.projectLink}<ArrowRight aria-hidden="true" size={15} /></SmartLink>
+              <SmartLink className="btn" href={href} locale={locale}>{H.projectLink}<Arr /><span className="sr-only">: {title}</span></SmartLink>
             </article>
           ))}
         </div>
       </div>
     </section>
-    <section className="section hire-fit" aria-labelledby="hire-fit-title"><div className="wrap hire-fit-grid"><div><div className="hire-section-title"><p className="hire-number">04</p><h2 id="hire-fit-title">{H.fitTitle}</h2><p>{H.fitIntro}</p></div><dl className="hire-skills">{H.skillGroups.map((group, index) => <div data-color-role={skillRoles[index]} key={group.label}><dt>{group.label}</dt><dd>{group.items.join(" · ")}</dd></div>)}</dl></div><aside className="hire-availability" aria-labelledby="hire-availability-title"><p className="hire-number">05</p><h2 id="hire-availability-title">{H.availabilityTitle}</h2><ul>{H.availability.map((item) => <li key={item}><Check aria-hidden="true" size={18} />{item}</li>)}</ul></aside></div></section>
+    <section className="section hire-fit" aria-labelledby="hire-fit-title"><div className="wrap hire-fit-grid"><div><div className="hire-section-title"><p className="hire-number">04</p><h2 id="hire-fit-title">{H.fitTitle}</h2><p>{H.fitIntro}</p></div><dl className="blk hire-skills">{H.skillGroups.map((group, index) => <div data-color-role={skillRoles[index]} key={group.label}><dt>{group.label}</dt><dd>{group.items.join(" · ")}</dd></div>)}</dl></div><aside className="blk tint-sun hire-availability" aria-labelledby="hire-availability-title"><p className="hire-number">05</p><h2 id="hire-availability-title">{H.availabilityTitle}</h2><ul>{H.availability.map((item) => <li key={item}>{item}</li>)}</ul></aside></div></section>
     <RecruiterFitExplorer content={content} locale={locale} resumeHref={resumeHref} />
-    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap hire-split"><div><p className="hire-number">07</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="button button-dark" href={resumeHref} download><Download aria-hidden="true" size={17} />{H.resumeLabel}</a><a className="button button-outline" href={emailHref}><Mail aria-hidden="true" size={17} />{H.emailLabel}</a><SmartLink className="button button-outline" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Linkedin aria-hidden="true" size={17} />{H.linkedinLabel}</SmartLink></div></div></section>
+    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap"><div className="blk pine hire-split"><div><p className="hire-number">07</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="btn pri" href={resumeHref} download><Ico name="paper" size={18} />{H.resumeLabel}</a><a className="btn" href={emailHref}><Ico name="mail" size={18} />{H.emailLabel}</a><SmartLink className="btn" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Ico name="linkedin" size={18} />{H.linkedinLabel}</SmartLink></div></div></div></section>
   </div>;
 }
 
@@ -575,32 +502,33 @@ function CaseStudyPage({ content, locale, slug }) {
   const labels = content.caseLabels;
   return <article className="case-study">
     <header className="case-hero wrap">
-      <p className="eyebrow">{C.eyebrow}</p>
+      <p className="eb">{C.eyebrow}</p>
       <h1>{C.title}</h1>
-      <p className="case-lede">{C.lede}</p>
-      <ul>{C.scale.map((item) => <li key={item}>{item}</li>)}</ul>
-      <p className="case-resources">{C.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={C.title} />)}</p>
+      <p className="case-lede lead">{C.lede}</p>
+      <ul className="chips">{C.scale.map((item) => <li className="chip" key={item}>{item}</li>)}</ul>
+      <div className="btns case-resources">{C.links.map((link) => <WorkResourceLink key={link.href} link={link} locale={locale} workTitle={C.title} />)}</div>
     </header>
-    <section className="section case-overview"><div className="wrap two-column">
-      <div data-case-why><h2>{labels.why}</h2><p>{C.problem}</p></div>
-      <div data-case-how><h2>{labels.built}</h2><p>{C.role}</p></div>
-    </div></section>
-    <section className="section case-learned"><div className="wrap" data-case-contribution>
-      <h2>{labels.changed}</h2><p>{C.learned}</p>
-      <p>{C.relevance}</p>
+    <section className="section case-overview"><div className="wrap">
+      <div className="blk tint-sage case-finding" data-case-contribution><h2>{labels.changed}</h2><p>{C.learned}</p></div>
+      <div className="two-column">
+        <div className="blk" data-case-why><h2>{labels.why}</h2><p>{C.problem}</p></div>
+        <div className="blk" data-case-how><h2>{labels.built}</h2><p>{C.role}</p></div>
+      </div>
     </div></section>
     <section className="section case-method"><div className="wrap two-column">
-      <div><h2>{labels.roleMethod}</h2><ol>{C.method.map((item) => <li key={item}>{item}</li>)}</ol></div>
-      <div className="limits-panel"><h2>{labels.validation}</h2><h3>{labels.validationShort}</h3><ul>{C.validation.map((item) => <li key={item}>{item}</li>)}</ul><h3>{labels.limitations}</h3><ul>{C.limitations.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div className="blk"><h2>{labels.roleMethod}</h2><ol>{C.method.map((item) => <li key={item}>{item}</li>)}</ol></div>
+      <div className="blk"><h2>{labels.validation}</h2><h3>{labels.validationShort}</h3><ul>{C.validation.map((item) => <li key={item}>{item}</li>)}</ul><h3>{labels.limitations}</h3><ul>{C.limitations.map((item) => <li key={item}>{item}</li>)}</ul></div>
     </div></section>
-    <EvidenceSlice content={content} locale={locale} slug={slug} />
     <section className="section"><div className="wrap"><SectionHead eyebrow={labels.artifact} title={labels.inspect} intro={C.artifact} id="artifact-title" /><CaseInteraction type={C.interaction} content={content} /></div></section>
     <Contact content={content} />
   </article>;
 }
 
-function SiteFooter({ content, locale }) {
-  return <footer className="site-footer"><div className="wrap"><div><strong>{content.name}</strong><p>{content.footer.line}</p><SmartLink href="/about/" locale={locale}>{content.editorial.aboutLink}<ArrowRight aria-hidden="true" size={14} /></SmartLink></div><p>{content.footer.note}<br />© 2026 Wenyu Chiou</p></div></footer>;
+const FOOTER_LINKS = [["/#cv", "Experience", "經歷"], ["/#activity", "Activity", "動態"], ["/#contact", "Contact", "聯絡"], ["/hire/", "Recruiter brief", "招募摘要"]];
+
+function SiteFooter({ locale }) {
+  const zh = locale === "zh-TW";
+  return <footer className="site-footer"><div className="wrap"><nav aria-label={zh ? "其他頁面" : "More pages"}>{FOOTER_LINKS.map(([href, en, name]) => <SmartLink href={href} locale={locale} key={href}>{zh ? name : en}</SmartLink>)}</nav><p>© 2026 Wenyu Chiou · {zh ? "設計方法：Damir Sokolovsky 的 unslop（CC BY 4.0）" : "Design method: unslop by Damir Sokolovsky (CC BY 4.0)"}</p></div></footer>;
 }
 
 function PortfolioNavigator({ content, locale, inline = false, header = false }) {
@@ -680,5 +608,5 @@ export function App({ page = "home", locale = "en", basePath = "/" }) {
   else if (page === "about") body = <AboutPage content={content} locale={locale} />;
   else if (page.startsWith("case:")) body = <CaseStudyPage content={content} locale={locale} slug={page.slice(5)} />;
   else throw new Error(`Unknown page: ${page}`);
-  return <><SiteHeader content={content} locale={locale} page={page} basePath={basePath} /><main id="main"><Breadcrumbs content={content} locale={locale} page={page} />{body}</main><SiteFooter content={content} locale={locale} /></>;
+  return <><SiteHeader content={content} locale={locale} page={page} basePath={basePath} /><main id="main"><Breadcrumbs content={content} locale={locale} page={page} />{body}</main><SiteFooter locale={locale} /></>;
 }

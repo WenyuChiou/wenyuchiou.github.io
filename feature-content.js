@@ -82,31 +82,6 @@ export const FEATURE_CONTENT = {
         feedback: "Outcomes feed back into later perception, capacity, and exposure.",
       },
     },
-    evidenceLabels: {
-      eyebrow: "Evidence slice", title: "From question to consequence", problem: "Problem", role: "My role", input: "Input", decision: "Decision", validation: "Validation", consequence: "Consequence", publicStatus: "Public status", sources: "Sources",
-    },
-    evidenceSlices: {
-      "human-grounded-llm-evaluation": {
-        status: "",
-        problem: "Can generated flood-insurance survey answers preserve the household differences and decision relationships found in real human responses?",
-        role: "I compared measured household survey responses with two LLMs using matched profiles, measurement checks, decision-pathway analysis, and repeated runs.",
-        input: "Real household survey evidence and generated answers to the same questionnaire using household context.",
-        decision: "Compare willingness to buy insurance and the relationships between measured decision variables.",
-        validation: "Check measurement quality separately, compare household-constraint groups, and test repeated responses under unchanged settings.",
-        consequence: "Reveal differences in household variation and decision relationships that average answers alone can hide.",
-        sources: [{ label: "Related research profile", href: SOURCE_LINKS.scholar }],
-      },
-      floodabm: {
-        status: "Public repository and AGU poster. The manuscript is in revision.",
-        problem: "Individual adaptation choices can change long-run flood losses, insurance, and household capacity.",
-        role: "I developed and tested the household decision layer and coupled it to catastrophe-model state transitions.",
-        input: "Survey-grounded behavior, household context, flood hazard, damage, insurance, and financial state.",
-        decision: "Households evaluate protection, insurance, or no action under tenure and resource constraints.",
-        validation: "Behavioral calibration, state invariants, repeated scenarios, and comparison with public evidence.",
-        consequence: "Each annual decision changes exposure, loss, and the resources available for the next cycle.",
-        sources: [{ label: "AGU poster (PDF)", href: "/assets/AGU2025_poster_Wenyu_Chiou.pdf" }, { label: "FLOODABM repository", href: SOURCE_LINKS.floodabm }],
-      },
-    },
   },
   "zh-TW": {
     heroCapabilities: ["LLM 行為評估", "代理治理", "行為模擬", "可重現研究系統"],
@@ -126,11 +101,6 @@ export const FEATURE_CONTENT = {
         simulation: { label: "模擬", caseTitle: "FLOODABM", caseSlug: "floodabm", caseHref: "/work/floodabm/", colorRole: "simulation", summary: "追蹤家戶決策與環境條件如何隨時間互相改變。", stages: [["published", "家戶行為以問卷和公開洪災資料為依據。"], ["published", "居住權屬、風險知覺、資源與暴露形成決策情境。"], ["public", "代理在限制下選擇調適、保險或不採取行動。"], ["public", "模型檢查行為、財務與物理狀態轉移是否一致。"], ["published", "洪災損失與調適會改變下一輪的家戶與環境狀態。"]], focus: ["用問卷和公開的風險資料建立家戶行為。", "表達居住權屬、資源、風險知覺與暴露。", "在行為與財務限制下做出調適決策。", "維持人類、財務與物理狀態轉移的一致性。", "把損失與調適影響帶回下一輪決策。"], outcomes: ["以人類證據為基礎的行為參照。", "家戶與洪災共同形成的決策情境。", "受限制的調適或保險選擇。", "通過檢查的耦合模型狀態轉移。", "更新後的人類—環境系統狀態。"] },
       },
       flow: { title: "人類與環境的耦合回饋", description: "上軌呈現人類理解與調適，下軌呈現危害、損害與環境狀態更新，兩者彼此回饋。", humanLabel: "人類軌", environmentLabel: "環境軌", human: ["理解風險", "決策與調適", "更新資源"], environment: ["危害狀態", "損害與損失", "下一期環境"], feedback: "結果會回到下一期的風險認知、行動能力與暴露。" },
-    },
-    evidenceLabels: { eyebrow: "證據切片", title: "從問題追到後果", problem: "問題", role: "我的角色", input: "輸入", decision: "決策", validation: "驗證", consequence: "後果", publicStatus: "公開狀態", sources: "來源" },
-    evidenceSlices: {
-      "human-grounded-llm-evaluation": { status: "", problem: "生成的洪水保險問卷回答，能否保留真人家戶的差異與決策關係？", role: "我將實測家戶問卷與兩個 LLM 的生成回答配對，檢查量測品質、決策路徑與重複執行。", input: "真實家戶問卷，以及依家戶情境生成的同一份問卷回答。", decision: "比較投保意願及實測決策變項之間的關係。", validation: "分別檢查量測品質、比較家戶限制群體，並在設定不變下測試重複回答。", consequence: "辨識只比較平均答案時容易忽略的家戶差異與決策關係。", sources: [{ label: "相關研究個人檔案", href: SOURCE_LINKS.scholar }] },
-      floodabm: { status: "程式庫和 AGU 海報已公開。論文仍在修訂中。", problem: "個別調適選擇會改變長期洪災損失、保險與家戶能力。", role: "我開發並測試家戶決策層，並將它耦合到巨災模型的狀態轉移。", input: "有問卷依據的行為、家戶情境、洪災危害、損害、保險與財務狀態。", decision: "家戶依居住權屬與資源限制，評估防護、保險或不採取行動。", validation: "行為校準、狀態不變量、重複情境，以及與公開證據比較。", consequence: "每年的決策都會改變暴露、損失與下一期可用資源。", sources: [{ label: "AGU 海報（PDF）", href: "/assets/AGU2025_poster_Wenyu_Chiou.pdf" }, { label: "FLOODABM 程式庫", href: SOURCE_LINKS.floodabm }] },
     },
   },
 };

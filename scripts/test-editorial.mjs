@@ -115,18 +115,18 @@ test('unapproved articles are withdrawn without claiming authorship or breaking 
   }
 });
 
-test('case introductions explain why, how, and contribution before technical exhibits', () => {
+test('case introductions give the finding, then why and how, before technical exhibits', () => {
   for (const prefix of ['', 'zh/']) {
     for (const slug of ['human-grounded-llm-evaluation', 'floodabm']) {
       const html = readFileSync(`${prefix}work/${slug}/index.html`, 'utf8');
       const why = html.indexOf('data-case-why');
       const how = html.indexOf('data-case-how');
       const contribution = html.indexOf('data-case-contribution');
-      assert.ok(why > 0 && how > why && contribution > how);
-      assert.ok(contribution < html.indexOf('id="artifact-title"'));
-      assert.ok(html.indexOf('class="case-resources"') > 0 && html.indexOf('class="case-resources"') < why);
+      assert.ok(contribution > 0 && why > contribution && how > why);
+      assert.ok(how < html.indexOf('id="artifact-title"'));
+      assert.ok(html.indexOf('class="btns case-resources"') > 0 && html.indexOf('class="btns case-resources"') < contribution);
       if (slug === 'floodabm') {
-        const hero = html.slice(html.indexOf('class="case-hero'), why);
+        const hero = html.slice(html.indexOf('class="case-hero'), contribution);
         assert.match(hero, /937/);
         assert.match(hero, /52,141/);
         assert.match(hero, /href="https:\/\/github\.com\/WenyuChiou\/FLOODABM"/);
