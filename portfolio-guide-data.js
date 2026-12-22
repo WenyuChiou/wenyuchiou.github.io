@@ -5,11 +5,11 @@ import { namedGuideTools } from './guide-protocol.js';
 export const GUIDE_INTENTS = [
   {
     id: 'research',
-    label: { en: 'Understand the research', 'zh-TW': '理解研究' },
+    label: { en: 'The research', 'zh-TW': '研究在做什麼' },
     query: { en: 'Why evaluate AI decisions with human behavior evidence?', 'zh-TW': '為什麼用人類行為證據評估 AI 決策？' },
     intro: {
-      en: 'Start with the question: does an AI decision agree with measured human behavior? Then inspect a household simulation and the evidence behind it.',
-      'zh-TW': '先看問題：AI 的決策是否符合實測的人類行為？再看模擬家戶如何做選擇，以及背後的研究證據。',
+      en: 'First, does AI decide the way people do? Then, how do household choices change flood losses?',
+      'zh-TW': '先看 AI 的決定像不像真人，再看家戶的選擇怎麼影響洪災損失。',
     },
     evidence: ['human-grounded-llm-evaluation', 'wagf', 'floodabm'],
     reasons: {
@@ -19,19 +19,19 @@ export const GUIDE_INTENTS = [
   },
   {
     id: 'observatory',
-    label: { en: 'Explain the decision example', 'zh-TW': '看懂決策示例' },
+    label: { en: 'A decision example', 'zh-TW': '看決策示例' },
     query: { en: 'Explain this synthetic scene and what I should inspect next.', 'zh-TW': '解釋目前的合成場景，以及接下來值得檢查什麼。' },
-    intro: { en: 'Inspect the current view, its checks and its consequence. AI explains; you decide whether to change the view.', 'zh-TW': '查看目前的檢視、驗證與後果。AI 提供講解，由你決定是否切換位置。' },
+    intro: { en: 'See the current example, what was checked, and what happened next.', 'zh-TW': '看目前的示例：AI 決定了什麼、檢查了什麼、結果如何。' },
     evidence: ['human-grounded-llm-evaluation', 'wagf', 'floodabm'],
     reasons: { en: ['Compare measured and generated behavior.', 'Inspect the boundary before a state change.', 'Follow simulated household consequences.'], 'zh-TW': ['比較實測與生成行為。', '檢查狀態改變前的邊界。', '追蹤模擬家戶的後果。'] },
   },
   {
     id: 'tools',
-    label: { en: 'Find a research tool', 'zh-TW': '找到合適工具' },
+    label: { en: 'Find a tool', 'zh-TW': '找工具' },
     query: { en: 'Which tools could help me organize literature and research workflows?', 'zh-TW': '哪些工具適合整理文獻與科研工作流？' },
     intro: {
-      en: 'Follow a proposal through validation, then explore the tools for evidence-linked research. An AI research agent is software, not a human respondent.',
-      'zh-TW': '先追蹤提案如何經過驗證，再探索有證據鏈的科研工具。科研 AI 代理是軟體，不是真實受訪者。',
+      en: 'Start with the research skills, then the shared workspace, then teams of agents.',
+      'zh-TW': '先看科研技能，再看整合文獻的工作區，最後看多代理協作。',
     },
     evidence: ['repo-ai-research-skills', 'repo-research-hub', 'repo-agent-collab-skills'],
     reasons: {
@@ -40,6 +40,64 @@ export const GUIDE_INTENTS = [
     },
   },
 ];
+
+// Everyday questions one page already answers: no AI, no human check, no waiting.
+// `page` is a navigator record; `next` lists the pages shown below it; `shortcut` puts it on the opening screen.
+export const GUIDE_DIRECT = [
+  {
+    page: 'documents', next: ['hire', 'publications'], shortcut: { en: 'Résumé & CV', 'zh-TW': '履歷' },
+    pattern: /(?<![a-z])(cv|r[eé]sum[eé]s?|curriculum vitae)(?![a-z])|履歷|简历|簡歷/i,
+    answer: { en: 'Download the résumé or the academic CV here, in English or Chinese.', 'zh-TW': '業界履歷和學術履歷都能在這裡下載，有中文和英文版。' },
+  },
+  {
+    page: 'contact', next: ['hire', 'public-updates'], shortcut: { en: 'Contact', 'zh-TW': '聯絡' },
+    pattern: /\b(contact|e-?mail|get in touch|reach (you|wenyu))\b|聯絡|聯繫|信箱|寄信/i,
+    answer: { en: 'My email and social profiles are all here.', 'zh-TW': 'Email 和社群連結都在這裡。' },
+  },
+  {
+    page: 'hire', next: ['documents', 'contact'],
+    pattern: /\b(internships?|hiring|hire (you|wenyu)|recruit(er|ing)?|full-time|availability|graduat(e|ing|ion)|looking for (a |an )?(job|work|role))\b|實習|找工作|求職|應徵|招募|招聘|全職|畢業/i,
+    answer: { en: 'I am open to Summer 2027 internships and expect my Ph.D. in December 2027.', 'zh-TW': '我正在找 2027 年暑期實習，預計 2027 年 12 月取得博士學位。' },
+  },
+  {
+    page: 'publications', next: ['research', 'documents'], shortcut: { en: 'Papers & posters', 'zh-TW': '論文與海報' },
+    pattern: /\b(publications?|published|your papers?|which papers?|what papers?|posters?|journal articles?)\b|發表|哪些論文|你的論文|著作|海報|期刊|演講/i,
+    answer: { en: 'Every paper, poster, and talk is here. Click a picture to open it.', 'zh-TW': '論文、海報和演講都在這裡，點圖就能打開。' },
+  },
+  {
+    page: 'about', next: ['research', 'documents'],
+    pattern: /\bwho (is wenyu|are you|is he|is she|are they)\b|\b(your|wenyu.s) (background|education|school|university)\b|\bwhere (do|did) you study\b|是誰|你是什麼人|自我介紹|哪間學校|哪所學校|讀哪|在哪裡念書|學歷|你的背景/i,
+    answer: { en: 'I am a Ph.D. candidate in civil and environmental engineering at Lehigh University. I study how households respond to floods.', 'zh-TW': '我是 Lehigh University 土木與環境工程博士候選人，研究家戶怎麼面對洪災。' },
+  },
+  {
+    page: 'hire', next: ['expertise', 'open-source'],
+    pattern: /\b(python|matlab|programming|your skills|what can you do|technical skills)\b|程式語言|你會什麼|你會用|會寫程式|你的專長|什麼技能/i,
+    answer: { en: 'Python, R, and MATLAB, plus LLM and agent tools. The full list is on this page.', 'zh-TW': '主要用 Python、R 和 MATLAB，也用 LLM 和代理工具。完整清單在這一頁。' },
+  },
+  {
+    page: 'open-source', next: ['expertise', 'public-updates'],
+    pattern: /\b(most stars|how many stars|your github|github (account|profile))\b|最多星|幾顆星|星數|你的 ?github/i,
+    answer: { en: 'All my open-source tools and their star counts are here.', 'zh-TW': '所有開源工具和星數都在這裡。' },
+  },
+  {
+    page: 'public-updates', next: ['open-source', 'publications'],
+    pattern: /\b(linkedin|latest news|recent posts?|what are you working on)\b|近況|最近在做|最新動態/i,
+    answer: { en: 'I post updates on LinkedIn.', 'zh-TW': '我在 LinkedIn 分享近況。' },
+  },
+];
+
+// A question about tools, or about the research itself, still goes to the evidence and the AI explanation.
+const NOT_DIRECT = /\b(tools?|skills? (for|to)|repo(sitory|sitories)?|organi[sz]e|workflows?|review(ing)?|writ(e|ing))\b|工具|整理|撰寫|寫論文|審查|工作流/i;
+
+export function findDirectPage(query, locale = 'en') {
+  const language = locale === 'zh-TW' ? 'zh-TW' : 'en';
+  const text = String(query || '').normalize('NFKC');
+  if (!text.trim() || NOT_DIRECT.test(text) && !/最多星|幾顆星|星數|\b(most|how many) stars\b/i.test(text)) return null;
+  const found = GUIDE_DIRECT.find(item => item.pattern.test(text));
+  if (!found) return null;
+  const records = [found.page, ...found.next].map(id => NAVIGATOR_INDEX.records.find(record => record.id === id));
+  return { answer: found.answer[language], matches: records.map(record => ({ record, reason: record.summary[language] })) };
+}
 
 export function buildReadingPath(intentId, locale = 'en', { query = '', context = null } = {}) {
   const language = locale === 'zh-TW' ? 'zh-TW' : 'en';
@@ -69,28 +127,28 @@ export function buildReadingPath(intentId, locale = 'en', { query = '', context 
 export const GUIDE_COPY = {
   en: {
     launch: 'Portfolio Guide', launchShort: 'AI guide', launchScope: 'Research · decisions · tools',
-    eyebrow: 'Portfolio Guide', title: 'Where would you like to start?',
-    intro: 'Choose a reading path or ask a question. Evidence is available before you request an AI summary.',
-    placeholder: 'What would you like to understand?', submit: 'Get AI explanation',
-    beginner: 'Plain language', method: 'Methods', depthLabel: 'Reading depth', contextLabel: 'Current synthetic view', viewAction: 'Inspect suggested view', why: 'Why it matters', how: 'How it works', contribution: 'What it contributes', boundaries: 'Conditions & limits', source: 'Original source', evidence: 'Evidence trail',
-    ready: 'Suggested reading', matching: 'Pages from this site', verifying: 'Complete the human check above to continue…', loading: 'Preparing your guide…',
-    generatedReady: 'Cited guide ready',
+    eyebrow: 'AI guide', title: 'What would you like to *know*?',
+    intro: 'Pick a topic, or just ask.',
+    placeholder: 'Type a question', submit: 'Get AI explanation',
+    beginner: 'Plain words', method: 'With methods', depthLabel: 'Explain it in', contextLabel: 'Current synthetic view', viewAction: 'Inspect suggested view', why: 'Why it matters', how: 'How it works', contribution: 'What it contributes', boundaries: 'Conditions & limits', source: 'Original source', evidence: 'Related pages',
+    ready: '', direct: 'No AI needed', open: 'Open the page', matching: 'Pages from this site', verifying: 'Complete the human check above to continue…', loading: 'Preparing your guide…',
+    generatedReady: 'Here is the answer',
     local: 'Pages from this site', semantic: 'Closest pages from this site',
     fallback: 'The AI explanation is not available right now. These pages may answer your question.',
-    unsupported: 'This question is outside the portfolio evidence. These pages may help you explore my work.',
-    privacy: 'Your question goes to an outside AI service only when you press Get AI explanation. This site does not save it.',
+    unsupported: 'This site has nothing on that. These pages may still help.',
+    privacy: 'This sends your question to an outside AI service. This site does not save it.',
   },
   'zh-TW': {
     launch: '作品導覽', launchShort: 'AI 導覽', launchScope: '研究 · 決策 · 工具',
-    eyebrow: 'Portfolio Guide', title: '想從哪裡開始了解？',
-    intro: '選擇閱讀路徑或提出問題；不必使用 AI，也能先查看證據。',
-    placeholder: '你想了解什麼？', submit: '取得 AI 講解',
-    beginner: '白話理解', method: '深入方法', depthLabel: '閱讀深度', contextLabel: '目前的合成檢視', viewAction: '查看建議位置', why: '為什麼要做', how: '如何處理', contribution: '帶來什麼貢獻', boundaries: '條件與限制', source: '原始來源', evidence: '證據路徑',
-    ready: '建議閱讀', matching: '站內相關頁面', verifying: '請先完成上方的真人驗證…', loading: '正在準備導覽…',
-    generatedReady: '引用導覽已備妥',
+    eyebrow: 'AI 導覽', title: '想知道*什麼*？',
+    intro: '點一個主題，或直接問。',
+    placeholder: '輸入問題', submit: '取得 AI 講解',
+    beginner: '白話', method: '講方法', depthLabel: 'AI 怎麼講', contextLabel: '目前的合成檢視', viewAction: '查看建議位置', why: '為什麼重要', how: '怎麼做', contribution: '帶來什麼', boundaries: '條件與限制', source: '原始來源', evidence: '相關頁面',
+    ready: '', direct: '這題不用等 AI', open: '打開這一頁', matching: '站內相關頁面', verifying: '請先完成上方的真人驗證…', loading: '正在準備導覽…',
+    generatedReady: '回答好了',
     local: '站內相關頁面', semantic: '站內最相關的頁面',
     fallback: 'AI 講解目前無法使用。這些頁面可能有你要的答案。',
-    unsupported: '這個問題超出網站現有的證據。以下站內資料可以幫你了解我的工作。',
-    privacy: '按下「取得 AI 講解」後，問題才會送到外部 AI 服務；本站不會儲存。',
+    unsupported: '這題網站上沒有資料，可以先看看這些頁面。',
+    privacy: '按下後，問題會送到外部 AI 服務；本站不儲存。',
   },
 };

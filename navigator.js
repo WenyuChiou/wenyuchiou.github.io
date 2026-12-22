@@ -1,5 +1,5 @@
 import { NAVIGATOR_INDEX } from "./navigator-data.js";
-import { GUIDE_INTENTS, buildReadingPath } from "./portfolio-guide-data.js";
+import { GUIDE_INTENTS, buildReadingPath, findDirectPage } from "./portfolio-guide-data.js";
 import { GUIDE_EVIDENCE } from "./guide-evidence.js";
 import { GUIDE_STAGES, validateGuideOptions, validateGuidePayload } from "./guide-protocol.js";
 import { activateProvenance } from "./features/provenance/loader.js";
@@ -322,6 +322,7 @@ export function initPortfolioNavigator(root = document) {
   const setStatus = (message, activeMode = "") => {
     status.textContent = message;
     mode.textContent = activeMode;
+    status.parentElement.dataset.answered = String(activeMode === copy.nvidia);
   };
   const showStatus = (block = "nearest") => status.parentElement.scrollIntoView({ block });
 
@@ -385,11 +386,33 @@ export function initPortfolioNavigator(root = document) {
       seen.add(item.record.id); return true;
     }).slice(0, 3);
   };
+  const renderDirect = (query) => {
+    const direct = inline || activeTask === 'observatory' ? null : findDirectPage(query, locale);
+    if (!direct) return false;
+    invalidate();
+    if (sections) { sections.replaceChildren(); sections.hidden = true; }
+    if (readingIntro) readingIntro.hidden = true;
+    const text = document.createElement('p');
+    text.textContent = direct.answer;
+    const [{ record }, ...next] = direct.matches;
+    const link = document.createElement('a');
+    link.className = 'btn pri';
+    link.href = localizeHref(record.href, locale);
+    link.dataset.navigatorRecord = record.id;
+    link.textContent = `${copy.open} ↗`;
+    link.setAttribute('aria-label', `${copy.open}: ${record.title[locale]}`);
+    answer.replaceChildren(text, link);
+    answer.hidden = false;
+    renderResults(next);
+    setStatus(copy.direct, copy.local);
+    return true;
+  };
   const renderLocal = (rawQuery, intentId) => {
     invalidate();
     answer.hidden = true;
     answer.textContent = '';
     const query = rawQuery.trim().slice(0, 180);
+    if (!intentId && renderDirect(query)) return;
     const path = !inline ? buildReadingPath(intentId || activeTask, locale, { query, context: refreshContext() }) : null;
     if (sections) { sections.replaceChildren(); sections.hidden = true; }
     if (readingIntro) {
@@ -439,6 +462,11 @@ export function initPortfolioNavigator(root = document) {
     }
     if (inline) trackPortfolioEvent("recruiter_navigator_use", locale, "hire");
     else trackPortfolioEvent("navigator_query_submit", locale, "home");
+    if (rawQuery.trim() && renderDirect(query)) {
+      showStatus();
+      trackResultMode("local");
+      return;
+    }
     const currentRequest = requestGate.next();
     providerController?.abort();
     providerController = new AbortController();
@@ -608,7 +636,7 @@ export function initPortfolioNavigator(root = document) {
       renderLocal(input.value);
     });
   });
-  results.addEventListener("click", (event) => {
+  for (const list of [results, answer]) list.addEventListener("click", (event) => {
     const link = event.target.closest?.("[data-navigator-record]");
     if (!inline && link?.dataset.navigatorRecord) trackPortfolioEvent("navigator_evidence_open", locale, link.dataset.navigatorRecord, "success");
   });

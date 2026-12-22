@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { GUIDE_INTENTS } from "./portfolio-guide-data.js";
+import { GUIDE_DIRECT, GUIDE_INTENTS } from "./portfolio-guide-data.js";
+import { NAVIGATOR_INDEX } from "./navigator-data.js";
 import { CV_FILES } from "./documents.js";
 import {
   AlertTriangle,
@@ -212,6 +213,7 @@ function listedTools(content) {
   return [...written, ...discovered].toSorted((left, right) => starsOf(right) - starsOf(left));
 }
 
+const GUIDE_ICONS = { research: "human", observatory: "gate", tools: "robot", documents: "paper", contact: "mail", publications: "book" };
 const TOOL_ICONS = { "awesome-agentic-ai-zh": "map", "agent-board": "board", "agent-collab-skills": "robot", "codex-delegate": "robot", "zotero-skills": "paper" };
 
 function OpenSource({ content, locale }) {
@@ -540,21 +542,22 @@ function PortfolioNavigator({ content, locale, inline = false, header = false })
   const ai = { nvidia: locale === "zh-TW" ? "AI 摘要（附來源）" : "AI summary with sources" };
   const frame = <div className="navigator-frame">
     {!inline ? <><div className="navigator-intro">
-      <h2 id={titleId}>{N.title}</h2>
+      <h2 id={titleId}><Rich text={N.title} /></h2>
       <p>{N.intro}</p>
     </div></> : <h3 className="sr-only" id={titleId}>{content.hire.askTitle}</h3>}
     <div className="navigator-suggestions" aria-label={N.label}>
       {inline ? suggestions.map((suggestion, index) => <a href={lp(suggestionFallbacks[index], locale)} data-navigator-query={suggestion} key={suggestion}><span>{suggestion}</span><ArrowRight aria-hidden="true" size={16} /></a>) : GUIDE_INTENTS.map(intent => intent.href
         ? <a key={intent.id} href={lp(intent.href, locale)} data-guide-collaboration><span>{intent.label[locale]}</span><ArrowUpRight aria-hidden="true" size={16} /></a>
-        : <button type="button" data-guide-intent={intent.id} aria-pressed="false" key={intent.id}><span>{intent.label[locale]}</span><ArrowRight aria-hidden="true" size={16} /></button>)}
+        : <button type="button" className="btn" data-guide-intent={intent.id} aria-pressed="false" key={intent.id}><Ico name={GUIDE_ICONS[intent.id]} size={20} /><span>{intent.label[locale]}</span></button>)}
+      {!inline && GUIDE_DIRECT.filter(item => item.shortcut).map(item => <a className="btn" href={lp(NAVIGATOR_INDEX.records.find(record => record.id === item.page).href, locale)} data-guide-shortcut={item.page} key={item.page}><Ico name={GUIDE_ICONS[item.page]} size={20} /><span>{item.shortcut[locale]}</span></a>)}
     </div>
-    {!inline && <fieldset className="guide-depth"><legend>{N.depthLabel}</legend><button type="button" data-guide-depth="beginner" aria-pressed="true">{N.beginner}</button><button type="button" data-guide-depth="method" aria-pressed="false">{N.method}</button></fieldset>}
+    {!inline && <fieldset className="guide-depth"><legend>{N.depthLabel}</legend><button type="button" className="btn" data-guide-depth="beginner" aria-pressed="true">{N.beginner}</button><button type="button" className="btn" data-guide-depth="method" aria-pressed="false">{N.method}</button></fieldset>}
     {!inline && <p className="guide-context" data-guide-context hidden />}
     <form className="navigator-form" role="search" action={lp("/work/", locale)} method="get">
       <label className="sr-only" htmlFor={queryId}>{N.label}</label>
       <input id={queryId} name="query" type="search" placeholder={N.placeholder} maxLength="180" autoComplete="off" aria-describedby={`${queryId}-privacy`} />
       <p className="navigator-privacy" id={`${queryId}-privacy`}>{N.privacy}</p>
-      <button className="navigator-submit" type="submit"><Search aria-hidden="true" size={18} /><span>{N.submit}</span></button>
+      <button className="btn pri navigator-submit" type="submit"><Ico name="robot" size={20} /><span>{N.submit}</span></button>
     </form>
     <div className="navigator-turnstile" data-turnstile-container />
     <div className="navigator-feedback" aria-live="polite"><span data-navigator-status>{N.ready}</span><span data-navigator-mode /></div>
@@ -577,6 +580,8 @@ function PortfolioNavigator({ content, locale, inline = false, header = false })
       data-fallback={N.fallback}
       data-unsupported={N.unsupported}
       data-ready={N.ready}
+      data-direct={N.direct}
+      data-open={N.open}
       data-generated-ready={N.generatedReady}
       data-result-label={N.resultLabel}
       data-nvidia={ai.nvidia}
@@ -592,7 +597,7 @@ function PortfolioNavigator({ content, locale, inline = false, header = false })
         <span className="navigator-launch-copy"><strong>{N.launch}</strong><small>{N.launchScope}</small></span>
         <span className="navigator-launch-short" aria-hidden="true">{N.launchShort}</span>
       </button> : null}
-      {inline ? <div className="navigator-inline-panel" aria-labelledby={titleId}>{frame}</div> : <dialog className="navigator-dialog" id="portfolio-navigator-dialog" aria-labelledby={titleId}><header className="navigator-header"><p className="eyebrow">{N.eyebrow}</p><button className="icon-button navigator-close" type="button" data-navigator-close aria-label={N.close} title={N.close}><X aria-hidden="true" size={18} /></button></header>{frame}</dialog>}
+      {inline ? <div className="navigator-inline-panel" aria-labelledby={titleId}>{frame}</div> : <dialog className="navigator-dialog" id="portfolio-navigator-dialog" aria-labelledby={titleId}><header className="navigator-header"><p className="eb">{N.eyebrow}</p><button className="btn icon-action navigator-close" type="button" data-navigator-close aria-label={N.close} title={N.close}><X aria-hidden="true" size={18} /></button></header>{frame}</dialog>}
     </div>
   );
 }

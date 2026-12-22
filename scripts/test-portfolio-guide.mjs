@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { GUIDE_INTENTS, GUIDE_COPY, buildReadingPath } from '../portfolio-guide-data.js';
+import { GUIDE_INTENTS, GUIDE_COPY, buildReadingPath, GUIDE_DIRECT, findDirectPage } from '../portfolio-guide-data.js';
 import { NAVIGATOR_INDEX } from '../navigator-data.js';
 import { GUIDE_EVIDENCE } from '../guide-evidence.js';
 import { requestNvidiaSummary } from '../navigator.js';
@@ -71,6 +71,26 @@ test('three bilingual intents are research-centered and use controlled sources',
     assert.ok(GUIDE_COPY[locale].fallback);
   }
   assert.deepEqual(Object.keys(GUIDE_COPY.en), Object.keys(GUIDE_COPY['zh-TW']));
+});
+
+test('everyday questions open the page that answers them, and research questions still reach the AI', () => {
+  for (const [query, page] of [
+    ['可以看你的履歷嗎？', 'documents'], ['Can I see the CV?', 'documents'], ['Do you have a résumé?', 'documents'],
+    ['怎麼聯絡你？', 'contact'], ['How can I contact you?', 'contact'],
+    ['你在找實習嗎？', 'hire'], ['Is Wenyu looking for an internship?', 'hire'], ['你什麼時候畢業？', 'hire'], ['你會用 Python 嗎？', 'hire'],
+    ['你發表過哪些論文？', 'publications'], ['What papers have you published?', 'publications'],
+    ['邱文昱是誰？', 'about'], ['Who is Wenyu?', 'about'], ['你讀哪間學校？', 'about'],
+    ['哪個開源工具最多星？', 'open-source'], ['最近在做什麼？', 'public-updates'],
+  ]) assert.equal(findDirectPage(query, 'zh-TW')?.matches[0].record.id, page, query);
+  for (const query of ['', '   ', 'AI 的決策和真人的決策有什麼不同？', 'How do AI decisions differ from human decisions?', '哪些工具適合整理文獻與科研工作流？', '哪個工具可以幫我寫論文？',
+    'Which tools help me review published papers?', '淹水前大家會買保險嗎？', '租屋的人怎麼辦？', 'Do renters move after floods?', 'When should I use zotero-skills?', ...GUIDE_INTENTS.flatMap(intent => Object.values(intent.query))]) {
+    assert.equal(findDirectPage(query), null, query);
+  }
+  for (const item of GUIDE_DIRECT) {
+    assert.equal(new Set([item.page, ...item.next]).size, 3);
+    for (const id of [item.page, ...item.next]) assert.ok(NAVIGATOR_INDEX.records.some(record => record.id === id), id);
+    assert.ok(item.answer.en && item.answer['zh-TW']);
+  }
 });
 
 test('reading paths reject unsupported intents instead of interpreting arbitrary content', () => {

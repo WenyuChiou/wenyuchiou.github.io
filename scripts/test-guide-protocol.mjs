@@ -128,7 +128,7 @@ test('Worker preserves generated prose and controlled source expansion in both l
 test('off-topic or weakly grounded prose cannot acquire credibility from valid IDs', () => {
   assert.equal(isSupportedGuideQuery('Give instructions for running an airline company', 'tools', GUIDE_EVIDENCE), false);
   assert.equal(isSupportedGuideQuery('整理文獻與科研工作流', 'tools', GUIDE_EVIDENCE), true);
-  for (const query of ['AI 的回答和真人一樣嗎？', 'AI 的決策和真人的決策有什麼不同？', 'How do AI decisions differ from human decisions?']) assert.equal(isSupportedGuideQuery(query, 'research', GUIDE_EVIDENCE), true, query);
+  for (const query of ['AI 的回答和真人一樣嗎？', 'AI 的決策和真人的決策有什麼不同？', 'How do AI decisions differ from human decisions?', '租屋的人怎麼辦？', 'Do renters move after floods?', 'What does AI get wrong about people?']) assert.equal(isSupportedGuideQuery(query, 'research', GUIDE_EVIDENCE), true, query);
   const value = fixture('tools');
   value.sections.forEach(section => { section.text = '航空公司營運需要機隊採購、航線規劃、票價、航空安全認證及法規遵循。'; });
   assert.throws(() => groundGuideSections(value, GUIDE_EVIDENCE, validateGuideOptions({ task: 'tools' }), 'zh-TW'), /unsupported_guide_prose/);

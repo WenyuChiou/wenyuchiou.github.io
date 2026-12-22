@@ -57,6 +57,13 @@ export async function auditPortfolioGuide(browser, origin, failures, { screensho
       if (await page.$eval('[data-navigator-results] a', element => element.dataset.navigatorRecord) !== 'repo-research-hub') failures.push(`${locale}: generated tool recommendation missing`);
       await page.click('[data-navigator-results] summary');
       if (!await page.$('[data-navigator-results] details[open]')) failures.push(`${locale}: evidence boundaries cannot be disclosed`);
+      const callsBeforeDirect = calls;
+      await page.$eval('#navigator-query', (input, value) => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); }, locale === 'en' ? 'Can I see the CV?' : '可以看你的履歷嗎？');
+      await page.click('.navigator-submit');
+      const direct = await page.evaluate(() => { const answer = document.querySelector('[data-navigator-answer]'); return { shown: !answer.hidden, href: answer.querySelector('a')?.getAttribute('href'), text: answer.querySelector('p')?.textContent.length, results: document.querySelectorAll('[data-navigator-results] li').length }; });
+      if (calls !== callsBeforeDirect || !direct.shown || !direct.text || direct.results !== 2 || direct.href !== `${locale === 'en' ? '' : '/zh'}/about/#documents-title`) failures.push(`${locale}: an everyday question did not open its page without AI (${JSON.stringify(direct)})`);
+      await page.$eval('#navigator-query', input => { input.value = 'research runtime private-guide-marker'; input.dispatchEvent(new Event('input', { bubbles: true })); });
+      if (!await page.$eval('[data-navigator-answer]', element => element.hidden)) failures.push(`${locale}: a direct answer survived a new question`);
       responseMode = 'invalid';
       await page.click('.navigator-submit');
       try { await page.waitForFunction(() => document.querySelector('[data-navigator-status]').textContent === document.querySelector('[data-portfolio-navigator]').dataset.fallback && document.querySelector('[data-portfolio-navigator]').dataset.failure === 'answer'); }
