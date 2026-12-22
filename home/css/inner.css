@@ -12,7 +12,8 @@ h1{max-width:12em;font-size:clamp(52px,8vw,112px);line-height:.96}
 h2{max-width:17em;font-size:clamp(32px,4vw,54px);line-height:1.06}
 h1 .em,h2 .em,h3 .em{letter-spacing:-.015em}
 :root:lang(zh-Hant-TW) h1,:root:lang(zh-Hant-TW) h2,:root:lang(zh-Hant-TW) h3{letter-spacing:0;line-height:1.2}
-:root:lang(zh-Hant-TW) :is(h1,h2,.rcard h3,.lead){word-break:keep-all;overflow-wrap:anywhere}
+:root:lang(zh-Hant-TW) :is(h1,h2,.rcard h3){word-break:keep-all;overflow-wrap:anywhere}
+@media (min-width:721px){:root:lang(zh-Hant-TW) .lead{word-break:keep-all;overflow-wrap:anywhere}}
 :root:lang(zh-Hant-TW) h1{font-size:clamp(46px,7.2vw,100px);line-height:1.1}
 :root:lang(zh-Hant-TW) .em{letter-spacing:inherit}
 .lead{max-width:24em;margin-top:28px;font:500 clamp(22px,2.5vw,34px)/1.24 var(--display);letter-spacing:-.025em;text-wrap:balance}
@@ -239,8 +240,13 @@ html{scroll-padding-top:96px}
   .wrap{width:calc(100% - 32px)}
   .blk{padding:22px;--r:22px}
   .rcard,.repo-row,.record,.cvd,.hello,.case-overview .blk,.case-method .blk,.hire-contact .hire-split{padding:24px}
-  .hire-hero{grid-template-columns:minmax(0,1fr)}
-  .hire-hero figure img{max-height:360px}
+  .hire-hero{grid-template-columns:minmax(0,1fr) clamp(104px,32vw,190px);gap:0 16px}
+  .hire-hero>div{display:contents}
+  .hire-hero>div>*{grid-column:1/-1}
+  .hire-hero>div>h1{grid-column:1;font-size:clamp(34px,10.2vw,60px)}
+  :root:lang(zh-Hant-TW) .hire-hero>div>h1{font-size:clamp(32px,9.6vw,56px)}
+  .hire-hero figure{position:relative;grid-column:2;grid-row:2}
+  .hire-hero figure img{height:auto;aspect-ratio:3/4}
   .hire-skills>div{grid-template-columns:minmax(0,1fr)}
   .leaf{padding:8px;--r:22px}
   .rcard,.repo-row,.record{gap:22px}
@@ -253,8 +259,9 @@ html{scroll-padding-top:96px}
   .about-intro>h1{grid-column:1;font-size:min(60px,16vw)}
   .about-body figure{grid-column:2;grid-row:1;width:clamp(104px,34vw,170px)}
   .about-body figure img{aspect-ratio:3/4}
-  .about-body figcaption{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .about-body figcaption,.hire-hero figcaption{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
   .ib span{display:none}
+  .breadcrumbs li[aria-current]{display:none}
   .step .btns .btn:not(.icon-action),.flagship .btns .btn:not(.icon-action){height:auto;min-height:48px;padding-block:8px;white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){.preview,.btn,.blk,.ib{transition:none}.preview:hover,.btn:hover,a.blk:hover{transform:none}}

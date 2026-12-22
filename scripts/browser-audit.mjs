@@ -196,11 +196,11 @@ const auditMobileMenu = async (route) => {
 /* The header must be the same four plain links on every page, on desktop, in the phone menu, and by keyboard. */
 const auditPrimaryNav = async (route) => {
   const home = await openPage(route.startsWith("/zh/") ? "/zh/" : "/", { width: 1440, height: 1000, deviceScaleFactor: 1 });
-  const read = (page) => page.$$eval("#primary-navigation a", (links) => links.map((link) => {
+  const read = (page, selector = "#primary-navigation a") => page.$$eval(selector, (links) => links.map((link) => {
     const box = link.getBoundingClientRect();
     return { text: link.textContent.trim(), href: link.getAttribute("href"), visible: box.width > 0 && box.height > 0 && getComputedStyle(link).visibility !== "hidden" };
   }));
-  const expected = await read(home);
+  const expected = await read(home, ".home-nav-links a");
   await home.close();
   const same = (links) => JSON.stringify(links.map(({ text, href }) => [text, href])) === JSON.stringify(expected.map(({ text, href }) => [text, href]));
   const desktop = await openPage(route, { width: 1440, height: 1000, deviceScaleFactor: 1 });

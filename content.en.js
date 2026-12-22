@@ -348,7 +348,7 @@ export const EN = {
       lede: "I examine how real households decide whether to buy flood insurance, then test whether AI-generated survey answers preserve those decision relationships.",
       problem: "If AI-generated answers are used to inform flood-adaptation support, sounding realistic is not enough. We need to know whether they reflect household differences and the relationships behind willingness to buy insurance.",
       role: "I analyzed household surveys from the Passaic River Basin and compared them with responses from two LLMs using matched household profiles.",
-      scale: ["real household survey evidence", "overall and household-constraint group comparisons", "repeated responses, not additional participants"],
+      scale: ["real household surveys", "compared by household group", "repeated runs, not extra people"],
       method: ["Build household profiles from demographic, socioeconomic, housing, and flood-related information.", "Have both LLMs answer the same survey questions, with repeated runs under unchanged settings.", "Use Confirmatory Factor Analysis to check measurement quality separately for human and generated responses.", "Use Structural Equation Modeling to compare decision relationships overall and across household-constraint groups."],
       artifact: "The public diagram is a study-design schematic. Numeric comparison results remain unpublished and are intentionally omitted.",
       validation: ["Separate measurement-quality checks for human and generated responses", "Overall and household-constraint group comparisons", "Repeated runs with unchanged settings", "Distinguish averages, household variation, and decision relationships"],
