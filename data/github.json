@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22T00:18:36.689Z",
+  "checkedAt": "2026-12-22T01:40:44.731Z",
   "owner": "WenyuChiou",
   "repositories": {
     "awesome-agentic-ai-zh": {
@@ -47,11 +47,11 @@
     "stars": {
       "BuilderIO/agent-native": 7887,
       "langchain-ai/openwiki": 18429,
-      "morluto/rea": 506787,
+      "morluto/rea": 506841,
       "Nanako0129/coralline": 561,
-      "NVIDIA/skills": 4576,
-      "punkpeye/awesome-mcp-servers": 99456,
-      "ZhuLinsen/daily_stock_analysis": 78125
+      "NVIDIA/skills": 4577,
+      "punkpeye/awesome-mcp-servers": 99457,
+      "ZhuLinsen/daily_stock_analysis": 78169
     },
     "items": [
       {
