@@ -129,6 +129,8 @@ html[data-lang=zh] .lead{letter-spacing:0;line-height:1.4;word-break:normal;line
   .hero-actions .pri{grid-column:1/-1}
 }
 @media(max-width:420px){.hero .who{font-size:13px;gap:8px}}
+/* one label per line on phones, so the late web font cannot move the photo */
+@media(max-width:480px){.hero .who{display:flex;width:fit-content;margin-right:0}.hero .chip.live{display:flex;width:fit-content;margin-top:10px}}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .ib{display:inline-flex;align-items:center;height:52px;min-width:52px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);text-decoration:none;color:var(--ink);background:var(--card);transition:background-color .45s var(--ease),color .45s var(--ease),border-color .45s,transform .5s var(--ease)}
 .ib span{max-width:0;overflow:hidden;white-space:nowrap;font:500 14px var(--body);opacity:0;transition:max-width .6s var(--ease),opacity .4s,margin .6s var(--ease)}
