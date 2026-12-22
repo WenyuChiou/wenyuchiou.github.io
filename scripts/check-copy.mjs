@@ -19,6 +19,7 @@ const banned = [
   { name: "stale-scale", pattern: /\b5K\+|700\+ forks|6\.1K\+/giu },
   { name: "withdrawn-cpt", pattern: /\bCPT\b|Curricular Practical Training/giu },
   { name: "private-email", pattern: /wenyuchiou12/giu },
+  { name: "phone-number", pattern: /\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\+1[-.\s]?\d{3}[-.\s]\d{3}[-.\s]\d{4}/gu },
   { name: "placeholder", pattern: /\[CONFIRM|\{\{[A-Z_]+\}\}/gu },
 ];
 
@@ -87,13 +88,6 @@ const pdfFiles = [
   "assets/Wenyu_Chiou_Academic_CV.pdf",
   "assets/Wenyu_Chiou_AI_Research_Resume.pdf",
 ];
-// Remove only the approved research-question wording before applying the
-// affirmative reproduction-claim rule to the rest of each document.
-const pdfAllowedQuestions = new Map([
-  ["assets/Wenyu_Chiou_AI_Research_Resume.pdf", [
-    /testing\s+whether\s+large\s+language\s+models\s+\(LLMs\)\s+reproduce\s+real\s+people's\s+response\s+patterns\s+and\s+decision-making\s+relationships/giu,
-  ]],
-]);
 for (const file of pdfFiles) {
   if (!existsSync(file) && requirePdfs) failures.push(`${file}: missing`);
 }
@@ -101,6 +95,11 @@ const englishCv = "assets/Wenyu_Chiou_Academic_CV_EN.pdf";
 const aboutCv = "assets/Wenyu_Chiou_Academic_CV.pdf";
 if (existsSync(englishCv) && existsSync(aboutCv) && !readFileSync(englishCv).equals(readFileSync(aboutCv))) {
   failures.push("The home and About links serve different English academic CVs. Rebuild with npm run pdf.");
+}
+const industryResume = "assets/Wenyu_Chiou_Industry_Resume_EN.pdf";
+const olderResume = "assets/Wenyu_Chiou_AI_Research_Resume.pdf";
+if (existsSync(industryResume) && existsSync(olderResume) && !readFileSync(industryResume).equals(readFileSync(olderResume))) {
+  failures.push("The older research résumé address must open the current industry résumé. Rebuild with npm run pdf.");
 }
 const pdfTool = spawnSync("pdftotext", ["-v"], { encoding: "utf8" });
 if (!pdfTool.error) {
@@ -112,12 +111,9 @@ if (!pdfTool.error) {
     const result = spawnSync("pdftotext", [file, "-"], { encoding: "utf8" });
     if (result.status !== 0) failures.push(`${file}: pdftotext failed`);
     else {
-      for (const rule of banned.slice(0, 8)) {
-        const checkedText = rule.name === "human-comparison-reproduce"
-          ? (pdfAllowedQuestions.get(file) || []).reduce((text, pattern) => text.replace(pattern, ""), result.stdout)
-          : result.stdout;
+      for (const rule of banned.filter(({ name }) => name !== "placeholder")) {
         rule.pattern.lastIndex = 0;
-        const match = rule.pattern.exec(checkedText);
+        const match = rule.pattern.exec(result.stdout);
         if (match) failures.push(`${file}: ${rule.name}: ${match[0]}`);
       }
     }

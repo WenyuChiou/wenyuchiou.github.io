@@ -36,6 +36,7 @@ const banned = [
   /\bCPT\b|Curricular Practical Training/giu,
   /\b(?:redefining|revolutionizing|at the forefront|unlocking|cutting-edge)\b/giu,
   /wenyuchiou12/giu,
+  /\(\d{3}\)\s*\d{3}[-.\s]\d{4}/gu, // no phone number on a public file
 ];
 const cjk = /[\u2e80-\u2eff\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01-\uff60]/u;
 for (const doc of docs) {
@@ -77,4 +78,6 @@ try {
 
 // About and older bookmarks use the unqualified English academic CV filename.
 fs.copyFileSync(path.join(outDir, "Wenyu_Chiou_Academic_CV_EN.pdf"), path.join(outDir, "Wenyu_Chiou_Academic_CV.pdf"));
-console.log("Generated bilingual CVs and the English academic CV alias.");
+// An older bookmark for the research résumé opens the current English industry résumé.
+fs.copyFileSync(path.join(outDir, "Wenyu_Chiou_Industry_Resume_EN.pdf"), path.join(outDir, "Wenyu_Chiou_AI_Research_Resume.pdf"));
+console.log("Generated bilingual CVs and the two older file names.");
