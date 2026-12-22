@@ -210,6 +210,7 @@ export const ZH_TW = {
     title: "人與 AI 如何做決定",
     headline: "人與 AI 如何*做決定*",
     lead: "先問人，再比對 AI，最後用模擬看長期結果。",
+    photo: { alt: "四個人站在綠色鋼橋上，橋下是河，兩岸是樹林", caption: "Passaic 河流域勘查 · 2026 年 5 月" },
     steps: [
       {
         id: "human-evidence", also: ["decision-pathways"], label: "問人",

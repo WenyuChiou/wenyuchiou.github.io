@@ -303,8 +303,8 @@ function Home({ locale }) {
   return <div id="top" dangerouslySetInnerHTML={{ __html: globalThis.__HOME_HTML__?.[locale] || "" }} />;
 }
 
-function PageHero({ title, lead, children }) {
-  return <header className="page-hero wrap"><h1><Rich text={title} /></h1><p className="lead">{lead}</p>{children}</header>;
+function PageHero({ title, lead, photo, children }) {
+  return <header className={`page-hero wrap${photo ? " has-photo" : ""}`}><h1><Rich text={title} /></h1><p className="lead">{lead}</p>{children}{photo ? <figure className="blk"><img src="/assets/field-visit-2026.webp" width="960" height="720" alt={photo.alt} /><figcaption>{photo.caption}</figcaption></figure> : null}</header>;
 }
 
 function Breadcrumbs({ content, locale, page }) {
@@ -325,7 +325,7 @@ function countWord(value, locale) {
 
 function ResearchPage({ content, locale }) {
   const R = content.researchPage;
-  return <><PageHero title={R.headline} lead={R.lead}>
+  return <><PageHero title={R.headline} lead={R.lead} photo={R.photo}>
       <nav className="step-nav" aria-label={locale === "zh-TW" ? "研究步驟" : "Research steps"}>{R.steps.map((step, index) => <a className={`btn tint-${STEP_LOOK[step.id][0]}`} href={`#observatory-stage-${step.id}`} key={step.id}><Ico name={STEP_LOOK[step.id][1]} size={20} />{index + 1} · {step.label}</a>)}</nav>
     </PageHero>
     <section className="section research-steps" aria-label={R.title}><div className="wrap">{R.steps.map((step, index) => <ResearchStep step={step} number={index + 1} locale={locale} key={step.id} />)}</div></section>

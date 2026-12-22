@@ -210,6 +210,7 @@ export const EN = {
     title: "How People and AI Make Decisions",
     headline: "How people and AI make *decisions*",
     lead: "I ask people, compare AI with their answers, then simulate what happens next.",
+    photo: { alt: "Four people on a green steel bridge over a river lined with trees", caption: "Passaic River Basin, NJ · May 2026" },
     steps: [
       {
         id: "human-evidence", also: ["decision-pathways"], label: "Ask",

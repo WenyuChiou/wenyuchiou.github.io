@@ -150,6 +150,14 @@ html{scroll-padding-top:96px}
 .step-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .step-nav .btn{border-color:transparent;background:var(--tc);color:var(--fg)}
 .step-nav .btn:hover{background:var(--pine);color:var(--onp)}
+.page-hero.has-photo figure{position:relative;margin:28px 0 0;padding:0;overflow:hidden;aspect-ratio:16/10}
+.page-hero.has-photo figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}
+.page-hero.has-photo figcaption{position:absolute;right:12px;bottom:12px;left:12px;width:fit-content;max-width:calc(100% - 24px);margin-left:auto;padding:7px 13px;border-radius:18px;background:var(--card);color:var(--ink);font:500 13px/1.4 var(--mono)}
+@media (min-width:600px){
+  .page-hero.has-photo{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,36vw,440px);grid-template-rows:auto 1fr auto;column-gap:clamp(20px,3.2vw,40px)}
+  .page-hero.has-photo>.step-nav{grid-column:1/-1}
+  .page-hero.has-photo figure{grid-area:1/2/3/3;min-height:clamp(240px,30vw,300px);margin:0;aspect-ratio:auto}
+}
 .research-steps>.wrap{display:grid;gap:16px}
 .step{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;scroll-margin-top:96px}
 .step .anchor{position:absolute;top:0;scroll-margin-top:96px}

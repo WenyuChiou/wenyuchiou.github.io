@@ -235,3 +235,15 @@ test('the homepage collapses tab panels only where its script runs, and the page
   }
   for (const page of ['work/', 'zh/about/']) assert.doesNotMatch(readFileSync(`${page}index.html`, 'utf8'), /"scripted"/, 'inner pages carry no homepage flag');
 });
+
+test('the research page shows the field visit photo, and no published photo carries where it was taken', () => {
+  for (const [file, words] of [['research/index.html', 'Passaic River Basin, NJ · May 2026'], ['zh/research/index.html', 'Passaic 河流域勘查 · 2026 年 5 月']]) {
+    const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    assert.match(html, /<img src="\/assets\/field-visit-2026\.webp" width="960" height="720" alt="[^"]{15,}"/);
+    assert.ok(html.includes(words), `${file}: the photo needs its place and date`);
+  }
+  for (const name of ['field-visit-2026.webp', 'agu2026-photo.webp', 'agu2026-photo-portrait.webp', 'portrait.jpg']) {
+    const bytes = readFileSync(new URL(`../assets/${name}`, import.meta.url));
+    assert.ok(!bytes.includes('EXIF') && !bytes.includes('Exif\0\0'), `${name}: remove the camera and location data`);
+  }
+});
