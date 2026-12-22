@@ -96,6 +96,6 @@ export async function auditEditorialInteractions(browser, origin) {
       }
     } finally { await page.close(); }
   }
-  console.log("editorial-interactions: 32 observatory locale/viewport/motion states (case page, single dark theme) and the full bilingual experience list passed");
+  console.log("editorial-interactions: 32 observatory locale/viewport/motion states (case page, single light theme) and the full bilingual experience list passed");
   } finally { await context.close(); }
 }

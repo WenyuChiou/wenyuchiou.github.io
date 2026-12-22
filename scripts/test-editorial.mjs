@@ -33,10 +33,9 @@ import { FEATURE_CONTENT } from '../feature-content.js';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 
-const { TILE, ratio } = createRequire(import.meta.url)('../home/tiles.cjs');
+const { TILE, TOP, TINTS, ratio } = createRequire(import.meta.url)('../home/tiles.cjs');
 test('homepage tiles keep their text at 4.5:1 or better', () => {
-  const [background, ...inks] = TILE;
-  for (const ink of [...inks, '#f7d67f']) assert.ok(ratio(background, ink) >= 4.5, `${background} ${ink}`);
+  for (const [background, ...inks] of [TILE, TOP, ...TINTS]) for (const ink of inks) assert.ok(ratio(background, ink) >= 4.5, `${background} ${ink}`);
 });
 
 test('both locales keep four primary destinations and two application contexts', () => {

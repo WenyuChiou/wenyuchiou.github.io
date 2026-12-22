@@ -72,12 +72,12 @@ const openPage = async (route, viewport = { width: 390, height: 844, deviceScale
 const auditCaseControl = async (route, selector, expectedClass, resultSelector) => {
   const page = await browser.newPage();
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
-  await page.evaluateOnNewDocument(() => localStorage.setItem("wy-theme", "dark"));
+  await page.evaluateOnNewDocument(() => localStorage.setItem("wy-theme", "light"));
   await page.setBypassCSP(true);
   const response = await page.goto(`${origin}${route}`, { waitUntil: "networkidle0" });
   if (!response || response.status() !== 200) failures.push(`${route}: HTTP ${response?.status()}`);
   const activeTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-  if (activeTheme !== "dark") failures.push(`${route}: expected dark theme before axe, found ${activeTheme || "unset"}`);
+  if (activeTheme !== "light") failures.push(`${route}: expected light theme before axe, found ${activeTheme || "unset"}`);
   /* the app script loads after the load event, and opening the section fades its content in: wait for both,
      so axe reads final colours and the key press reaches a hydrated control (a page that never gets there still fails) */
   const settle = () => page.waitForFunction((control) => Object.keys(document.querySelector(control) || {}).some((key) => key.startsWith("__reactFiber"))
@@ -96,7 +96,7 @@ const auditCaseControl = async (route, selector, expectedClass, resultSelector) 
   await steady(selector);
   await page.addScriptTag({ content: axe.source });
   const axeResult = await page.evaluate(async () => window.axe.run(document, { resultTypes: ["violations"] }));
-  for (const violation of axeResult.violations) failures.push(`${route}: dark-theme axe ${violation.id} (${violation.impact}) on ${violation.nodes.length} node(s)`);
+  for (const violation of axeResult.violations) failures.push(`${route}: light-theme axe ${violation.id} (${violation.impact}) on ${violation.nodes.length} node(s)`);
   const initial = await page.$eval(resultSelector, (element) => element.textContent.trim());
   await page.focus(selector);
   await page.keyboard.press("Space");
@@ -893,7 +893,7 @@ async function auditFullSite() {
   for (const route of Object.keys(SEO.routes)) {
     const themePage = await openPage(route, { width: 1440, height: 1000, deviceScaleFactor: 1 });
     const themeState = await themePage.evaluate(() => ({ theme: document.documentElement.dataset.theme, buttons: document.querySelectorAll(".theme-button").length, colorScheme: getComputedStyle(document.documentElement).colorScheme }));
-    if (themeState.theme !== "dark" || themeState.buttons !== 0) failures.push(`${route}: expected the single static dark theme with no theme control (theme=${themeState.theme}, buttons=${themeState.buttons})`);
+    if (themeState.theme !== "light" || themeState.buttons !== 0) failures.push(`${route}: expected the single static light theme with no theme control (theme=${themeState.theme}, buttons=${themeState.buttons})`);
     await themePage.close();
   }
 

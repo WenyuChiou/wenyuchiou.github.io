@@ -129,7 +129,7 @@ for (const page of PAGE_DEFINITIONS) {
     const html = readFileSync(file, "utf8");
     for (const error of pageScriptErrors(html, appLoader)) errors.push(`${file}: ${error}`);
     const expectedLang = locale === "en" ? "en" : "zh-Hant-TW";
-    if (!html.includes(`<html lang="${expectedLang}" data-lang="${locale === "en" ? "en" : "zh"}" data-theme="dark">`)) errors.push(`${file}: wrong lang`);
+    if (!html.includes(`<html lang="${expectedLang}" data-lang="${locale === "en" ? "en" : "zh"}" data-theme="light">`)) errors.push(`${file}: wrong lang`);
     if (!html.includes(`<link rel="canonical" href="${meta.canonical}">`)) errors.push(`${file}: missing canonical`);
     const preview = SEO.siteUrl + meta.ogImage;
     if (!html.includes(`<meta property="og:image" content="${preview}">`) || !html.includes(`<meta name="twitter:image" content="${preview}">`)) errors.push(`${file}: incorrect social image`);

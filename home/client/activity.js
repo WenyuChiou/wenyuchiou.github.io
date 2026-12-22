@@ -59,9 +59,9 @@ else{for(i=0;i<N;i++)area+="L"+f1(x(i))+" "+f1(base-(C[i]?Math.max(2,C[i]/maxC*b
 var ticks="";D.forEach(function(d,k){if(d[0].slice(8)!=="01")return;var m=+d[0].slice(5,7),xx=f1(x(k)-dx/2);ticks+='<line class="mt" x1="'+xx+'" y1="'+(base-bh-4)+'" x2="'+xx+'" y2="'+(base+20)+'"/>';
 if(!nar||m%3===1)ticks+='<text class="ml" x="'+f1(x(k)-dx/2+5)+'" y="'+(base+20)+'">'+mlab(m)+'</text>'});
 cv.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+tx("A dam filled by one year of commits","用一年的 commit 蓄水的水壩")+'"><defs>'
-+'<linearGradient id="a5sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d262d"/><stop offset="1" stop-color="#10242a" stop-opacity="0"/></linearGradient>'
-+'<linearGradient id="a5w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe1e6"/><stop offset=".25" stop-color="#58bcc4"/><stop offset="1" stop-color="#2f7c86"/></linearGradient>'
-+'<linearGradient id="a5d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a6168"/><stop offset="1" stop-color="#1b343b"/></linearGradient>'
++'<linearGradient id="a5sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e7da"/><stop offset="1" stop-color="#edf1e2" stop-opacity="0"/></linearGradient>'
++'<linearGradient id="a5w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8cc"/><stop offset=".25" stop-color="#86c4b8"/><stop offset="1" stop-color="#569b8e"/></linearGradient>'
++'<linearGradient id="a5d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4bba4"/><stop offset="1" stop-color="#968c74"/></linearGradient>'
 +'<clipPath id="a5b"><path d="'+bank+'H'+f1(xd-hw)+'L'+f1(xd-12)+' '+cy+'V0H0Z"/></clipPath><clipPath id="a5sc"><rect x="0" y="0" width="'+W+'" height="'+Hs+'" rx="16"/></clipPath>'
 +'<clipPath id="a5lit"><rect class="lit" x="0" y="'+(base-bh-2)+'" width="0" height="'+(bh+3)+'"/></clipPath></defs>'
 +'<g clip-path="url(#a5sc)"><rect class="sky" width="'+W+'" height="'+Hs+'"/><g class="cls">'+cl+'</g><g class="rain" data-st="--d:'+(fy-sky-10)+'px">'+rain+'</g>'

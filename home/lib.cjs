@@ -44,20 +44,20 @@ const house = ([x, gy, k], i) => `<g class="hs ${k}" data-g="${gy}" transform="t
 const rain = Array.from({ length: 18 }, (_, i) => { const x = 24 + i * 36, y = 40 + ((i * 53) % 150); return `<line x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 16}" style="animation-delay:${((i * 0.137) % 0.7).toFixed(2)}s"/>`; }).join("");
 const rings = (cx, cy) => Array.from({ length: 6 }, (_, j) => `<ellipse class="cn" cx="${cx}" cy="${cy}" rx="${60 + j * 44}" ry="${34 + j * 26}" transform="rotate(-14 ${cx} ${cy})"/>`).join("");
 
-const VALLEY_CSS = `.valley .hill{fill:#fff;opacity:.04}.valley .cn{fill:none;stroke:#fff;opacity:.06}
-.valley .gr{stroke:#8de4e6;stroke-opacity:.55;stroke-width:1.5}
-.valley .wave{fill:#35b6c4;animation:wave 7s linear infinite}.valley .wtr.fr .wave{fill:#8de4e6;opacity:.34}
-.valley .stilt{fill:none;stroke:#cfe9e8;stroke-width:2.5;stroke-linecap:round}
-.valley .wall{fill:#eef6f4}.valley .roof{fill:#8de4e6}.valley .roof{stroke:#8de4e6;stroke-width:3.5;stroke-linejoin:round}.valley .door{fill:#0c2228}.valley .chim{fill:#5cc6cd}.valley .shd{fill:#06282c;opacity:.13}.valley .win{fill:#1d5f69}.valley .bar{fill:none;stroke:#bdeef0;stroke-width:1.1}
-.valley .bg circle{fill:#0c2228;stroke:#8de4e6;stroke-width:1.5}
-.valley .bg path,.valley .bg rect{fill:none;stroke:#ecf4f2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.valley .bg.ins circle{stroke:#f7d67f}.valley .bg.up circle{stroke:#aee6c2}
-.valley .hs.wet .wall{fill:#f4a285}.valley .hs.wet.cov .wall{fill:#f7d67f}
-.valley .rain line{stroke:#8de4e6;stroke-width:1.4;stroke-linecap:round;animation:fall .7s linear infinite}
+const VALLEY_CSS = `.valley .hill{fill:#8fb389;opacity:.3}.valley .cn{fill:none;stroke:#2f6b52;opacity:.09}
+.valley .gr{stroke:#6d8f5c;stroke-opacity:.7;stroke-width:1.5}
+.valley .wave{fill:#6fb3a8;animation:wave 7s linear infinite}.valley .wtr.fr .wave{fill:#8fcabf;opacity:.5}
+.valley .stilt{fill:none;stroke:#8b7550;stroke-width:3;stroke-linecap:round}
+.valley .wall{fill:#fffaf0}.valley .roof{fill:#3d7a60;stroke:#3d7a60;stroke-width:3.5;stroke-linejoin:round}.valley .door{fill:#2b342d}.valley .chim{fill:#b4532d}.valley .shd{fill:#2b342d;opacity:.13}.valley .win{fill:#7cb5a9}.valley .bar{fill:none;stroke:#fffaf0;stroke-width:1.1}
+.valley .bg circle{fill:#fffdf8;stroke:#2f6b52;stroke-width:1.5}
+.valley .bg path,.valley .bg rect{fill:none;stroke:#2b342d;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.valley .bg.ins circle{stroke:#c98a1e}.valley .bg.up circle{stroke:#2f6b52}
+.valley .hs.wet .wall{fill:#e8835c}.valley .hs.wet.cov .wall{fill:#f0bf4c}
+.valley .rain line{stroke:#5a9d92;stroke-width:1.6;stroke-linecap:round;animation:fall .7s linear infinite}
 @keyframes wave{to{transform:translateX(-160px)}}
 @keyframes fall{from{transform:translate(8px,-24px);opacity:0}30%{opacity:.8}to{transform:translate(-10px,44px);opacity:0}}`;
 
-const valley = (id = "v") => `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11363d"/><stop offset="1" stop-color="#071417"/></linearGradient><clipPath id="${id}c"><path d="M0 0H640V436${gBack}Z"/></clipPath></defs>
+const valley = (id = "v") => `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c48d"/><stop offset="1" stop-color="#7ba06f"/></linearGradient><clipPath id="${id}c"><path d="M0 0H640V436${gBack}Z"/></clipPath></defs>
 <g class="valley-in">${rings(470, 150)}<path class="hill" d="M0 262C90 210 170 236 250 216S410 150 510 200 600 186 640 174V460H0Z"/><path class="hill" d="M0 284C120 262 200 286 320 262S520 250 640 236V460H0Z"/>
 ${water("bk")}<path class="gr" d="${gTop}V460H0Z" fill="url(#${id}g)"/>
 ${HS.map(house).join("")}

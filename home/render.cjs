@@ -17,7 +17,7 @@ const zhPage = locale === "zh-TW", lang = zhPage ? "zh" : "en", base = zhPage ? 
 const t = (en, zh) => `<span class="${lang}">${zhPage ? zh : en}</span>`;
 const cvLink = (type, className = "btn") => `<a class="${className}" href="${cvFiles[type]}" hreflang="${locale}" type="application/pdf">${icon("paper", 18)}${documents.names[type]}</a>`;
 const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span>`;
-const tabs = (id, items, aria) => `<div class="tabs" role="tablist" data-tabs="${id}" aria-label="${aria}"><span class="ind"></span>${items.map(([k, l], i) => `<button role="tab" data-k="${k}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${l}</button>`).join("")}</div>`;
+const tabs = (id, items, aria, cls = "") => `<div class="tabs${cls}" role="tablist" data-tabs="${id}" aria-label="${aria}"><span class="ind"></span>${items.map(([k, l], i) => `<button role="tab" data-k="${k}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${l}</button>`).join("")}</div>`;
 const chip = (en, zh, live) => `<span class="chip${live ? " live" : ""}">${live ? "<i></i>" : ""}${t(en, zh)}</span>`;
 const starsOf = (r) => { const v = site.repositories[r] && site.repositories[r].stars; if (!(v >= 0)) throw new Error(`home: data/github.json has no star count for ${r}`); return v; };
 const GUIDE = "awesome-agentic-ai-zh", asOf = site.checkedAt.slice(0, 10);
@@ -47,7 +47,7 @@ ${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
 <figure class="blk hero-photo"><img src="${A}/agu2025-photo.webp" srcset="${A}/agu2025-photo-720.webp 720w, ${A}/agu2025-photo.webp 1108w" sizes="(max-width:720px) calc(100vw - 32px), 720px" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="1108" height="1477" fetchpriority="high" decoding="async"><figcaption>${t("AGU 2025, New Orleans", "AGU 2025，紐奧良")}</figcaption></figure>
 </div>`;
 /* the flood illustration belongs to one study, so it sits inside that study's card (see workCard) */
-const floodFigure = `<div class="blk deep fig">
+const floodFigure = `<div class="blk fig">
 <div class="stage"><svg id="valley" class="valley p0" viewBox="0 0 640 460" role="img" aria-label="${zhPage ? "示意圖：洪泛平原上的家戶做決定，河水上漲，結果再影響下一次決定" : "Illustration: households on a floodplain decide, the river rises, and the outcome feeds the next decision"}">${valley("hv")}</svg>
 <span class="note">${t("Illustration, not model output", "示意圖，不是模型結果")}</span>
 <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="r0" cx="22" cy="22" r="18"/><circle class="r1" cx="22" cy="22" r="18" pathLength="4" stroke-dasharray="1 4"/></svg></div>
@@ -55,7 +55,7 @@ const floodFigure = `<div class="blk deep fig">
 ${tabs("ph", phases.map((p, i) => [i, `<b>${i + 1}</b>${t(p[0], p[1])}`]), zhPage ? "研究循環" : "Research loop")}
 ${phases.map((p, i) => `<p class="cap${i ? "" : " on"}" data-panel="ph:${i}"><b class="so">${i + 1} · ${t(p[0], p[1])}</b>${t(p[2], p[3])}<small${p[6] ? ' class="jo"' : ""}>${t(p[4], p[5])}</small></p>`).join("")}
 <div class="knobs"><label>${t("River", "水位")}<input type="range" id="lv" min="0" max="100" value="8" aria-label="${zhPage ? "河川水位" : "River level"}"></label><label><button class="sw" id="adapt" aria-pressed="false" aria-label="${zhPage ? "家戶調適" : "Households adapt"}"></button>${t("Households adapt", "家戶做調適")}</label></div>
-<div class="legend"><span><i style="background:#eef6f4"></i>${t("dry", "沒淹")}</span><span><i style="background:#f4a285"></i>${t("flooded", "淹水")}</span><span><i style="background:#f7d67f"></i>${t("flooded, insured", "淹水但有保險")}</span></div>
+<div class="legend"><span><i style="background:#fffaf0"></i>${t("dry", "沒淹")}</span><span><i style="background:#e8835c"></i>${t("flooded", "淹水")}</span><span><i style="background:#f0bf4c"></i>${t("flooded, insured", "淹水但有保險")}</span></div>
 </div></div>`;
 const mqItems = [["Human–water interaction", "人水互動"], ["Decision-making under risk", "風險下的決策"], ["Agent-based modeling", "代理人基模型"], ["LLM multi-agent systems", "LLM 多代理系統"], ["Catastrophe modeling", "巨災模型"], ["Agent evaluation &amp; governance", "代理的評估與治理"]];
 const mq = `<div class="mq wrap"><div>${mqItems.map(([e, z]) => `<span>${t(e, z)}</span>`).join("")}</div></div>`;
@@ -94,7 +94,7 @@ function workCard(record) {
     `<a href="${escapeWorkText(card.credit.href)}">${escapeWorkText(workText(card.credit.label))}</a>`,
   ].filter(Boolean).join(" ");
   return [
-    `<article id="${escapeWorkText(id)}" class="blk sand rcard${figure ? " has-fig" : ""}">`,
+    `<article id="${escapeWorkText(id)}" class="blk rcard${figure ? " has-fig" : ""}">`,
     `<div>${badge}<h3>${escapeWorkText(headline)}</h3>`,
     summary ? `<p class="what">${escapeWorkText(workText(summary))}</p>` : "",
     citation && !credit ? `<p class="cite">${escapeWorkText(citation)}</p>` : "",
@@ -106,23 +106,27 @@ function workCard(record) {
     "</article>",
   ].filter(Boolean).join("\n");
 }
-const workCards = (groups) => researchWorks.filter((record) => record.card && groups.includes(record.category)).map(workCard).join("\n");
+const cardsOf = (groups) => researchWorks.filter((record) => record.card && groups.includes(record.category));
+const workCards = (groups) => cardsOf(groups).map(workCard).join("\n");
+const count = (value) => `<span class="ct" aria-hidden="true">${value}</span>`;
 const research = () => `<section id="research"><div class="wrap">
 <p class="eb">01 · ${t("Research", "研究")}</p>
-<div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2>
+<div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2></div>
+<div class="folder">
 ${tabs("rs", [
-  ["papers", `${icon("paper", 18)}${t("Papers", "論文")}`],
-  ["conferences", `${icon("board", 18)}${t("Presentations", "演講與發表")}`],
-  ["side", `${icon("book", 18)}${t("Side Projects", "其他專案")}`],
-], zhPage ? "研究成果" : "Research work")}</div>
-<div data-panel="rs:papers" class="on">
+  ["papers", `${icon("paper", 18)}${t("Papers", "論文")}${count(cardsOf(["journals", "manuscripts"]).length)}`],
+  ["conferences", `${icon("board", 18)}${t("Presentations", "演講與發表")}${count(events.length)}`],
+  ["side", `${icon("book", 18)}${t("Side Projects", "其他專案")}${count(cardsOf(["preprints", "projects"]).length)}`],
+], zhPage ? "研究成果" : "Research work", " idx")}
+<div data-panel="rs:papers" class="leaf on">
 ${workCards(["journals", "manuscripts"])}
 </div>
-<div id="research-conferences" class="blk sand" data-panel="rs:conferences">
+<div id="research-conferences" class="leaf pad" data-panel="rs:conferences">
 ${conferenceTimeline}
 </div>
-<div id="side-projects" data-panel="rs:side">
+<div id="side-projects" class="leaf" data-panel="rs:side">
 ${workCards(["preprints", "projects"])}
+</div>
 </div>
 </div></section>`;
 
@@ -136,14 +140,14 @@ const repos = [
 const repoTiles = T5.layout(repos.map(([r, ic, e, z]) => ({ r, ic, e, z, v: starsOf(r) })), [1, 3], 340);
 /* a small project still gets room for its one-line description: halfway between its true share and an equal split */
 repoTiles.rows.at(-1).items.forEach((x, _, row) => { x.w = (x.share + 1 / row.length) / 2 * 100; });
-const tileHtml = (x, top) => {
-  const [bg, fg, f2] = T5.TILE;
+const tileHtml = (x, top, i) => {
+  const [bg, fg, f2] = top ? T5.TOP : T5.TINTS[i % T5.TINTS.length];
   return `<a class="tl5 tile${top ? " t1" : ""}" data-r="${x.r}" href="${GHU}/${x.r}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}">
   <span class="tp"><span class="ic1">${icon(x.ic, top ? 26 : 20)}</span><b class="nm">${x.r}</b><span class="go" aria-hidden="true">↗</span></span>
   <span class="ds">${t(x.e, x.z)}</span>
   <span class="sn"><b>${n(x.v)}</b><small>${t("stars", "顆星")}</small></span></a>`;
 };
-const repoBlock = `<div class="stm">${repoTiles.rows.map((row, index) => `<div class="tr" style="--h:${row.h}px">${row.items.map((item) => tileHtml(item, index === 0)).join("")}</div>`).join("")}</div>
+const repoBlock = `<div class="stm">${repoTiles.rows.map((row, index) => `<div class="tr" style="--h:${row.h}px">${row.items.map((item, i) => tileHtml(item, index === 0, i)).join("")}</div>`).join("")}</div>
 <p class="tmn">${t(`GitHub star snapshot · ${asOf}`, `GitHub 星數快照 · ${asOf}`)}</p>
 <p class="project-more"><a class="btn" href="${base}work/#open-source">${t("All open-source projects", "全部開源專案")}${arr}</a></p>`;
 
@@ -199,12 +203,13 @@ const cvLabel = (k) => `<h3 class="so">${cvLabels[k]}</h3>`;
 const cv = `<section id="cv"><div class="wrap">
 <p class="eb">02 · ${t("Experience", "經歷")}</p>
 <div class="sec-h"><div><h2>${t(`Field hydrology first, then ${em("agents")}`, `先跑野外水文，再做${em("代理")}`)}</h2><p class="sub">${t("Isotopes at a reservoir, groundwater on a coast, climate ensembles, then households and floods.", "從水庫的同位素、海岸的地下水、<span class=\"nb\">氣候模式系集</span>，到家戶與洪災。")}<span class="jo">${t(" Pick a stop.", "點一站看看。")}</span></p></div></div>
-<div class="blk sand cv"><div class="cvh">${tabs("cv", Object.entries(cvLabels), zhPage ? "經歷分頁" : "Experience sections")}</div>
+<div class="folder">${tabs("cv", Object.entries(cvLabels), zhPage ? "經歷分頁" : "Experience sections", " idx")}
+<div class="blk sand cv">
 <div data-panel="cv:path" class="on">${cvLabel("path")}${pathPanel}</div>
 <div data-panel="cv:award">${cvLabel("award")}${awards.map((r) => ln(...r)).join("")}</div>
 <div class="cvd"><span>${documents.title} · PDF</span><div class="btns">${cvLink("academic", "btn pri")}${cvLink("industry")}</div></div>
 <p class="cv-publications"><a href="#research-conferences">${t("Talks and posters", "演講與海報")}</a><a href="${base}publications/">${t("Full research record", "完整研究紀錄")}</a></p>
-</div></div></section>`;
+</div></div></div></section>`;
 
 /* ---------- activity ---------- */
 const y0 = YEAR.days[0][0], y1 = YEAR.days[YEAR.days.length - 1][0], ymd = (d) => d.replace(/-0?/g, "/"), MONS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], mdy = (d) => `${MONS[+d.slice(5, 7) - 1]} ${+d.slice(8)}, ${d.slice(0, 4)}`;
@@ -213,11 +218,12 @@ const mapImg = (name, height, en, zh) => `<img class="a5f" src="${A}/commit-maps
 const playBtn = `<button class="a5p" aria-pressed="false" aria-label="${zhPage ? "播放或暫停" : "Play or pause"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pl" d="M5 2.500l9 5.500-9 5.500z"/><path class="pa" d="M3.500 2.500h3.200v11H3.500zM9.300 2.500h3.200v11H9.300z"/></svg></button>`;
 const activity = `<section id="activity"><div class="wrap">
 <p class="eb">04 · ${t("Activity", "動態")}</p>
-<div class="sec-h"><div><h2>${t(`A year of commits, run like a ${em("reservoir")}`, `一年的 commit，當成一座${em("水庫")}來操作`)}</h2><p class="sub">${t("Each day’s commits fall as rain. The reservoir keeps about two weeks of them, and the fuller it gets, the more the gate lets out.", "每天的 commit 是雨量。水庫大約留住兩週的量，水位越高，閘門放得越多。")}</p></div>${tabs("ac", [["dam", t("The dam", "水壩")], ["snake", t("Snake", "貪吃蛇")]], zhPage ? "Commit 地圖" : "Commit map")}</div>
+<div class="sec-h"><div><h2>${t(`A year of commits, run like a ${em("reservoir")}`, `一年的 commit，當成一座${em("水庫")}來操作`)}</h2><p class="sub">${t("Each day’s commits fall as rain. The reservoir keeps about two weeks of them, and the fuller it gets, the more the gate lets out.", "每天的 commit 是雨量。水庫大約留住兩週的量，水位越高，閘門放得越多。")}</p></div></div>
+<div class="folder">${tabs("ac", [["dam", t("The dam", "水壩")], ["snake", t("Snake", "貪吃蛇")]], zhPage ? "Commit 地圖" : "Commit map", " idx")}
 <div id="act5" data-days='${JSON.stringify(YEAR.days)}'>
 <div class="blk a5 on" data-panel="ac:dam" data-a5="dam"><div class="a5s" tabindex="0" role="application" aria-label="${zhPage ? "一年的 commit 注入水庫。用方向鍵逐日移動。" : "Dam filled by one year of commits. Arrow keys move through the days."}"><div class="a5c"></div><span class="a5ag">${icon("robot", 22)}</span><span class="a5call"></span>${playBtn}</div>${mapImg("dam", 532, "The past year of commits drawn as rain that fills a reservoir behind a dam, month by month.", "過去一年的 commit 畫成雨水，逐月注入水壩後方的水庫。")}</div>
 <div class="blk a5" data-panel="ac:snake" data-a5="snake"><div class="a5s" tabindex="0" role="application" aria-label="${zhPage ? "一年的 commit 排成每日方格。用方向鍵操控貪吃蛇。" : "One year of commits as a grid of days. Arrow keys steer the snake."}"><div class="a5c"></div>${playBtn}</div>${mapImg("snake", 317, "The past year of commits as a grid with one square per day, and a snake that eats the squares from the quietest day to the busiest.", "過去一年的 commit 排成每日一格，貪吃蛇從最少的那天吃到最多的那天。")}</div>
-</div>
+</div></div>
 <p class="tmn">${t("Public repositories only · ", "只算公開專案 · ")}<span id="a5range">${zhPage ? `${ymd(y0)} → ${ymd(y1)}` : `${mdy(y0)} → ${mdy(y1)}`}</span><span class="jo">${t(" · hover, drag or use the arrow keys", " · 可以滑過、拖曳，或用方向鍵")}</span></p>
 </div></section>`;
 
@@ -227,7 +233,7 @@ const contact = `<section id="contact"><div class="wrap">
 <p class="eb">05 · ${t("Contact", "聯絡")}</p>
 <div class="sec-h"><h2>${t(`Say ${em("hello")}`, `${em("聊聊")}吧`)}</h2></div>
 <div class="cgrid">
-${cc("aqua w6 mail", "mailto:" + MAIL, "mail", MAIL, t("Internships, research, or the tools", "實習、研究，或這些工具"))}
+${cc("pine w6 mail", "mailto:" + MAIL, "mail", MAIL, t("Internships, research, or the tools", "實習、研究，或這些工具"))}
 ${cc("", GHU, "github", github.label, "@WenyuChiou")}
 ${cc("", LI, "linkedin", linkedin.label, "in/wenyu-chiou")}
 ${cc("w4", SCH, "scholar", scholar.label, t("Papers and citations", "論文與引用"))}

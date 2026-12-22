@@ -32,10 +32,10 @@
 
 .provenance-workbench .pv-validation-check { opacity: 0; }
 .provenance-workbench .pv-validation-cross { opacity: 1; }
-.provenance-workbench .pv-status-light { fill: #e47c5d; }
+.provenance-workbench .pv-status-light { fill: #d2633d; }
 .provenance-workbench .pv-validator[data-accepted='true'] .pv-validation-check { opacity: 1; }
 .provenance-workbench .pv-validator[data-accepted='true'] .pv-validation-cross { opacity: 0; }
-.provenance-workbench .pv-validator[data-accepted='true'] .pv-status-light { fill: #58b27d; }
+.provenance-workbench .pv-validator[data-accepted='true'] .pv-status-light { fill: #4c9566; }
 .provenance-workbench .pv-validator [data-check='true'] .pv-validation-check { opacity:1; }
 .provenance-workbench .pv-validator [data-check='true'] .pv-validation-cross { opacity:0; }
 .provenance-workbench .pv-validator [data-check='false'] .pv-validation-check { opacity:0; }

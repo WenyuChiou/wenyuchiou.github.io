@@ -99,7 +99,7 @@ export async function auditPortfolioGuide(browser, origin, failures, { screensho
       await page.click('.navigator-submit');
       await page.waitForSelector('[data-guide-sections]:not([hidden])');
       await page.addScriptTag({ content: axe.source });
-      for (const theme of ['dark']) for (const width of [360, 390, 768, 1440]) {
+      for (const theme of ['light']) for (const width of [360, 390, 768, 1440]) {
         await page.setViewport({ width, height: width >= 768 ? 1000 : 844 });
         await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
         await page.$eval('.navigator-frame', element => { element.scrollTop = 0; });
@@ -138,5 +138,5 @@ export async function auditPortfolioGuide(browser, origin, failures, { screensho
       await page.close();
     }
   } finally { await context.close(); }
-  if (failures.length === startFailures) console.log('portfolio-guide: bilingual 3-task/local-first/citation/context/cancellation/keyboard/8-view matrix (single dark theme) passed; provider and Turnstile explicitly mocked');
+  if (failures.length === startFailures) console.log('portfolio-guide: bilingual 3-task/local-first/citation/context/cancellation/keyboard/8-view matrix (single light theme) passed; provider and Turnstile explicitly mocked');
 }
