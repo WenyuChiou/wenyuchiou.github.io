@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handlePreviewRequest, TEST_SECRET, TEST_TOKEN } from './preview.js';
+import { GUIDE_EVIDENCE } from '../../guide-evidence.js';
 
 const origin = 'http://localhost:4187';
 const env = { ALLOWED_ORIGIN: origin, ALLOWED_HOSTNAME: 'localhost', PREVIEW_TEST_VERIFICATION: 'enabled', NVIDIA_API_KEY: 'unit-only', RATE_LIMITER: { limit: async () => ({ success: true }) } };
@@ -84,6 +85,22 @@ test('test diagnostics expose only a bounded failure code, never the query or mo
   const exposed = JSON.stringify([...result.headers]) + await result.text();
   assert.equal(exposed.includes(input.query), false);
   assert.equal(exposed.includes('private fixture prose'), false);
+});
+
+test('test diagnostics tell a replaced section apart from a fully validated answer', async () => {
+  const record = GUIDE_EVIDENCE.find(item => item.id === 'wagf');
+  for (const [firstText, expected] of [[record.why.en, 'validated'], ['Airlines plan fleets, routes and ticket prices.', 'section_replaced']]) {
+    const payload = {
+      sections: ['why', 'how', 'contribution'].map((kind, index) => ({ kind, text: index ? record[kind].en : firstText, evidenceIds: ['wagf'] })),
+      matches: [{ id: 'wagf', reason: 'fixture reason' }], suggestedView: null,
+    };
+    const result = await handlePreviewRequest(request(), env, async url => String(url).includes('siteverify')
+      ? Response.json({ success: true, hostname: 'example.com' })
+      : Response.json({ choices: [{ message: { content: JSON.stringify(payload) } }] }), true);
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('X-Preview-Generation-Check'), expected);
+    assert.equal((await result.json()).sections[0].text, record.why.en);
+  }
 });
 
 test('test failures, wrong tokens and rate limits stop before generation', async () => {
