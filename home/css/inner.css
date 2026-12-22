@@ -67,6 +67,10 @@ html{scroll-padding-top:96px}
 /* the guide floats in the corner, so it never competes with the navigation */
 .navigator-header-entry .navigator-launch{position:fixed;z-index:95;top:auto;right:20px;bottom:20px;min-height:48px;border-color:var(--line-strong);background:var(--surface);box-shadow:0 14px 40px -22px rgba(84,64,28,.5)}
 .site-footer{padding-bottom:88px}
+/* while the page moves down, the menu and the guide give way to the text (home/client/scroll.js) */
+.nav-pill,.navigator-header-entry .navigator-launch{transition:transform .35s var(--ease),opacity .25s}
+.scroll-down .nav-pill:not(:focus-within){transform:translateY(-90px);opacity:0;pointer-events:none}
+.scroll-down .navigator-header-entry .navigator-launch:not(:focus-visible),.guide-away .navigator-header-entry .navigator-launch:not(:focus-visible){transform:translateY(90px);opacity:0;pointer-events:none}
 /* AI guide: a side panel on wide screens, the whole screen on a phone */
 .navigator-dialog{inset:0 0 0 auto;width:min(620px,100%);max-width:none;height:100dvh;max-height:none;margin:0;padding:0;overflow:hidden;border:0;border-radius:var(--r) 0 0 var(--r);background:var(--base);color:var(--ink);box-shadow:-30px 0 80px -40px rgba(43,52,45,.5)}
 .navigator-dialog[open]{display:flex;flex-direction:column}
@@ -217,7 +221,6 @@ html{scroll-padding-top:96px}
 .button,.button-light{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
 .button-ghost,.button-outline{border-color:var(--line-strong);background:transparent;color:var(--ink)}
 .navigator-dialog,.interactive-artifact{border-radius:20px}
-.fit-explorer-shell textarea{border-radius:14px}
 .skip-link{border-radius:12px}
 .navigator-header-entry .navigator-launch-copy small{display:none}
 .navigator-header-entry .navigator-launch{background:var(--card)}
@@ -258,7 +261,9 @@ html{scroll-padding-top:96px}
 .hire-own-title{margin-top:clamp(56px,6vw,84px)}
 .hire-ownership,.hire-projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
 .hire-ownership h3{color:var(--fg);font-size:26px;line-height:1.12}
-.hire-ownership p{margin-top:14px;color:var(--ink);font-size:17px;line-height:1.5}
+.hire-ownership li{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.hire-ownership p{color:var(--ink);font-size:18px;line-height:1.5}
+.hire-ownership .btn{margin-top:auto}
 .hire-project{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .hire-project h3{color:var(--ink);font-size:26px;line-height:1.12}
 .hire-project p:not(.chip){font-size:17px;line-height:1.5}
@@ -277,11 +282,6 @@ html{scroll-padding-top:96px}
 .hire-contact .btn{border-color:var(--bd);color:var(--onp)}
 .hire-contact .btn.pri,.hire-contact .btn:hover{border-color:transparent;background:var(--sun);color:#33290c}
 .hire-contact :focus-visible{outline-color:var(--onp)}
-.fit-explorer-shell{border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
-.fit-role-options{gap:8px;background:transparent}
-.fit-role-options label,.fit-role-options span{border-radius:14px}
-.fit-role-options span{border-color:var(--line)}
-.fit-role-options input:checked+span{box-shadow:none}
 
 @media (max-width:1000px){
   .flagship .rcard,.step{grid-template-columns:minmax(0,1fr)}
@@ -322,4 +322,4 @@ html{scroll-padding-top:96px}
   .breadcrumbs li[aria-current]{display:none}
   .step .btns .btn:not(.icon-action),.flagship .btns .btn:not(.icon-action){height:auto;min-height:48px;padding-block:8px;white-space:normal}
 }
-@media (prefers-reduced-motion:reduce){.preview,.btn,.blk,.ib{transition:none}.preview:hover,.btn:hover,a.blk:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.nav-pill,.navigator-header-entry .navigator-launch,.preview,.btn,.blk,.ib{transition:none}.preview:hover,.btn:hover,a.blk:hover{transform:none}}

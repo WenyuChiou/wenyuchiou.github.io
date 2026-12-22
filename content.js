@@ -8,7 +8,7 @@ import profileLinks from "./data/profile-links.json" with { type: "json" };
 function composeContent(base, feature) {
   const editorial = EDITORIAL[base.locale];
   const { articlesNav, ...verifiedFeatures } = feature;
-  const nav = base.nav.filter(({ id }) => ["work", "research", "publications", "about"].includes(id));
+  const nav = base.nav.filter(({ id }) => ["work", "research", "publications", "about", "hire"].includes(id));
   return {
     ...base,
     ...verifiedFeatures,

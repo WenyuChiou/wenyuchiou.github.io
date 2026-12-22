@@ -1,7 +1,7 @@
 /* The homepage, written out as static HTML at build time (prerender.mjs calls renderHome once per locale).
    One language per page; the two commit maps are drawn in the browser by home/client/activity.js. */
 const { icon, bi, valley } = require("./lib.cjs");
-const { workLinkKind, isLocalPdf, pdfOutline, previewOf, recordPreview } = require("../work-links.cjs");
+const { workLinkKind, buttonWord, isLocalPdf, previewOf, recordPreview } = require("../work-links.cjs");
 const { groupContributions } = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const { NOW, experience, awards } = require("./experience.cjs");
 const conferenceRecords = require("../data/conferences.json");
@@ -18,7 +18,8 @@ const t = (en, zh) => `<span class="${lang}">${zhPage ? zh : en}</span>`;
 const cvLink = (type, className = "btn") => `<a class="${className}" href="${cvFiles[type]}" hreflang="${locale}" type="application/pdf">${icon("paper", 18)}${documents.names[type]}</a>`;
 const em = (s) => `<em class="em">${s}</em>`, arr = `<span class="arr">↗</span>`;
 const tabs = (id, items, aria, cls = "") => `<div class="tabs${cls}" role="tablist" data-tabs="${id}" aria-label="${aria}"><span class="ind"></span>${items.map(([k, l], i) => `<button role="tab" data-k="${k}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${l}</button>`).join("")}</div>`;
-const chip = (en, zh, live) => `<span class="chip${live ? " live" : ""}">${live ? "<i></i>" : ""}${t(en, zh)}</span>`;
+const seeking = () => `<a class="chip live" href="${base}hire/"><i></i>${t("Open to Summer 2027 internships", "正在找 2027 暑期實習")}${arr}</a>`;
+const chip = (en, zh) => `<span class="chip">${t(en, zh)}</span>`;
 const starsOf = (r) => { const v = site.repositories[r] && site.repositories[r].stars; if (!(v >= 0)) throw new Error(`home: data/github.json has no star count for ${r}`); return v; };
 const GUIDE = "awesome-agentic-ai-zh", asOf = site.checkedAt.slice(0, 10);
 
@@ -33,7 +34,7 @@ const phases = [
 const hero = `<div class="wrap hero">
 <div class="intro">
 <span class="who">${t("Ph.D. Candidate · Lehigh University", "Lehigh University 博士候選人")}</span>
-${chip("Open to Summer 2027 internships", "正在找 2027 暑期實習", true)}
+${seeking()}
 <h1>${zhPage ? `<span class="zh"><span>邱文昱</span></span>` : `<span class="en"><span>Wenyu</span><span class="l2">Chiou</span></span>`}</h1>
 <p class="lead">${t(`I study how people and AI make ${em("decisions")}, and build ${em("open-source")} tools for AI agents.`, `我研究人和 AI 怎麼${em("做決定")}，也開發 AI 代理的${em("開源工具")}。`)}</p>
 <div class="btns hero-actions">
@@ -71,24 +72,22 @@ const mq = `<nav class="mq wrap" aria-label="${zhPage ? "研究主題" : "Resear
 /* ---------- research ---------- */
 const escapeWorkText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const workText = ([en, zh]) => zhPage ? zh : en;
-const pdfMark = `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path d="${pdfOutline}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-  <text x="12" y="16" text-anchor="middle" fill="currentColor" font-size="5.8" font-weight="750">PDF</text>
-</svg>`;
+/* a file or a repository: its icon and what it is; the full name is read out and shown on hover */
+const MARKS = { pdf: icon("paper", 18), github: bi("github", 18) };
 function resourceLink(link, primary = false, compact = false) {
   const kind = workLinkKind(link);
-  const mark = kind === "pdf" ? pdfMark : kind === "github" ? bi("github", 20) : "";
   const label = escapeWorkText(workText(link.label));
+  const mark = MARKS[kind] && MARKS[kind] + buttonWord(kind, label, zhPage ? "zh-TW" : "en");
   const href = link.href.startsWith("/") && !link.href.startsWith("/assets/")
     ? base + link.href.slice(1)
     : link.href;
-  const className = "btn" + (mark ? " icon-action" : compact ? " sm" : "") + (primary ? " pri" : "");
+  const className = "btn" + (mark ? " resource-icon" : "") + (compact ? " sm" : "") + (primary ? " pri" : "");
   const body = kind === "slides" ? `${icon("board", 18)}${label}` : `${label}${arr}`;
   const name = mark ? ` aria-label="${label}" title="${label}"` : "";
   const download = isLocalPdf(href) ? " download" : "";
   return `<a class="${className}" href="${escapeWorkText(href)}"${name}${download}>${mark || body}</a>`;
 }
-/* what the record looks like: a PDF opens in a new tab, and the icon beside it still downloads the file */
+/* what the record looks like: a PDF opens in a new tab, and the button beside it still downloads the file */
 const pageLocale = zhPage ? "zh-TW" : "en";
 const picture = ({ src, width, height }, className = "") => `<img${className ? ` class="${className}"` : ""} src="${src}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
 function previewLink(links, title) {
@@ -241,7 +240,7 @@ const activity = `<section id="activity"><div class="wrap">
 <div class="blk a5 on" data-panel="ac:dam" data-a5="dam"><div class="a5s" tabindex="0" role="application" aria-label="${zhPage ? "一年的 commit 注入水庫。用方向鍵逐日移動。" : "Dam filled by one year of commits. Arrow keys move through the days."}"><div class="a5c"></div><span class="a5ag">${icon("robot", 22)}</span><span class="a5call"></span>${playBtn}</div>${mapImg("dam", 532, "The past year of commits drawn as rain that fills a reservoir behind a dam, month by month.", "過去一年的 commit 畫成雨水，逐月注入水壩後方的水庫。")}</div>
 <div class="blk a5" data-panel="ac:snake" data-a5="snake"><div class="a5s" tabindex="0" role="application" aria-label="${zhPage ? "一年的 commit 排成每日方格。用方向鍵操控貪吃蛇。" : "One year of commits as a grid of days. Arrow keys steer the snake."}"><div class="a5c"></div>${playBtn}</div>${mapImg("snake", 317, "The past year of commits as a grid with one square per day, and a snake that eats the squares from the quietest day to the busiest.", "過去一年的 commit 排成每日一格，貪吃蛇從最少的那天吃到最多的那天。")}</div>
 </div></div>
-<p class="tmn">${t("Public repositories only · ", "只算公開專案 · ")}<span id="a5range">${zhPage ? `${ymd(y0)} → ${ymd(y1)}` : `${mdy(y0)} → ${mdy(y1)}`}</span><span class="jo">${t(" · hover, drag or use the arrow keys", " · 可以滑過、拖曳，或用方向鍵")}</span></p>
+<p class="tmn">${t("Public repositories only · ", "只算公開專案 · ")}<span id="a5range">${zhPage ? `${ymd(y0)} → ${ymd(y1)}` : `${mdy(y0)} → ${mdy(y1)}`}</span><span class="jo by-mouse">${t(" · hover, drag or use the arrow keys", " · 可以滑過、拖曳，或用方向鍵")}</span><span class="jo by-touch">${t(" · tap or drag the picture", " · 可以點一下或左右拖曳")}</span></p>
 </div></section>`;
 
 /* ---------- contact ---------- */
@@ -265,7 +264,7 @@ ${cc("w4", orcid.href, "orcid", orcid.label, "0009-0005-8006-1288")}
 /* links that leave the site open in a new tab without handing over the referrer, the same as on the inner pages */
 const offSite = (html) => html.replace(/<a\b([^>]*?)\bhref="(https?:\/\/[^"]+)"([^>]*)>/g, (m, a, u, b) => /\btarget=/.test(a + b) || u.startsWith("https://wenyuchiou.github.io/") ? m : `<a${a}href="${u}"${b} target="_blank" rel="noopener noreferrer">`);
 const primaryLinks = nav.map(({ href, label }) => `<a href="${base}${href.slice(1)}">${label}</a>`).join("");
-const footerLinks = [["#cv", "Experience", "經歷"], ["#activity", "Activity", "動態"], ["#contact", "Contact", "聯絡"], [`${base}hire/`, "Recruiter brief", "招募摘要"]];
+const footerLinks = [["#cv", "Experience", "經歷"], ["#activity", "Activity", "動態"], ["#contact", "Contact", "聯絡"], [`${base}hire/`, "Hire me", "招募"]];
 return offSite(`<a class="skip" href="#main">${zhPage ? "跳至主要內容" : "Skip to content"}</a>
 <header class="nav"><a class="brand" href="#top" aria-label="${zhPage ? "回到頁首" : "Top"}">WC</a><nav aria-label="${zhPage ? "主要導覽" : "Primary"}"><div class="home-nav-links">${primaryLinks}</div><details class="home-menu"><summary>${menuLabel}</summary><div class="home-menu-panel">${primaryLinks}</div></details></nav><a id="lang" href="${zhPage ? "/" : "/zh/"}" hreflang="${zhPage ? "en" : "zh-Hant-TW"}" lang="${zhPage ? "en" : "zh-Hant-TW"}" aria-label="${zhPage ? "Switch to English" : "切換到繁體中文"}">${zhPage ? "EN" : "中文"}</a></header>
 <main id="main">${hero}${mq}${research()}${cv}${projects}${activity}${contact}</main>

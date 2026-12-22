@@ -73,17 +73,20 @@ cv.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+tx("A dam 
 +'<path class="dam" d="M'+f1(xd-12)+' '+cy+'H'+f1(xd+12)+'L'+f1(xd+dw)+' '+fy+'H'+f1(xd-hw)+'Z"/><rect class="crest" x="'+f1(xd-22)+'" y="'+(cy-6)+'" width="44" height="7" rx="3"/>'
 +'<path class="wire" d="M'+f1(xd)+' '+(cy+6)+'V'+f1(yo)+'H'+f1(xo-4)+'"/>'
 +(nar?'':'<text class="tg" text-anchor="end" x="'+f1(xd-56)+'" y="74">'+tx("rain = commits that day","雨量＝當天的 commit")+'</text>')
-+'<text class="tg dk" text-anchor="'+(nar?"end":"middle")+'" x="'+f1(nar?xd-hw-8:(bx+xd-hw)/2)+'" y="'+(fy-18)+'">'+tx("storage","蓄水")+'</text>'
++'<text class="tg dk st" text-anchor="'+(nar?"end":"middle")+'" x="'+f1(nar?xd-hw-8:(bx+xd-hw)/2)+'" y="'+(fy-18)+'">'+tx("storage","蓄水")+'</text>'
 +'<text class="tg" text-anchor="end" x="'+(W-(nar?10:16))+'" y="'+(fy-44)+'">'+tx("release","放流")+'</text>'
 +'<text class="rd" x="'+(nar?12:20)+'" y="'+(nar?30:38)+'"></text><text class="rc" x="'+(nar?12:20)+'" y="'+(nar?50:60)+'"></text></g>'
 +'<line class="ax" x1="'+pl+'" y1="'+(base+.5)+'" x2="'+(W-pl)+'" y2="'+(base+.5)+'"/>'+ticks+'<g class="b0">'+bars+'</g><g class="b1" clip-path="url(#a5lit)">'+bars+'</g>'
 +'<g class="ph"><line x1="0" x2="0" y1="'+(Hs+6)+'" y2="'+base+'"/><circle cx="0" cy="'+(Hs+6)+'" r="4.5"/></g></svg>';styles(cv);
-var q=function(k){return cv.querySelector(k)},lvl=q(".lvl"),ru=q(".ru"),rl=q(".rl"),jet=q(".jet"),dn=q(".dn"),wire=q(".wire"),ph=q(".ph"),lit=q(".lit"),rd=q(".rd"),rc=q(".rc"),cls=q(".cls"),
+var q=function(k){return cv.querySelector(k)},lvl=q(".lvl"),ru=q(".ru"),rl=q(".rl"),jet=q(".jet"),dn=q(".dn"),wire=q(".wire"),ph=q(".ph"),lit=q(".lit"),rd=q(".rd"),rc=q(".rc"),cls=q(".cls"),cu=q(".ch.u"),cl2=q(".ch.l"),stx=q(".st"),
 rns=[].slice.call(cv.querySelectorAll(".rn")),kPrev=-1,zPrev=-1,sc=cv.firstChild.getBoundingClientRect().width/W||1;
 ag.style.transform="translate("+f1((xd-17)*sc)+"px,"+f1((cy-6-38)*sc)+"px)";
 function place(){var w=call.offsetWidth,lx=nar?clamp(xd*sc-w/2,4,W*sc-w-4):(xd+26)*sc;call.style.transform="translate("+f1(lx)+"px,"+f1(((nar?cy-6-74:cy-6-34))*sc)+"px)"}
 return {draw:function(i){var k=C[i]?Math.max(1,Math.round(Math.pow(C[i]/maxC,.5)*K)):0,j,g=RL[i]/maxR;
 lvl.style.transform="translateY("+f1(yl(S[i]))+"px)";ru.style.transform="translateY("+f1(yl(UP[i]))+"px)";rl.style.transform="translateY("+f1(yl(LO[i]))+"px)";
+/* a label shows only where it has room: above the bank, in the water, and off the two lines */
+var yu=yl(UP[i]),yw=yl(LO[i]),yt=fy-23;cu.style.opacity=yu<fy-34?1:0;cl2.style.opacity=yw+27<fy?1:0;
+stx.style.opacity=yl(S[i])<fy-40&&Math.abs(yu-yt)>11&&Math.abs(yw-yt)>11?1:0;
 if(k!==kPrev){for(j=0;j<K;j++)rns[j].setAttribute("class",j<k?"rn on":"rn");kPrev=k;cls.style.opacity=f1(.35+.65*Math.min(1,k/(K*.5)))}
 jet.style.strokeWidth=f1(g>.02?2+g*(nar?10:15):0);jet.style.opacity=g>.02?1:0;dn.style.transform="scaleY("+f1(.14+g*.86)+")";wire.setAttribute("class","wire"+(Z[i]===2?" on":""));
 ph.style.transform="translateX("+f1(x(i))+"px)";lit.setAttribute("width",f1(x(i)+bw/2+.5));rd.textContent=date(i);rc.textContent=cnt(C[i]);

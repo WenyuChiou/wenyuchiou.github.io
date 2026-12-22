@@ -55,6 +55,12 @@ export const GUIDE_DIRECT = [
     answer: { en: 'My email and social profiles are all here.', 'zh-TW': 'Email 和社群連結都在這裡。' },
   },
   {
+    page: 'contact', next: ['publications', 'hire'],
+    // agents or models working together is a research question, not an invitation
+    pattern: /^(?!.*(代理|模型|[和跟與] ?AI|AI ?[和跟與]|\bagents?\b|\bmodels?\b)).*(\b(collaborat(e|ing|ion|ions) with (you|wenyu)|(can|could|may) (we|i) collaborat\w*|open to collaborat\w*|(work|working) (with you|with wenyu|together)|invite (you|wenyu)|(guest|invited) (talk|lecture|speaker)|give (us )?a (talk|lecture)|speak at)\b|(可以|可不可以|能|能不能|想|有興趣|跟你|和你|與你|找你|一起)合作|合作(嗎|機會|邀約|意願)|研究合作|邀請|邀約|來演講|來分享|來授課)/i,
+    answer: { en: 'Yes, email me about a collaboration or a talk.', 'zh-TW': '歡迎。合作或演講邀請，寄 Email 給我最快。' },
+  },
+  {
     page: 'hire', next: ['documents', 'contact'],
     pattern: /\b(internships?|hiring|hire (you|wenyu)|recruit(er|ing)?|full-time|availability|graduat(e|ing|ion)|looking for (a |an )?(job|work|role))\b|實習|找工作|求職|應徵|招募|招聘|全職|畢業/i,
     answer: { en: 'I am open to Summer 2027 internships and expect my Ph.D. in December 2027.', 'zh-TW': '我正在找 2027 年暑期實習，預計 2027 年 12 月取得博士學位。' },
@@ -66,8 +72,13 @@ export const GUIDE_DIRECT = [
   },
   {
     page: 'about', next: ['research', 'documents'],
-    pattern: /\bwho (is wenyu|are you|is he|is she|are they)\b|\b(your|wenyu.s) (background|education|school|university)\b|\bwhere (do|did) you study\b|是誰|你是什麼人|自我介紹|哪間學校|哪所學校|讀哪|在哪裡念書|學歷|你的背景/i,
+    pattern: /^\W*(wenyu([ -]chiou)?|chiou,? wenyu)\W*$|^[\s?？。!！]*(邱文昱|文昱|邱同學|邱先生)[\s?？。!！]*$|\bwho (is wenyu|are you|is he|is she|are they)\b|\b(your|wenyu.s) (background|education|school|university)\b|\bwhere (do|did) you study\b|是誰|你是什麼人|自我介紹|哪間學校|哪所學校|讀哪|在哪裡念書|學歷|你的背景/i,
     answer: { en: 'I am a Ph.D. candidate in civil and environmental engineering at Lehigh University. I study how households respond to floods.', 'zh-TW': '我是 Lehigh University 土木與環境工程博士候選人，研究家戶怎麼面對洪災。' },
+  },
+  {
+    page: 'about', next: ['publications', 'documents'],
+    pattern: /^\W*taiwan\W*$|\b(in|from) taiwan\b|\bnational central university\b|^[\s?？]*[台臺]灣[\s?？]*$|在[台臺]灣|[台臺]灣人|中央大學/i,
+    answer: { en: 'I studied water and groundwater in Taiwan, at National Central University, before moving to Lehigh.', 'zh-TW': '我在中央大學念水文，做過台灣的水庫和地下水研究，之後才到 Lehigh。' },
   },
   {
     page: 'hire', next: ['expertise', 'open-source'],
@@ -88,6 +99,13 @@ export const GUIDE_DIRECT = [
 
 // A question about tools, or about the research itself, still goes to the evidence and the AI explanation.
 const NOT_DIRECT = /\b(tools?|skills? (for|to)|repo(sitory|sitories)?|organi[sz]e|workflows?|review(ing)?|writ(e|ing))\b|工具|整理|撰寫|寫論文|審查|工作流/i;
+
+/* Someone asking for a tool gets the tools, even when no topic was picked first. */
+const TOOL_QUESTION = /\b(tools?|skills? (for|to)|plugins?|repo(sitory|sitories)?|literature (review|search)|peer review|help me (write|review|organi[sz]e))\b|工具|外掛|文獻(整理|回顧|搜尋)|整理文獻|寫論文|審稿/i;
+
+export function taskForQuestion(query, activeTask) {
+  return activeTask === 'research' && TOOL_QUESTION.test(String(query || '').normalize('NFKC')) ? 'tools' : activeTask;
+}
 
 export function findDirectPage(query, locale = 'en') {
   const language = locale === 'zh-TW' ? 'zh-TW' : 'en';
@@ -126,7 +144,7 @@ export function buildReadingPath(intentId, locale = 'en', { query = '', context 
 
 export const GUIDE_COPY = {
   en: {
-    launch: 'Portfolio Guide', launchShort: 'AI guide', launchScope: 'Research · decisions · tools',
+    launch: 'AI guide', launchShort: 'AI guide', launchScope: 'Research · decisions · tools',
     eyebrow: 'AI guide', title: 'What would you like to *know*?',
     intro: 'Pick a topic, or just ask.',
     placeholder: 'Type a question', submit: 'Get AI explanation',
@@ -139,7 +157,7 @@ export const GUIDE_COPY = {
     privacy: 'This sends your question to an outside AI service. This site does not save it.',
   },
   'zh-TW': {
-    launch: '作品導覽', launchShort: 'AI 導覽', launchScope: '研究 · 決策 · 工具',
+    launch: 'AI 導覽', launchShort: 'AI 導覽', launchScope: '研究 · 決策 · 工具',
     eyebrow: 'AI 導覽', title: '想知道*什麼*？',
     intro: '點一個主題，或直接問。',
     placeholder: '輸入問題', submit: '取得 AI 講解',

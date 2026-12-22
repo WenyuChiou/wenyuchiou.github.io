@@ -281,15 +281,17 @@ for (const file of recruiterFiles) {
     if (!actions.includes(`href="${href}"`)) errors.push(`${file}: missing hire header link ${href}`);
   }
   const contactActions = html.match(/<div class="hire-contact-actions">([\s\S]*?)<\/div>/)?.[1] ?? "";
-  if (!contactActions.includes(`href="${resumeHref}"`) || !html.includes(`data-resume-href="${resumeHref}"`)) {
-    errors.push(`${file}: recruiter contact and fit results must use the industry résumé in the page language`);
+  if (!contactActions.includes(`href="${resumeHref}"`)) {
+    errors.push(`${file}: recruiter contact must use the industry résumé in the page language`);
   }
   const projects = html.match(/<div class="hire-projects">([\s\S]*?)<\/div>/)?.[1] ?? "";
   if ((projects.match(/<article /g)?.length ?? 0) !== 3 || !projects.includes(localizedPath("/#household-spending", locale))) errors.push(`${file}: expected three selected projects including the household-spending case`);
-  for (const marker of ["hire-role-title", "hire-own-title", "hire-evidence-title", "hire-fit-title", "hire-availability-title", "fit-explorer-title", "hire-contact-title"]) if (!html.includes(marker)) errors.push(`${file}: missing recruiter section ${marker}`);
+  for (const marker of ["hire-role-title", "hire-own-title", "hire-evidence-title", "hire-fit-title", "hire-availability-title", "hire-contact-title"]) if (!html.includes(marker)) errors.push(`${file}: missing recruiter section ${marker}`);
   if (!html.includes('"@type":"WebPage"') || !html.includes('"@id":"https://wenyuchiou.github.io/#wenyu-chiou"')) errors.push(`${file}: recruiter identity JSON-LD is incomplete`);
   if (!html.includes('/assets/og/recruiter-brief.png')) errors.push(`${file}: missing recruiter social preview`);
-  if (!html.includes("data-recruiter-fit-explorer=\"true\"") || !html.includes("data-fit-jd=\"true\"") || !html.includes("data-fit-role=\"true\"")) errors.push(`${file}: missing AI Recruiter Fit Explorer controls`);
+  const own = html.match(/<ol class="hire-ownership">([\s\S]*?)<\/ol>/)?.[1] ?? "";
+  for (const href of ["/work/human-grounded-llm-evaluation/", "/research/#observatory-stage-governance-repair", "/work/floodabm/"]) if (!own.includes(`href="${localizedPath(href, locale)}"`)) errors.push(`${file}: each thing Wenyu can do needs its evidence link (${href})`);
+  if (/fit-explorer|data-fit-/.test(html)) errors.push(`${file}: the removed job match is back`);
 }
 for (const marker of ["LangChain", "Model Context Protocol (MCP)", "Retrieval-Augmented Generation (RAG)", "Agent Skills", "OpenAI Codex", "Claude Code", "MATLAB", "Structural Equation Modeling (SEM)", "Agent-Based Modeling (ABM)", "Hydrological Modeling"]) if (!readFileSync("hire/index.html", "utf8").includes(marker)) errors.push(`hire/index.html: missing verified technical term ${marker}`);
 for (const marker of ["LangChain", "Model Context Protocol, MCP", "Retrieval-Augmented Generation, RAG", "Agent Skills", "OpenAI Codex", "Claude Code", "MATLAB", "Structural Equation Modeling, SEM", "Agent-Based Modeling, ABM", "Hydrological Modeling"]) if (!readFileSync("zh/hire/index.html", "utf8").includes(marker)) errors.push(`zh/hire/index.html: missing verified technical term ${marker}`);

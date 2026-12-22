@@ -1,12 +1,9 @@
-import { FIT_ROLE_PRESETS } from "./fit-data.js";
-import { buildLocalFitReport } from "./fit-explorer.js";
 import { NAVIGATOR_INDEX } from "./navigator-data.js";
 import { rankLocally } from "./navigator.js";
 import { activateProvenance } from "./features/provenance/loader.js";
 
 const RECORDS = new Map(NAVIGATOR_INDEX.records.map((record) => [record.id, record]));
 const RECORD_IDS = [...RECORDS.keys()];
-const ROLE_IDS = Object.keys(FIT_ROLE_PRESETS);
 const LENS_IDS = ["evaluation", "governance", "simulation"];
 const registrations = new WeakMap();
 
@@ -16,22 +13,16 @@ const COPY = {
     searchDescription: "Search Wenyu Chiou's public portfolio evidence for projects, research, articles, publications, open-source work, resumes, availability, or contact routes.",
     readTitle: "Read portfolio evidence",
     readDescription: "Read verified details for one or more evidence IDs returned by the portfolio search tool.",
-    fitTitle: "Analyze recruiter fit",
-    fitDescription: "Build a deterministic role-fit brief from Wenyu Chiou's public portfolio evidence. Gaps mean the website cannot verify a requirement, not that the candidate lacks it.",
     inspectTitle: "Inspect decision provenance",
     inspectDescription: "Select a Decision Provenance lens and stage in the visible page, then read its evidence status, validation focus, output, and linked case study.",
-    fitNotice: "Based only on public portfolio evidence. An evidence gap means this website cannot verify the requirement.",
   },
   "zh-TW": {
     searchTitle: "搜尋邱文昱的作品集",
     searchDescription: "搜尋邱文昱公開作品集中的專案、研究、文章、著作、開源成果、履歷、可任職時間與聯絡入口。",
     readTitle: "讀取作品集證據",
     readDescription: "依作品集搜尋工具回傳的證據 ID，讀取一筆或多筆可驗證資料。",
-    fitTitle: "分析招聘職位匹配",
-    fitDescription: "只根據邱文昱的公開作品集證據建立確定性的職位匹配摘要；證據缺口表示網站目前無法證實，不代表候選人不具備該能力。",
     inspectTitle: "檢視決策來源軌跡",
     inspectDescription: "切換頁面上可見的 Decision Provenance lens 與階段，讀取證據狀態、驗證重點、產出及相關案例。",
-    fitNotice: "結果只根據公開作品集證據。證據缺口代表本網站目前無法證實該項要求。",
   },
 };
 
@@ -79,37 +70,6 @@ function publicRecord(record, locale, windowRef, detailed = false) {
   return result;
 }
 
-function safeSnippet(value, maximum) {
-  return String(value ?? "")
-    .replace(/[<>]/g, "")
-    .replace(/[\u0000-\u001f\u007f]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, maximum);
-}
-
-function controlledRequirement(item, locale) {
-  if (!/-local-\d+$/.test(String(item.id))) return safeSnippet(item.requirement, 180);
-  if (item.evidence.length) {
-    return locale === "zh-TW"
-      ? `職缺需求對應至受控能力分類：${safeSnippet(item.capability, 120)}`
-      : `Job requirement mapped to the controlled capability: ${safeSnippet(item.capability, 120)}`;
-  }
-  return locale === "zh-TW"
-    ? "此網站目前無法證實職缺描述中的一項需求。"
-    : "A requirement in the supplied job description is not verified by this website.";
-}
-
-function boundedFitItem(item, locale, windowRef) {
-  return {
-    id: safeSnippet(item.id, 80),
-    requirement: controlledRequirement(item, locale),
-    priority: ["required", "preferred", "contextual"].includes(item.priority) ? item.priority : "contextual",
-    capability: safeSnippet(item.capability, 160),
-    evidence: item.evidence.slice(0, 3).map((evidence) => publicRecord(RECORDS.get(evidence.id), locale, windowRef)),
-  };
-}
-
 function frame(windowRef) {
   return new Promise((resolve) => {
     if (typeof windowRef?.requestAnimationFrame === "function") windowRef.requestAnimationFrame(() => resolve());
@@ -141,16 +101,6 @@ function schemas(locale) {
         locale: localeProperty,
       },
       required: ["ids"],
-      additionalProperties: false,
-    },
-    fit: {
-      type: "object",
-      properties: {
-        rolePreset: { type: "string", enum: ROLE_IDS },
-        jobDescription: { type: "string", maxLength: 8000 },
-        locale: localeProperty,
-      },
-      required: ["rolePreset"],
       additionalProperties: false,
     },
     inspect: {
@@ -205,35 +155,6 @@ export function createPortfolioWebMcpTools({ documentRef = globalThis.document, 
         return { locale, records: input.ids.map((id) => publicRecord(RECORDS.get(id), locale, windowRef, true)) };
       },
     },
-    {
-      name: "analyze_recruiter_fit",
-      title: copy.fitTitle,
-      description: copy.fitDescription,
-      inputSchema: inputSchemas.fit,
-      annotations: { readOnlyHint: true, untrustedContentHint: true },
-      async execute(input) {
-        validateObject(input, ["rolePreset", "jobDescription", "locale"]);
-        if (!ROLE_IDS.includes(input.rolePreset)) throw new TypeError("invalid_role_preset");
-        if (input.jobDescription !== undefined && (typeof input.jobDescription !== "string" || input.jobDescription.length > 8000)) throw new TypeError("invalid_job_description");
-        const locale = validateLocale(input.locale, defaultLocale);
-        const report = buildLocalFitReport({ rolePreset: input.rolePreset, jobDescription: input.jobDescription || "", locale });
-        return {
-          mode: "local_evidence_match",
-          locale,
-          notice: COPY[locale].fitNotice,
-          role: {
-            id: report.role.id,
-            title: report.role.title,
-            interpretation: report.role.interpretation,
-          },
-          strongFit: report.strongFit.slice(0, 6).map((item) => boundedFitItem(item, locale, windowRef)),
-          adjacentFit: report.adjacentFit.slice(0, 6).map((item) => boundedFitItem(item, locale, windowRef)),
-          evidenceGaps: report.evidenceGaps.slice(0, 6).map((item) => boundedFitItem(item, locale, windowRef)),
-          ownership: report.ownership.slice(0, 4).map((item) => safeSnippet(item, 220)),
-          recommendedEvidence: report.recommendedEvidence.slice(0, 4).map((item) => publicRecord(RECORDS.get(item.id), locale, windowRef)),
-        };
-      },
-    },
   ];
 
   if (documentRef?.querySelector?.("[data-provenance-explorer]")) {
@@ -262,8 +183,8 @@ export function createPortfolioWebMcpTools({ documentRef = globalThis.document, 
         await frame(windowRef);
         options.signal?.throwIfAborted?.();
         const inspector = explorer.querySelector("[data-provenance-inspector]");
+        /* a case page shows no link to itself, so there the case is the page */
         const caseHref = explorer.querySelector("[data-provenance-case]")?.getAttribute("href");
-        if (!caseHref) throw new Error("provenance_case_unavailable");
         inspector?.scrollIntoView?.({ block: "center", behavior: "instant" });
         return {
           lens: input.lens,
@@ -275,7 +196,7 @@ export function createPortfolioWebMcpTools({ documentRef = globalThis.document, 
           description: text(explorer.querySelector("[data-provenance-description]")),
           focus: text(explorer.querySelector("[data-provenance-focus]")),
           output: text(explorer.querySelector("[data-provenance-output]")),
-          caseUrl: absoluteUrl(caseHref, defaultLocale, windowRef),
+          caseUrl: caseHref ? absoluteUrl(caseHref, defaultLocale, windowRef) : new URL(windowRef.location.pathname, windowRef.location.origin).href,
         };
       },
     });

@@ -13,20 +13,17 @@ import {
   Droplets,
   RotateCcw,
   Search,
-  ShieldCheck,
-  Sparkles,
   Users,
   X,
 } from "lucide-react";
 import { CONTENT, counterpartPath, localizedPath } from "./content.js";
 import { checkedAt as githubCheckedAt, repositories as githubRepositories } from "./data/github.json";
-import { FIT_ROLE_PRESETS } from "./fit-data.js";
 import { ProvenanceIsland } from "./features/provenance/island.jsx";
 import workLinks from "./work-links.cjs";
 import experienceData from "./home/experience.cjs";
 import siteIcons from "./home/icons.cjs";
 
-const { workLinkKind, isLocalPdf, pdfOutline, previewOf, recordPreview } = workLinks;
+const { workLinkKind, buttonWord, isLocalPdf, previewOf, recordPreview } = workLinks;
 const { IC, BRAND } = siteIcons;
 const isExternal = (href) => /^(https?:)?\/\//.test(href);
 const lp = (href, locale) => (href.startsWith("/assets/") ? href : href.startsWith("/") ? localizedPath(href, locale) : href);
@@ -54,19 +51,14 @@ function SmartLink({ href, locale, children, className, download = false, title,
   );
 }
 
-/* A PDF or a repository is a round icon, anything else a labelled button: the homepage's resourceLink(). */
+/* A PDF or a repository shows its icon and what it is, anything else its own label: the homepage's resourceLink(). */
 function WorkResourceLink({ link, locale, workTitle, primary = false }) {
   const kind = workLinkKind(link);
   if (kind === "pdf" || kind === "github") {
     return (
-      <SmartLink className={`btn icon-action resource-icon${primary ? " pri" : ""}`} href={link.href} locale={locale} title={link.label} download={isLocalPdf(link.href)}>
-        {kind === "github" ? <Ico name="github" size={20} /> : (
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d={pdfOutline} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-            <text x="12" y="16" textAnchor="middle" fill="currentColor" fontSize="5.8" fontWeight="750">PDF</text>
-          </svg>
-        )}
-        <span className="sr-only">{workTitle ? `${link.label} · ${workTitle}` : link.label}</span>
+      <SmartLink className={`btn resource-icon${primary ? " pri" : ""}`} href={link.href} locale={locale} title={link.label} download={isLocalPdf(link.href)}>
+        <Ico name={kind === "github" ? "github" : "paper"} size={18} />{buttonWord(kind, link.label, locale)}
+        <span className="sr-only">: {workTitle ? `${link.label} · ${workTitle}` : link.label}</span>
       </SmartLink>
     );
   }
@@ -77,7 +69,7 @@ function WorkResourceLink({ link, locale, workTitle, primary = false }) {
   );
 }
 
-/* What a record or a tool looks like. A PDF opens in a new tab; the icon beside it still downloads the file. */
+/* What a record or a tool looks like. A PDF opens in a new tab; the button beside it still downloads the file. */
 function Preview({ preview, href, isPdf = false, title, locale }) {
   const zh = locale === "zh-TW";
   const label = isPdf ? (zh ? `在新分頁開啟 PDF：${title}` : `Open the PDF in a new tab: ${title}`) : (zh ? `前往 ${title}` : `Go to ${title}`);
@@ -420,11 +412,6 @@ function AboutPage({ content, locale }) {
   </>;
 }
 
-function RecruiterFitExplorer({ content, locale, resumeHref }) {
-  const F = content.hire.fitExplorer;
-  return <section id="fit-explorer" className="section recruiter-fit" aria-labelledby="fit-explorer-title"><div className="wrap"><div className="hire-section-title"><p className="hire-number">06</p><h2 id="fit-explorer-title">{F.title}</h2><p>{F.intro}</p></div><div className="fit-explorer-shell" data-recruiter-fit-explorer data-locale={locale} data-resume-href={resumeHref} data-email-href={`mailto:${content.contact.email}`} data-linkedin-href="https://www.linkedin.com/in/wenyu-chiou"><form data-fit-form><fieldset><legend>{F.roleLabel}</legend><div className="fit-role-options">{Object.entries(FIT_ROLE_PRESETS).map(([id, preset], index) => <label data-color-role={["model", "validation", "environment"][index]} key={id}><input type="radio" name="rolePreset" value={id} data-fit-role defaultChecked={index === 0} /><span>{preset.title[locale]}</span></label>)}</div></fieldset><label className="fit-jd-label" htmlFor="fit-job-description"><span>{F.jdLabel}</span><span><span data-fit-count>0</span> / 8,000</span></label><textarea id="fit-job-description" data-fit-jd rows="8" maxLength="8000" placeholder={F.jdPlaceholder} autoComplete="off" /><div className="fit-submit-row"><button className="button button-dark" type="submit" data-fit-submit><Sparkles aria-hidden="true" size={17} />{F.submit}</button><p><ShieldCheck aria-hidden="true" size={17} />{F.privacy}</p></div><div className="fit-turnstile" data-fit-turnstile /></form><div className="fit-analysis-status" role="status" aria-live="polite"><span className="fit-status-pulse" aria-hidden="true" /><span data-fit-status>{F.ready}</span></div><div className="fit-report" data-fit-result hidden /><noscript><p className="fit-noscript">{F.noScript}</p></noscript></div></div></section>;
-}
-
 function HirePage({ content, locale }) {
   const H = content.hire;
   const resumeHref = CV_FILES[locale].industry;
@@ -451,7 +438,7 @@ function HirePage({ content, locale }) {
       </div>
       <figure><img src="/assets/agu2026-photo-portrait.webp" width="360" height="480" alt={content.hero.imageAlt} /><figcaption>{content.hero.imageCaption}</figcaption></figure>
     </header>
-    <section className="section hire-profile" aria-labelledby="hire-role-title"><div className="wrap"><div className="hire-role"><div><p className="hire-number">01</p><h2 id="hire-role-title">{H.roleFitTitle}</h2></div><p>{H.roleFitText}</p></div><div className="hire-section-title hire-own-title"><p className="hire-number">02</p><h2 id="hire-own-title">{H.ownTitle}</h2></div><ol className="hire-ownership">{H.own.map((item, index) => <li className={`blk tint-${TINTS[index]}`} key={item.title}><h3>{item.title}</h3><p>{item.text}</p></li>)}</ol></div></section>
+    <section className="section hire-profile" aria-labelledby="hire-role-title"><div className="wrap"><div className="hire-role"><div><p className="hire-number">01</p><h2 id="hire-role-title">{H.roleFitTitle}</h2></div><p>{H.roleFitText}</p></div><div className="hire-section-title hire-own-title"><p className="hire-number">02</p><h2 id="hire-own-title">{H.ownTitle}</h2></div><ol className="hire-ownership">{H.own.map((item, index) => <li className={`blk tint-${TINTS[index]}`} key={item.title}><h3>{item.title}</h3><p>{item.text}</p><SmartLink className="btn" href={item.href} locale={locale}>{item.proof}<Arr /></SmartLink></li>)}</ol></div></section>
     <section id="selected-projects" className="section hire-evidence" aria-labelledby="hire-evidence-title">
       <div className="wrap">
         <div className="hire-section-title"><p className="hire-number">03</p><h2 id="hire-evidence-title">{H.evidenceTitle}</h2><p>{H.evidenceIntro}</p></div>
@@ -468,8 +455,7 @@ function HirePage({ content, locale }) {
       </div>
     </section>
     <section className="section hire-fit" aria-labelledby="hire-fit-title"><div className="wrap hire-fit-grid"><div><div className="hire-section-title"><p className="hire-number">04</p><h2 id="hire-fit-title">{H.fitTitle}</h2><p>{H.fitIntro}</p></div><dl className="blk hire-skills">{H.skillGroups.map((group, index) => <div data-color-role={skillRoles[index]} key={group.label}><dt>{group.label}</dt><dd>{group.items.join(" · ")}</dd></div>)}</dl></div><aside className="blk tint-sun hire-availability" aria-labelledby="hire-availability-title"><p className="hire-number">05</p><h2 id="hire-availability-title">{H.availabilityTitle}</h2><ul>{H.availability.map((item) => <li key={item}>{item}</li>)}</ul></aside></div></section>
-    <RecruiterFitExplorer content={content} locale={locale} resumeHref={resumeHref} />
-    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap"><div className="blk pine hire-split"><div><p className="hire-number">07</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="btn pri" href={resumeHref} download><Ico name="paper" size={18} />{H.resumeLabel}</a><a className="btn" href={emailHref}><Ico name="mail" size={18} />{H.emailLabel}</a><SmartLink className="btn" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Ico name="linkedin" size={18} />{H.linkedinLabel}</SmartLink></div></div></div></section>
+    <section id="contact" className="section hire-contact" aria-labelledby="hire-contact-title"><div className="wrap"><div className="blk pine hire-split"><div><p className="hire-number">06</p><h2 id="hire-contact-title">{H.contactTitle}</h2><p>{H.contactText}</p></div><div className="hire-contact-actions"><a className="btn pri" href={resumeHref} download><Ico name="paper" size={18} />{H.resumeLabel}</a><a className="btn" href={emailHref}><Ico name="mail" size={18} />{H.emailLabel}</a><SmartLink className="btn" href="https://www.linkedin.com/in/wenyu-chiou" locale={locale}><Ico name="linkedin" size={18} />{H.linkedinLabel}</SmartLink></div></div></div></section>
   </div>;
 }
 
@@ -496,7 +482,7 @@ function GovernanceTrace({ content }) {
 function CaseInteraction({ type, content }) {
   const lens = type === "pathways" ? "evaluation" : type === "timeline" ? "simulation" : "governance";
   const context = type === "pathways" ? <PathwayExplorer content={content} /> : type === "timeline" ? <FloodTimeline content={content} /> : <GovernanceTrace content={content} />;
-  return <><div id="decision-provenance" data-provenance-explorer><ProvenanceIsland content={content} initialLens={lens} /></div><details className="case-research-context"><summary>{content.locale === "zh-TW" ? "研究脈絡與方法" : "Research context and method"}</summary>{context}</details></>;
+  return <><div id="decision-provenance" data-provenance-explorer><ProvenanceIsland content={content} initialLens={lens} ownCase /></div><details className="case-research-context"><summary>{content.locale === "zh-TW" ? "研究脈絡與方法" : "Research context and method"}</summary>{context}</details></>;
 }
 
 function CaseStudyPage({ content, locale, slug }) {
@@ -526,7 +512,7 @@ function CaseStudyPage({ content, locale, slug }) {
   </article>;
 }
 
-const FOOTER_LINKS = [["/#cv", "Experience", "經歷"], ["/#activity", "Activity", "動態"], ["/#contact", "Contact", "聯絡"], ["/hire/", "Recruiter brief", "招募摘要"]];
+const FOOTER_LINKS = [["/#cv", "Experience", "經歷"], ["/#activity", "Activity", "動態"], ["/#contact", "Contact", "聯絡"], ["/hire/", "Hire me", "招募"]];
 
 function SiteFooter({ locale }) {
   const zh = locale === "zh-TW";
@@ -592,7 +578,7 @@ function PortfolioNavigator({ content, locale, inline = false, header = false })
       data-boundaries={N.boundaries}
       data-source-label={N.source}
     >
-      {!inline ? <button className="navigator-launch" type="button" data-navigator-launch aria-haspopup="dialog" aria-controls="portfolio-navigator-dialog" aria-label={`${N.launchShort}: ${N.launch}. ${N.launchScope}`} title={`${N.launch}: ${N.launchScope}`}>
+      {!inline ? <button className="navigator-launch" type="button" data-navigator-launch aria-haspopup="dialog" aria-controls="portfolio-navigator-dialog" aria-label={`${N.launch}: ${N.launchScope}`} title={`${N.launch}: ${N.launchScope}`}>
         {header ? <Compass aria-hidden="true" size={18} /> : <Search aria-hidden="true" size={18} />}
         <span className="navigator-launch-copy"><strong>{N.launch}</strong><small>{N.launchScope}</small></span>
         <span className="navigator-launch-short" aria-hidden="true">{N.launchShort}</span>

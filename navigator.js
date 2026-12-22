@@ -1,5 +1,5 @@
 import { NAVIGATOR_INDEX } from "./navigator-data.js";
-import { GUIDE_INTENTS, buildReadingPath, findDirectPage } from "./portfolio-guide-data.js";
+import { GUIDE_INTENTS, buildReadingPath, findDirectPage, taskForQuestion } from "./portfolio-guide-data.js";
 import { GUIDE_EVIDENCE } from "./guide-evidence.js";
 import { GUIDE_STAGES, validateGuideOptions, validateGuidePayload } from "./guide-protocol.js";
 import { activateProvenance } from "./features/provenance/loader.js";
@@ -377,9 +377,10 @@ export function initPortfolioNavigator(root = document) {
     if (viewButton) viewButton.hidden = true;
   };
   const localGuideResults = (query, context) => {
-    const path = buildReadingPath(activeTask, locale, { query, context });
-    if (activeTask !== 'research' || !query) return path.matches;
-    const allowed = new Set(GUIDE_EVIDENCE.filter(record => record.tasks.includes(activeTask)).map(record => record.id));
+    const task = taskForQuestion(query, activeTask);
+    const path = buildReadingPath(task, locale, { query, context });
+    if (task !== 'research' || !query) return path.matches;
+    const allowed = new Set(GUIDE_EVIDENCE.filter(record => record.tasks.includes(task)).map(record => record.id));
     const seen = new Set();
     return [...rankLocally(query, locale, NAVIGATOR_INDEX.records.length).filter(item => allowed.has(item.record.id)), ...path.matches].filter(item => {
       if (seen.has(item.record.id)) return false;
@@ -413,7 +414,7 @@ export function initPortfolioNavigator(root = document) {
     answer.textContent = '';
     const query = rawQuery.trim().slice(0, 180);
     if (!intentId && renderDirect(query)) return;
-    const path = !inline ? buildReadingPath(intentId || activeTask, locale, { query, context: refreshContext() }) : null;
+    const path = !inline ? buildReadingPath(intentId || taskForQuestion(query, activeTask), locale, { query, context: refreshContext() }) : null;
     if (sections) { sections.replaceChildren(); sections.hidden = true; }
     if (readingIntro) {
       readingIntro.hidden = !path;
@@ -474,7 +475,8 @@ export function initPortfolioNavigator(root = document) {
     const context = refreshContext();
     const contextKey = JSON.stringify(context);
     const current = () => requestGate.isCurrent(currentRequest) && (!context || contextKey === JSON.stringify(readContext()));
-    const options = inline ? null : { task: activeTask, depth, context };
+    const task = taskForQuestion(query, activeTask);
+    const options = inline ? null : { task, depth, context };
     submit.disabled = true;
     form.setAttribute('aria-busy', 'true');
     answer.hidden = true;
@@ -562,7 +564,7 @@ export function initPortfolioNavigator(root = document) {
         if (current()) setStatus(fallback, copy.local);
       });
       if (!current()) return;
-      const allowed = new Set(GUIDE_EVIDENCE.filter(record => record.tasks.includes(activeTask)).map(record => record.id));
+      const allowed = new Set(GUIDE_EVIDENCE.filter(record => record.tasks.includes(task)).map(record => record.id));
       const filtered = inline ? semanticResults : semanticResults.filter(item => allowed.has(item.record.id)).sort((a, b) => (b.score + lexicalScore(b.record, query, locale) * 0.1) - (a.score + lexicalScore(a.record, query, locale) * 0.1));
       if (filtered.length) renderResults(filtered);
       setStatus(fallback, copy.semantic);

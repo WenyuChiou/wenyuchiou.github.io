@@ -70,7 +70,7 @@ const HOME_HTML = Object.fromEntries(Object.entries(CONTENT).map(([locale, conte
 }));
 const homeCssSource = [...["fonts", "shared", "base", "blocks", "tiles"].map((name) => readText(`home/css/${name}.css`)), VALLEY_CSS, readText("home/css/site.css"), styleRules(homeClasses)].join("\n");
 const homeCss = (await esbuild.transform(homeCssSource, { loader: "css", minify: true, legalComments: "none" })).code;
-const homeJsSource = ["main", "activity", "path"].map((name) => readText(`home/client/${name}.js`)).join("\n");
+const homeJsSource = ["scroll", "main", "activity", "path"].map((name) => readText(`home/client/${name}.js`)).join("\n");
 const homeJs = (await esbuild.transform(homeJsSource, { loader: "js", minify: true, target: "es2019", legalComments: "none" })).code;
 mkdirSync(path.join(ROOT, "assets/home"), { recursive: true });
 writeFileSync(path.join(ROOT, "assets/home/home.css"), homeCss);

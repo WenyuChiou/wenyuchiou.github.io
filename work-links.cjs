@@ -1,12 +1,18 @@
 const previews = require("./data/previews.json");
 
-const pdfOutline = "M5 2.5h9l5 5v14H5zM14 2.5v5h5";
-
 function workLinkKind({ href, kind }) {
   if (kind) return kind;
   if (/^https:\/\/github\.com\//i.test(href)) return "github";
   if (/\.pdf(?:[?#]|$)/i.test(href)) return "pdf";
   return "text";
+}
+
+/* The short text on a file or repository button, worked out from its full name. */
+const PDF_WORDS = [[/poster|海報/i, "Poster PDF", "海報 PDF"], [/slides|seminar|簡報|演講/i, "Slides PDF", "簡報 PDF"], [/paper|publisher|article|論文|出版商|期刊/i, "Paper PDF", "論文 PDF"]];
+function buttonWord(kind, label, locale) {
+  if (kind === "github") return "GitHub";
+  const [, en, zh] = PDF_WORDS.find(([pattern]) => pattern.test(label)) ?? [null, "PDF", "PDF"];
+  return locale === "zh-TW" ? zh : en;
 }
 
 function isLocalPdf(href) {
@@ -25,4 +31,4 @@ function recordPreview(links, locale) {
   return link && { ...previewOf(link.href, locale), href: link.href, isPdf: workLinkKind(link) === "pdf" };
 }
 
-module.exports = { workLinkKind, isLocalPdf, pdfOutline, previewOf, recordPreview };
+module.exports = { workLinkKind, buttonWord, isLocalPdf, previewOf, recordPreview };

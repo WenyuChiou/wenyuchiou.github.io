@@ -22,6 +22,9 @@ header,main,footer{position:relative;z-index:1}
 .home-menu[open] summary:after{transform:translateY(1px) rotate(225deg)}
 .home-menu-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;padding:6px;border:1px solid var(--line2);border-radius:16px;background:var(--base);box-shadow:0 16px 36px -18px rgba(84,64,28,.5)}
 @media (max-width:560px){.home-nav-links{display:none}.home-menu{display:block}}
+/* while the page moves down the menu gives way to the text (home/client/scroll.js) */
+.nav{transition:transform .35s var(--ease),opacity .25s}.scroll-down .nav:not(:focus-within){transform:translate(-50%,-90px);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}}
 .nav #lang{height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:none;font:500 13px var(--mono);flex:none;transition:background-color .3s,color .3s}
 .nav #lang:hover{background:var(--pine);color:var(--onp)}
 
@@ -61,6 +64,7 @@ html[data-lang=zh] .tabs.idx button{letter-spacing:0}
 [data-tabs=cv]{--tc:#e7dabd}[data-tabs=cv] [aria-selected=true]{--tc:var(--sand)}
 [data-tabs=ac]{--tc:#dfe5d0}[data-tabs=ac] [aria-selected=true]{--tc:#edf1e2}
 .leaf.pad{padding:36px 40px}
+.leaf[id]{scroll-margin-top:64px} /* a jump to one tab shows the tab names too */
 .folder>.blk{z-index:1}
 .scripted .folder [data-panel].on{animation:none}.scripted .folder [data-panel].on>*{animation:pin .6s var(--ease)}
 html:not(.scripted) .leaf+.leaf{margin-top:14px}
@@ -105,7 +109,8 @@ html[data-lang=zh] .lead{letter-spacing:0;line-height:1.4;word-break:normal;line
 @media(max-width:420px){.hero .who{font-size:13px;gap:8px}}
 /* one label per line on phones, so the late web font cannot move the photo */
 @media(max-width:480px){.hero .who{display:flex;width:fit-content;margin-right:0}.hero .chip.live{display:flex;width:fit-content;margin-top:10px}}
-.hero .who,.hero .chip{vertical-align:middle}.hero .who{margin-right:10px}.hero .chip{border-color:transparent;padding:0 8px 0 4px}
+.hero .who,.hero .chip{vertical-align:middle}.hero .who{margin-right:10px}.hero a.chip{height:44px;padding:0 16px;border-color:var(--line2);background:var(--card);text-decoration:none;transition:background-color .3s,color .3s}.hero a.chip:hover,.hero a.chip:focus-visible{background:var(--pine);color:var(--onp)}
+@media (max-width:360px){.hero a.chip{padding:0 12px;font-size:12px}}
 
 /* valley figure */
 .fig{padding:0;display:flex;flex-direction:column}

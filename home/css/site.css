@@ -21,3 +21,6 @@ html:not(.scripted) .a5+.a5{margin-top:16px}
 .a5f{display:block;width:100%;height:auto;border-radius:16px}
 .scripted .so,.scripted .a5f{display:none!important}
 @media (max-width:720px){html:not(.scripted) .tdp{grid-template-columns:minmax(0,1fr)}}
+/* the reservoir hint names the controls this device has */
+.by-touch{display:none}
+@media (hover:none){.by-mouse{display:none}html.scripted .by-touch{display:inline}}

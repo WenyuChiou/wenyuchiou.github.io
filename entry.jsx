@@ -2,7 +2,7 @@ import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import { App } from "./app.jsx";
 import { initPortfolioNavigator, trackPortfolioEvent } from "./navigator.js";
-import { initRecruiterFitExplorer } from "./fit-explorer.js";
+import "./home/client/scroll.js";
 import { initWebMcpSiteTools } from "./webmcp.js";
 import { initProvenance } from "./features/provenance/loader.js";
 import { CV_FILES } from "./documents.js";
@@ -66,7 +66,6 @@ if (root) {
   }
   initProgressiveEnhancement();
   initPortfolioNavigator(root);
-  initRecruiterFitExplorer(root);
   requestAnimationFrame(() => requestAnimationFrame(initProvenance));
   void initWebMcpSiteTools().catch(() => {});
   if (page === "hire") trackPortfolioEvent("recruiter_brief_open", root.dataset.locale === "zh-TW" ? "zh-TW" : "en", "hire", "success");

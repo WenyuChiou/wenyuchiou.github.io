@@ -6,10 +6,10 @@
 .provenance,.public-updates{background:var(--paper)}
 h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
 
-.button,.icon-button,.locale-link,.navigator-launch,.segmented-control,.interactive-artifact,.fit-explorer-shell textarea{border-radius:8px}
+.button,.icon-button,.locale-link,.navigator-launch,.segmented-control,.interactive-artifact{border-radius:8px}
 
 /* Hover is a color or surface step only: no movement. */
-.button:hover,.navigator-launch:hover,.fit-evidence-links a:hover,.fit-evidence-links a:focus-visible,.fit-recommended a:hover>span:last-child,.fit-recommended a:focus-visible>span:last-child{transform:none}
+.button:hover,.navigator-launch:hover{transform:none}
 .button:hover svg,.text-link:hover svg{transform:none}
 .button:hover{background:color-mix(in oklch,var(--accent) 86%,var(--ink))}
 .button-outline:hover{background:var(--surface-2);color:var(--ink)}
@@ -132,7 +132,7 @@ h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
   
 }
 .navigator-header-entry .navigator-launch{padding:8px 10px}
-/* ---- Portfolio Guide ---- */
+/* ---- AI guide ---- */
 .navigator-header-entry .navigator-launch{min-width:0;display:flex;gap:8px;padding:10px 12px;border-radius:8px;background:transparent;border-color:var(--line)}
 
 .guide-context-entry{min-height:44px;border:0;background:transparent;padding:8px 0;font-size:1rem;text-align:left;cursor:pointer}
