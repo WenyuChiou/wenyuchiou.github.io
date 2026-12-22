@@ -138,6 +138,44 @@ const auditEvidenceStage = async (route) => {
   await page.close();
 };
 
+/* A link to a stage, from another page or from the cards above, must open it below the header. */
+const auditStageLinks = async (route) => {
+  const page = await openPage(`${route}#observatory-stage-governance-repair`, { width: 1440, height: 1000, deviceScaleFactor: 1 });
+  const read = (id) => page.evaluate((stageId) => {
+    const stage = document.getElementById(stageId);
+    return { open: stage.open, others: document.querySelectorAll(".stage[open]").length, top: Math.round(stage.getBoundingClientRect().top) };
+  }, `observatory-stage-${id}`);
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  const arrived = await read("governance-repair");
+  await page.evaluate(() => document.querySelector('.research-map a[href="#observatory-stage-llm-evaluation"]').click());
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  const clicked = await read("llm-evaluation");
+  for (const [how, state] of Object.entries({ arrived, clicked })) {
+    if (!state.open || state.others !== 1 || state.top < 40 || state.top > 240) failures.push(`${route}: a link to a research stage did not open it in view (${how}: ${JSON.stringify(state)})`);
+  }
+  await page.close();
+};
+
+/* Every research topic on the homepage must lead to its own visible record. */
+const auditTopicLinks = async (route) => {
+  const page = await openPage(route, { width: 1440, height: 1000, deviceScaleFactor: 1 });
+  const links = await page.$$eval(".mq a", (items) => items.map((item) => item.getAttribute("href")));
+  if (links.length !== 6 || new Set(links).size !== 6) failures.push(`${route}: expected six different research topic links (${links.join(", ")})`);
+  for (const href of links) {
+    if (!href.startsWith("#")) {
+      const [pathname, id] = href.split("#");
+      const file = `.${pathname}index.html`;
+      if (!fs.existsSync(file) || (id && !fs.readFileSync(file, "utf8").includes(`id="${id}"`))) failures.push(`${route}: topic link has no target: ${href}`);
+      continue;
+    }
+    await page.evaluate((hash) => document.querySelector(`.mq a[href="${hash}"]`).click(), href);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const box = await page.evaluate((hash) => { const rect = document.querySelector(hash).getBoundingClientRect(); return { height: rect.height, top: rect.top }; }, href);
+    if (!box.height || box.top < 0 || box.top > 500) failures.push(`${route}: topic link did not show ${href} (${JSON.stringify(box)})`);
+  }
+  await page.close();
+};
+
 const auditMobileMenu = async (route) => {
   const page = await openPage(route);
   await page.click(".menu-button");
@@ -916,6 +954,8 @@ async function auditFullSite() {
     await auditWebMcp(`${prefix}/work/${slug}/`, 4);
   }
   for (const route of ["/research/", "/zh/research/"]) await auditEvidenceStage(route);
+  for (const route of ["/research/", "/zh/research/"]) await auditStageLinks(route);
+  for (const route of ["/", "/zh/"]) await auditTopicLinks(route);
   await auditPortfolioNavigator("/work/", "agent governance constraints", "/research/");
   await auditPortfolioNavigator("/zh/work/", "找洪水模型", "/zh/work/floodabm/");
   await auditRecruiterFitExplorer("/hire/", "agent-systems", "Build validators and audit traces for agent actions. Operate a production Kubernetes platform.", "/research/");

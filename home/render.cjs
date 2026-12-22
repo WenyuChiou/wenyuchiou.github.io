@@ -57,8 +57,16 @@ ${phases.map((p, i) => `<p class="cap${i ? "" : " on"}" data-panel="ph:${i}"><b 
 <div class="knobs"><label>${t("River", "水位")}<input type="range" id="lv" min="0" max="100" value="8" aria-label="${zhPage ? "河川水位" : "River level"}"></label><label><button class="sw" id="adapt" aria-pressed="false" aria-label="${zhPage ? "家戶調適" : "Households adapt"}"></button>${t("Households adapt", "家戶做調適")}</label></div>
 <div class="legend"><span><i style="background:#fffaf0"></i>${t("dry", "沒淹")}</span><span><i style="background:#e8835c"></i>${t("flooded", "淹水")}</span><span><i style="background:#f0bf4c"></i>${t("flooded, insured", "淹水但有保險")}</span></div>
 </div></div>`;
-const mqItems = [["Human–water interaction", "人水互動"], ["Decision-making under risk", "風險下的決策"], ["Agent-based modeling", "代理人基模型"], ["LLM multi-agent systems", "LLM 多代理系統"], ["Catastrophe modeling", "巨災模型"], ["Agent evaluation &amp; governance", "代理的評估與治理"]];
-const mq = `<div class="mq wrap"><div>${mqItems.map(([e, z]) => `<span>${t(e, z)}</span>`).join("")}</div></div>`;
+/* the research topics, each with the one record that shows it best; the colour is the one its folder tab has below */
+const topics = [
+  ["Human–water interaction", "人水互動", "Paper · WRR 2026", "論文 · WRR 2026", "#wrr-llm-flood", "sage"],
+  ["Decision-making under risk", "風險下的決策", "Case study · flood insurance survey", "研究案例 · 洪水保險問卷", `${base}work/human-grounded-llm-evaluation/`, "sand"],
+  ["Agent-based modeling", "代理人基模型", "Paper in revision · FLOODABM", "修改中的論文 · FLOODABM", "#flood-abm", "sage"],
+  ["LLM <span class=\"nb\">multi-agent</span> systems", "LLM 多代理系統", "Tool · agent-collab-skills", "工具 · agent-collab-skills", `${base}work/#tool-agent-collab-skills`, "iris"],
+  ["Catastrophe modeling", "巨災模型", "Poster · CERCat 2026", "海報 · CERCat 2026", "#cercat26", "peach"],
+  ["Agent evaluation &amp; governance", "代理的評估與治理", "Research page · governance and repair", "研究頁 · 治理與修正", `${base}research/#observatory-stage-governance-repair`, "sand"],
+];
+const mq = `<nav class="mq wrap" aria-label="${zhPage ? "研究主題" : "Research topics"}">${topics.map(([e, z, toEn, toZh, href, tint]) => `<a href="${href}" style="--tc:var(--${tint})"><b>${t(e, z)}</b><span>${t(toEn, toZh)}</span></a>`).join("")}</nav>`;
 
 /* ---------- research ---------- */
 const escapeWorkText = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");

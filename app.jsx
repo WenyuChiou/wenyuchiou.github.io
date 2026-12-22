@@ -233,8 +233,9 @@ function FlagshipCards({ content, locale }) {
         const { role, Icon } = CASE_ROLES[item.slug];
         const source = content.evidenceSlices[item.slug]?.sources?.[0];
         const repository = content.caseStudies[item.slug]?.links.find((link) => link.href.startsWith("https://github.com/"));
+        const preview = previewOf(item.href, locale);
         return (
-        <article className={`flagship-record case-${role}`} key={item.slug}>
+        <article className={`flagship-record case-${role}${preview ? " has-preview" : ""}`} key={item.slug}>
           <header className="flagship-head">
             <span className="flagship-meta">{item.index}</span>
             <h3>{item.title}</h3>
@@ -255,6 +256,7 @@ function FlagshipCards({ content, locale }) {
               <p>{item.role}</p><dl className="flagship-detail"><div><dt>{E.methodLabel}</dt><dd>{item.practice.join(" · ")}</dd></div><div><dt>{E.limitsLabel}</dt><dd>{E.limits[item.slug]}</dd></div></dl>
             </div>
           </details>
+          {preview ? <Preview preview={preview} href={item.href} title={item.title} locale={locale} /> : null}
         </article>
       );})}</div>
       <div className="section-tail"><SmartLink className="text-link" href="/#household-spending" locale={locale}>{F.harnessLink}<ArrowRight aria-hidden="true" size={16} /></SmartLink></div>
@@ -281,7 +283,7 @@ function OpenSource({ content, locale }) {
         const stats = githubRepositories[repo.key];
         const preview = previewOf(repo.key, locale);
         return (
-          <article className={`repo-row${preview ? " has-preview" : ""}`} key={repo.key} data-repo-key={repo.key}>
+          <article className={`repo-row${preview ? " has-preview" : ""}`} key={repo.key} id={`tool-${repo.key}`} data-repo-key={repo.key}>
             <h3><Github className="repo-glyph" aria-hidden="true" size={18} /><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
             <div className="repo-main">
               <p className="repo-desc" lang={repo.descLang}>{repo.desc}</p>

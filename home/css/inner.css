@@ -182,3 +182,19 @@ p,dd,li,figcaption{text-wrap:pretty}
   .preview img{max-height:240px}
 }
 @media (prefers-reduced-motion:reduce){.preview{transition:none}.preview:hover{transform:none}}
+
+/* Space: sections sit closer together, and a case shows its picture where the right side was empty */
+.publication-groups{padding-bottom:20px}.publication-group li:last-child{padding-bottom:0}
+.repo-row{scroll-margin-top:84px}
+@media (min-width:901px){
+  .section{padding:64px 0}.hire-page .section{padding:60px 0}
+  .page-hero,.case-hero{padding-bottom:40px}
+  .publication-group{padding:44px 0}
+}
+@media (min-width:701px){
+  .flagship-record.has-preview{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto 1fr;column-gap:40px}
+  .flagship-record.has-preview>*{grid-column:1}
+  .flagship-record.has-preview>.preview{grid-column:2;grid-row:1/5}
+}
+@media (min-width:701px) and (max-width:1000px){.flagship-record.has-preview{grid-template-columns:minmax(0,1fr) 240px;column-gap:24px}}
+@media (max-width:700px){.section{padding:46px 0}.hire-page .section{padding:48px 0}.flagship-record>.preview{margin-top:16px}}

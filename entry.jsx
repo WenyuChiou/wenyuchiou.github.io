@@ -131,6 +131,20 @@ if (root) {
       menu.setAttribute("aria-label", menu.dataset.openLabel);
       menu.focus();
     });
+    /* a link to a research stage opens that stage; opening one closes the one above it, so settle after that */
+    const openStage = (hash) => {
+      const stage = /^#observatory-stage-[a-z-]+$/.test(hash) && root.querySelector(hash);
+      if (!stage) return;
+      stage.open = true;
+      const settle = () => stage.open && stage.querySelector("summary").scrollIntoView({ block: "start", behavior: "instant" });
+      requestAnimationFrame(settle);
+      window.setTimeout(settle, 320);
+    };
+    openStage(window.location.hash);
+    root.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href^="#observatory-stage-"]');
+      if (link) window.setTimeout(() => openStage(link.getAttribute("href")));
+    });
     root.querySelectorAll(".stage").forEach((stage) => {
       const summary = stage.querySelector("summary");
       let userRequested = false;

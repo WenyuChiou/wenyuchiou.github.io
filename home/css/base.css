@@ -39,7 +39,7 @@ h2{font:600 clamp(32px,4vw,54px)/1.06 var(--display);letter-spacing:-.04em;text-
 html[data-lang=zh] h2{letter-spacing:-.01em;line-height:1.18;word-break:keep-all;overflow-wrap:anywhere}
 .em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.015em;color:var(--clay)}
 html[data-lang=zh] .em{font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit}
-section{padding-top:clamp(72px,8vw,116px)}
+section{padding-top:clamp(56px,6vw,84px)}
 .sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap;margin-bottom:36px}
 .sub{color:var(--mut);font-size:17px;max-width:34em;margin-top:16px}
 
@@ -168,8 +168,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .legend{display:flex;gap:14px;flex-wrap:wrap;font:400 11px var(--mono);color:var(--mut)}.legend i{display:inline-block;box-shadow:0 0 0 1px rgba(43,52,45,.35);width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
 /* marquee */
-.mq{margin-top:56px;border-block:1px solid var(--line);padding:18px 0}
-.mq div{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font:500 15px/1.5 var(--body);color:var(--mut)}
+.mq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:32px}
+.mq a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;padding:14px 16px;border-radius:16px;background:var(--tc);color:var(--fg);text-decoration:none;transition:transform .3s var(--e),box-shadow .3s var(--e)}
+.mq b{font:600 16px/1.25 var(--display);letter-spacing:-.01em;text-wrap:balance}.mq a>span{font:400 13px/1.35 var(--body);color:#525c52}
+.mq a:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgb(43 52 45/.12)}.mq a:hover b{text-decoration:underline;text-underline-offset:3px}.mq a:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
 
 /* research */
 .rcard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:36px;padding:40px}
@@ -274,7 +276,8 @@ a.blk.cc,a.blk.flag{display:flex}
 .rcard.has-fig .mine{margin-top:28px}
 .rcard .chip{height:auto;min-height:32px;padding-block:5px;white-space:normal}
 @media (max-width:1000px){.rcard.has-fig{grid-template-columns:minmax(0,1fr)}.hero .chip{margin-top:12px}}
-@media (max-width:1100px){.mq div{justify-content:flex-start}}
+@media (max-width:1100px){.mq{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.mq{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:24px}.mq a{min-height:84px;padding:12px 14px}.mq b{font-size:15px}}
 @media (max-width:720px){
   /* phones: the photo sits beside the name, so the actions stay on the first screen */
   .hero{grid-template-columns:minmax(0,1fr) auto;gap:0}
