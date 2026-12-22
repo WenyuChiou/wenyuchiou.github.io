@@ -1,3 +1,6 @@
+# Refreshes every GitHub number on the site once a day: my repositories' stars and forks, and the pull requests
+# merged into other people's projects (data/github.json). It then rebuilds, tests and publishes the pages.
+# Scheduled workflows only run from the default branch (main); this one checks out standalone-portfolio, the live branch.
 name: Refresh website GitHub stats
 
 on:
@@ -57,7 +60,8 @@ jobs:
 
       - name: Run browser audit
         if: steps.freshness.outcome == 'failure'
-        run: npm run qa:browser
+        # Retried once: the audit also loads external files, and one network hiccup should not cost a day.
+        run: npm run qa:browser || npm run qa:browser
 
       - name: Restore platform-dependent static previews
         if: steps.freshness.outcome == 'failure'
@@ -69,33 +73,13 @@ jobs:
         id: staged
         shell: bash
         run: |
-          git add -- \
-            data/github.json \
-            assets/app.bundle.js \
-            assets/home \
-            assets/provenance \
-            index.html \
-            about \
-            articles \
-            engineering \
-            hire \
-            projects \
-            publications \
-            research \
-            work \
-            zh \
-            robots.txt \
-            sitemap.xml
-
-          if ! git diff --quiet; then
-            echo "Unexpected unstaged tracked files after the controlled build:" >&2
-            git diff --name-only >&2
-            exit 1
-          fi
-
-          if test -n "$(git ls-files --others --exclude-standard)"; then
-            echo "Unexpected untracked files after the controlled build:" >&2
-            git ls-files --others --exclude-standard >&2
+          # Stage whatever the build wrote, so adding or removing a page or asset folder never needs a change here.
+          # A change to anything other than generated files stops the job.
+          git add --all
+          unexpected="$(git diff --cached --name-only | grep -Ev '^(data/github\.json|assets/.+|([^/]+/)*index\.html|robots\.txt|sitemap\.xml)$' || true)"
+          if test -n "$unexpected"; then
+            echo "Unexpected files changed by the refresh:" >&2
+            echo "$unexpected" >&2
             exit 1
           fi
 
