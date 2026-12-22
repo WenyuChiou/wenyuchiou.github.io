@@ -42,8 +42,10 @@ visibility stop offscreen/background animation. Manual pause remains paused
 after re-entry and reset. Reduced motion disables all motion but not controls.
 Home has no lower-island animation. Case water/rain move more slowly; blinking
 and scanning use a 9.6-second cycle with a quiet interval between scans.
-The art derives from the existing research-header generator without modifying
-that generator or its assets. HTML carries labels; SVG remains decorative.
+`art.jsx` draws one illustration set (soft gradients, no outlines, isometric scenes);
+`ArtDefs` holds its colours and must be rendered once per page. HTML carries
+labels; SVG remains decorative. The resource kit
+shows one block per token left; tokens are not money, so do not draw coins.
 
 ## Verification
 

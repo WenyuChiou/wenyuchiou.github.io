@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Check, X, Pause, Play, RotateCcw, Users, Shie
 import { COPY } from './copy.js';
 import { FIXTURES, getComparison } from './behavior-data.js';
 import { LENSES, STAGES, INITIAL_STATE, REJECTED_PROPOSAL, REPAIRED_PROPOSAL, validateProposal, applyProposal, simulationState, readTrace } from './state.js';
-import { RobotArt, EvidenceArt, HomeArt, RiverArt, ValidatorArt, ResourceArt } from './art.jsx';
+import { ArtDefs, RobotArt, EvidenceArt, HomeArt, RiverArt, ValidatorArt, ResourceArt } from './art.jsx';
 import { DecisionObservatory } from './signature.jsx';
 
 function ObjectView({ label, children, onClick, selected, tone, detail }) {
@@ -128,6 +128,7 @@ export function Workbench({ provenance: P, locale, compact = false, initialLens 
   const href = locale === 'zh-TW' ? `/zh${active.caseHref}` : active.caseHref;
 
   return <div ref={root} className="provenance-workbench" data-compact={compact} data-running={running} data-motion={running ? 'running' : 'paused'} data-ready={ready} data-lens={lens} data-guide-stage={STAGES[stage]} data-guide-mode={{ direction: 'direction', groups: 'subgroup', repeats: 'stability' }[mode]} data-guide-tenure={tenure} data-guide-repaired={repaired}>
+    <ArtDefs />
     <DecisionObservatory {...{ locale, lens, stage, selectLens, selectStage }} motion={running} />
     <div className="pw-toolbar"><span>{C.synthetic}</span><div><button type="button" data-scene-play aria-label={paused ? C.play : C.pause} title={paused ? C.play : C.pause} aria-pressed={paused} disabled={reduced} onClick={() => setPaused(value => !value)}>{paused || reduced ? <Play aria-hidden="true" size={20} /> : <Pause aria-hidden="true" size={20} />}</button><button type="button" data-scene-reset aria-label={C.reset} title={C.reset} onClick={reset}><RotateCcw aria-hidden="true" size={20} /></button></div></div>
     <div className="pw-lenses" role="tablist" aria-label={P.controlLabel}>{LENSES.map((id, index) => {

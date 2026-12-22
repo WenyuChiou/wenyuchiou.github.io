@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { EvidenceArt, RiverArt, RobotArt } from './art.jsx';
+import { AuditBadge, EvidenceArt, RiverArt, RobotArt, ShieldBadge } from './art.jsx';
 
 const LABELS = {
   en: {
@@ -34,7 +34,6 @@ export function DecisionObservatory({ locale = 'en', lens, stage, selectLens, se
       <button type="button" className="decision-observatory__wing decision-observatory__evidence" data-observatory-view="simulation" aria-pressed={lens === 'simulation'} onClick={() => choose('simulation', 0)}>
         <svg viewBox="0 0 280 330" aria-hidden="true" focusable="false">
           <RiverArt uid={`${uid}-river`} />
-          <path className="do-gauge" d="M232 106v112m-10-92h10m-15 23h15m-10 23h10m-15 23h15" />
         </svg>
         <span className="decision-observatory__label"><strong>{C.environment}</strong><small>{C.evidence} · {C.ownerRenter}</small><small>{C.river}</small></span>
       </button>
@@ -42,10 +41,7 @@ export function DecisionObservatory({ locale = 'en', lens, stage, selectLens, se
       <button type="button" className="decision-observatory__robot" data-observatory-view="governance" aria-pressed={lens === 'governance' && stage === 3} onClick={() => choose('governance', 3)}>
         <svg viewBox="0 0 280 330" aria-hidden="true" focusable="false">
           <RobotArt />
-          <g className="do-validator" transform="translate(205 35)">
-            <path d="M0 10 24 0l24 10v29c0 22-24 34-24 34S0 61 0 39Z" />
-            <path d="m13 35 8 8 15-20" />
-          </g>
+          <g transform="translate(238 52)"><ShieldBadge /></g>
         </svg>
         <span className="decision-observatory__label"><strong>{C.decision}</strong><small>{C.notebook} · {C.validator}</small></span>
       </button>
@@ -53,10 +49,7 @@ export function DecisionObservatory({ locale = 'en', lens, stage, selectLens, se
       <button type="button" className="decision-observatory__wing decision-observatory__sources" data-observatory-view="evaluation" aria-pressed={lens === 'evaluation'} onClick={() => choose('evaluation', 1)}>
         <svg viewBox="0 0 280 330" aria-hidden="true" focusable="false">
           <EvidenceArt />
-          <g className="do-audit" transform="translate(188 186)">
-            <path d="M0 0h65v92H0Z" />
-            <path d="M13 20h39M13 35h30M13 58l9 9 20-23" />
-          </g>
+          <g transform="translate(186 214)"><AuditBadge /></g>
         </svg>
         <span className="decision-observatory__label"><strong>{C.science}</strong><small>{C.literature}</small><small>{C.claim} · {C.audit}</small></span>
       </button>

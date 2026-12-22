@@ -1,226 +1,330 @@
 import React, { useId } from 'react';
 import './art.css';
 
-// Adapted from scripts/build-research-header.mjs. Each root fits 280 x 330.
-// Usage: <svg viewBox="0 0 280 330"><RobotArt /></svg>; labels belong in HTML.
-const paint = (name) => `var(--pa-${name})`;
-const P = ({ d, f = 'none', s = 'edge', ...props }) => (
-  <path d={d} fill={f === 'none' ? f : paint(f)} stroke={s === 'none' ? s : paint(s)} {...props} />
-);
-const Person = () => <g fill={paint('human')}><circle cx="10" cy="7" r="7" /><path d="M0 29v-5a10 10 0 0 1 20 0v5Z" /></g>;
+/* One illustration set: soft gradients, no outlines, the site's own colours. Every root fits a 280 x 330 viewBox.
+   Usage: <ArtDefs /> once per page, then <svg viewBox="0 0 280 330"><RobotArt /></svg>. Labels belong in HTML. */
 
+const g = (name) => `url(#pvg-${name})`;
+/* name: [from, to, x1, y1, x2, y2] */
+const GRADIENTS = {
+  paper: ['#ffffff', '#cfe0de', .2, 0, .7, 1],
+  wall: ['#f7fbfa', '#d3e3e1', 0, 0, 0, 1],
+  shade: ['#b7ccca', '#86a5a5', 0, 0, 0, 1],
+  teal: ['#a9f0f1', '#46b3bc', .1, 0, .8, 1],
+  tealDeep: ['#2f8c95', '#14454f', .1, 0, .7, 1],
+  roofLit: ['#a4eef0', '#5cc6cd', 0, 0, .6, 1],
+  roofDim: ['#4aa9b1', '#2f8790', 0, 0, .6, 1],
+  roofIris: ['#dedbff', '#aaa5ee', 0, 0, .6, 1],
+  roofIrisDim: ['#918bd8', '#726cb9', 0, 0, .6, 1],
+  roofSun: ['#ffe39c', '#efbf57', 0, 0, .6, 1],
+  roofSunDim: ['#cf9f3c', '#ab7f27', 0, 0, .6, 1],
+  ink: ['#17404a', '#07171b', .1, 0, .6, 1],
+  sun: ['#ffe9b0', '#eab444', .15, 0, .8, 1],
+  sunDim: ['#d39b2c', '#a97718', 0, 0, 1, 0],
+  iris: ['#e7e5ff', '#a29cec', .15, 0, .8, 1],
+  irisDeep: ['#5a559f', '#2f2b66', .1, 0, .8, 1],
+  coral: ['#ffc9b3', '#e47c5d', .15, 0, .8, 1],
+  moss: ['#c9f5d8', '#58b27d', .2, 0, .7, 1],
+  land: ['#9fdcb0', '#4a9a74', 0, 0, 1, 1],
+  water: ['#c6f7f7', '#3aa3bd', 0, 0, .3, 1],
+  cloud: ['#ffffff', '#b8d3d6', 0, 0, 0, 1],
+  soil: ['#377a7c', '#123a41', 0, 0, 1, 0],
+};
+
+export function ArtDefs() {
+  return <svg className="pv-art-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    {Object.entries(GRADIENTS).map(([name, [from, to, x1, y1, x2, y2]]) => <linearGradient key={name} id={`pvg-${name}`} x1={x1} y1={y1} x2={x2} y2={y2}><stop offset="0" stopColor={from} /><stop offset="1" stopColor={to} /></linearGradient>)}
+    <linearGradient id="pvg-edge"><stop offset=".62" stopColor="#5f8587" stopOpacity="0" /><stop offset="1" stopColor="#5f8587" stopOpacity=".5" /></linearGradient>
+    <radialGradient id="pvg-glow"><stop offset="0" stopColor="#8de4e6" stopOpacity=".3" /><stop offset="1" stopColor="#8de4e6" stopOpacity="0" /></radialGradient>
+    <radialGradient id="pvg-spark"><stop offset="0" stopColor="#ffe9b0" stopOpacity=".75" /><stop offset="1" stopColor="#f7d67f" stopOpacity="0" /></radialGradient>
+  </defs></svg>;
+}
+
+const Ground = ({ cx = 140, cy = 300, rx = 118, ry = 24 }) => <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={g('glow')} />;
+const Line = ({ d, c = '#10242a', w = 3, ...props }) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" {...props} />;
+const PersonMark = ({ c = '#06282c' }) => <g fill={c}><circle cy="-5" r="6" /><path d="M-11 12a11 9.5 0 0 1 22 0Z" /></g>;
+
+/* ---------- isometric helpers: draw on the ground (x, y) or on a wall (along, up) and let the matrix do the perspective ---------- */
+const C30 = .866, r2 = (n) => Math.round(n * 100) / 100;
+const pt = (x, y, z = 0) => [r2((x - y) * C30), r2((x + y) / 2 - z)];
+const poly = (...points) => `M${points.map((p) => pt(...p).join(' ')).join('L')}Z`;
+const ground = (z = 0) => `matrix(${C30} .5 ${-C30} .5 0 ${-z})`;
+const leftWall = (y) => `matrix(${C30} .5 0 -1 ${r2(-C30 * y)} ${r2(y / 2)})`;    /* the wall facing front-left: (x, up) */
+const rightWall = (x) => `matrix(${-C30} .5 0 -1 ${r2(C30 * x)} ${r2(x / 2)})`;   /* the wall facing front-right: (y, up) */
+const Face = ({ points, fill }) => <path d={poly(...points)} fill={fill} stroke={fill} strokeWidth="2" strokeLinejoin="round" />;
+
+/* a slab with rounded corners, its top at z = 0 */
+function Slab({ size, r, depth, top, side }) {
+  const half = size / 2, mid = half - r * .293, [lx, ly] = pt(-mid, mid), [rx, ry] = pt(mid, -mid);
+  return <g>
+    <rect x={-half} y={-half} width={size} height={size} rx={r} transform={ground(-depth)} fill={side} />
+    <path d={`M${lx} ${ly}V${ly + depth}H${rx}V${ry}Z`} fill={side} />
+    <rect x={-half} y={-half} width={size} height={size} rx={r} transform={ground()} fill={top} />
+  </g>;
+}
+
+function Pane({ x, y, w, h, lit }) {
+  return <g>
+    <rect x={x} y={y} width={w} height={h} rx={Math.min(w, h) * .16} fill={lit ? g('sun') : g('ink')} />
+    <path d={`M${x + w / 2} ${y + 1}V${y + h - 1}M${x + 1} ${y + h * .5}H${x + w - 1}`} stroke={lit ? '#b98320' : '#7fc9ce'} strokeOpacity=".75" strokeWidth={w * .07} />
+  </g>;
+}
+
+const Tree = ({ x, y, s = 1 }) => { const [tx, ty] = pt(x, y); return <g transform={`translate(${tx} ${ty}) scale(${s})`}>
+  <ellipse cx="0" cy="1" rx="12" ry="5" fill="#0b2026" opacity=".28" />
+  <rect x="-2" y="-12" width="4" height="13" rx="2" fill="#8a6a45" />
+  <circle cy="-22" r="13" fill={g('moss')} /><circle cx="-4" cy="-27" r="4.5" fill="#fff" opacity=".28" />
+</g>; };
+
+/* a house with a pitched roof; x, y = the back corner of its footprint. roof: roofLit | roofIris | roofSun */
+function IsoHouse({ x = 0, y = 0, w = 62, d = 54, h = 40, rise = 20, roof = 'roofLit', detail = false }) {
+  const o = 5, k = o * rise / (d / 2), top = h + rise, dim = g(roof === 'roofLit' ? 'roofDim' : `${roof}Dim`), [tx, ty] = pt(x, y);
+  return <g transform={`translate(${tx} ${ty})`}>
+    <path d={poly([-6, -4], [w + 8, -4], [w + 8, d + 8], [-6, d + 8])} fill="#0b2026" opacity=".24" />
+    <Face points={[[0, d, 0], [w, d, 0], [w, d, h], [0, d, h]]} fill={g('wall')} />
+    <Face points={[[w, d, 0], [w, 0, 0], [w, 0, h], [w, d / 2, top], [w, d, h]]} fill={g('shade')} />
+    <g transform={leftWall(d)}>
+      <rect x={w * .58} y="0" width={w * .24} height={h * .62} rx="3" fill={g('tealDeep')} />
+      <circle cx={w * .76} cy={h * .29} r="1.5" fill="#f7d67f" />
+      <Pane x={w * .14} y={h * .3} w={w * .29} h={h * .4} lit />
+    </g>
+    <g transform={rightWall(w)}>
+      <Pane x={d * .32} y={h * .3} w={d * .36} h={h * .42} />
+      {detail ? <circle cx={d / 2} cy={h + rise * .32} r="5" fill={g('ink')} /> : null}
+    </g>
+    <Face points={[[-o, d / 2, top], [w + o, d / 2, top], [w + o, -o, h - k], [-o, -o, h - k]]} fill={dim} />
+    {detail ? <g>
+      <Face points={[[w * .22, d * .3, h + rise * .3], [w * .22 + 9, d * .3, h + rise * .3], [w * .22 + 9, d * .3, top + 13], [w * .22, d * .3, top + 13]]} fill={g('coral')} />
+      <Face points={[[w * .22 + 9, d * .3, h + rise * .3], [w * .22 + 9, d * .3 - 8, h + rise * .3], [w * .22 + 9, d * .3 - 8, top + 13], [w * .22 + 9, d * .3, top + 13]]} fill="#b9583e" />
+      <Face points={[[w * .22 - 1, d * .3 + 1, top + 14], [w * .22 + 10, d * .3 + 1, top + 14], [w * .22 + 10, d * .3 - 9, top + 14], [w * .22 - 1, d * .3 - 9, top + 14]]} fill="#ffd9c9" />
+    </g> : null}
+    <Face points={[[-o, d + o, h - k], [w + o, d + o, h - k], [w + o, d / 2, top], [-o, d / 2, top]]} fill={g(roof)} />
+    {[.33, .66].map((t) => <path key={t} d={`M${pt(-o + 2, d + o - t * (d / 2 + o), h - k + t * (rise + k)).join(' ')}L${pt(w + o - 2, d + o - t * (d / 2 + o), h - k + t * (rise + k)).join(' ')}`} stroke="#06282c" strokeOpacity=".13" strokeWidth="1.6" strokeLinecap="round" />)}
+    <path d={`M${pt(-o, d / 2, top).join(' ')}L${pt(w + o, d / 2, top).join(' ')}`} stroke="#fff" strokeOpacity=".65" strokeWidth="2.4" strokeLinecap="round" />
+  </g>;
+}
+
+/* a small round badge that floats next to a scene */
+const Badge = ({ x, y, fill, children }) => <g transform={`translate(${x} ${y})`}><circle r="25" fill="#071316" /><circle r="21" fill={g(fill)} />{children}</g>;
+
+/* ---------- the agent ---------- */
 export function RobotArt() {
-  return <g className="pv-art pv-robot" transform="translate(12 23) scale(.94)" aria-hidden="true">
-    <P d="M0 36h23v33H0Z" f="shade" s="proposal" />
-    <P d="M7 43h23v33H7Z" f="paper" s="proposal" />
-    <P d="M12 51h12m-12 7h12m-12 7h7M30 62h11" s="proposal" />
-    <P d="m59 229-11 19v23l55 8 23-15-7-28Zm78 2-9 29 18 16 61-5v-25l-21-19Z" f="metal" />
-    <P d="M60 251v16m13-15v17m13-17v18m66-18v17m15-16v17m16-16v14" />
-    <P d="m78 216 9 28 30-5 7-26m16 1 7 30 29-4 1-26" f="shade" />
-    <P d="m74 143 95-5 30 24-7 65-86 12-39-24-7-48Z" f="paper" />
-    <P d="m169 138 30 24-7 65-23 6Z" f="metal" />
-    <P d="m91 167 64-6 17 15-5 29-65 8-17-13Z" f="shade" />
-    <P d="m99 177 6 23 9-18 8 17 6-24m25 1c-19-8-27 27-4 23" s="human" strokeWidth="3.2" />
-    <circle cx="64" cy="162" r="20" fill={paint('metal')} />
-    <circle cx="64" cy="162" r="10" fill={paint('human-soft')} />
-    <P d="M55 181 36 206 57 232l20-15-17-15 11-15" f="paper" />
-    <P d="m49 228 14 12 21-8-5-17-9-3-3 14-8-5Z" f="paper" />
-    <circle cx="192" cy="161" r="15" fill={paint('metal')} />
-    <P d="m199 166 30-13 14 11-32 30-18-12Zm31-15 20-7 10 10-3 13-23 3Z" f="paper" />
-    <P d="M101 128v18l49-3v-20" f="metal" />
-    <P d="m54 25 108-12 39 26v94l-120 18-34-24V45Z" f="paper" />
-    <P d="m162 13 39 26v94l-27-13V32Z" f="metal" />
-    <P d="m66 34 96-10 15 13-99 12Z" f="shade" s="none" />
-    <P d="M65 64q0-10 10-12l80-9q12-1 12 11v54q0 11-11 13l-79 11q-12 1-12-10Z" f="screen" />
-    <g className="pv-blink pv-motion"><P d="M84 82q8-9 16-2m32-7q8-9 16-2" s="eyes" strokeWidth="6" /></g>
-    <P d="M106 107q12 6 22-3" s="eyes" strokeWidth="2.5" />
-    <ellipse cx="47" cy="83" rx="11" ry="22" fill={paint('metal')} />
-    <ellipse cx="47" cy="83" rx="5" ry="12" fill={paint('human-soft')} />
-    <P d="M85 21 81 3" strokeWidth="4" />
-    <circle cx="80" cy="0" r="6" fill={paint('human')} />
-    <P d="M184 56v43m7-39v33" />
-    <circle cx="59" cy="40" r="2.3" fill={paint('edge')} />
-    <circle cx="62" cy="124" r="2.3" fill={paint('edge')} />
-    <g transform="translate(198 179) rotate(8)">
-      <P d="M0 0h64l9 10v101H0Z" f="proposal-soft" s="proposal" />
-      <P d="M6 7h53l7 7v89H6Z" f="paper" s="proposal" />
-      <P d="M19-4h30v13H19Z" f="metal" s="proposal" />
-      <P d="m16 39 12-12 12 12m-20-3v15h15V35M17 66h38M17 77h27M17 88h34" s="proposal" strokeWidth="2.5" />
+  return <g className="pv-art pv-robot" aria-hidden="true">
+    <Ground cy={306} />
+    {/* the evidence it was given */}
+    <g transform="translate(13 58) rotate(-9)">
+      <rect x="9" y="-7" width="35" height="46" rx="7" fill={g('irisDeep')} />
+      <rect width="35" height="46" rx="7" fill={g('iris')} />
+      <Line d="M8 13h19M8 22h19M8 31h11" c="#3a3578" w={3} />
     </g>
+    {/* legs */}
+    <rect x="103" y="252" width="25" height="42" rx="11" fill={g('tealDeep')} /><rect x="152" y="252" width="25" height="42" rx="11" fill={g('tealDeep')} />
+    <path d="M91 303v-6a16 16 0 0 1 16-16h12a15 15 0 0 1 15 15v7a3 3 0 0 1-3 3H94a3 3 0 0 1-3-3Z" fill={g('paper')} /><path d="M146 303v-7a15 15 0 0 1 15-15h12a16 16 0 0 1 16 16v6a3 3 0 0 1-3 3h-37a3 3 0 0 1-3-3Z" fill={g('paper')} />
+    {/* the arm at its side */}
+    <Line d="M90 201C70 207 61 222 64 243" c="#2b7f89" w={19} /><circle cx="65" cy="249" r="13" fill={g('teal')} />
+    {/* the proposal it wrote */}
+    <g transform="translate(196 186) rotate(8)">
+      <rect x="4" y="5" width="68" height="92" rx="13" fill={g('irisDeep')} />
+      <rect width="68" height="92" rx="13" fill={g('iris')} />
+      <rect x="8" y="12" width="52" height="71" rx="7" fill={g('paper')} />
+      <rect x="21" y="-6" width="26" height="16" rx="7" fill={g('tealDeep')} />
+      <path d="M34 23 48 35h-4v12H24V35h-4Z" fill="#6f69c4" /><rect x="31" y="39" width="6" height="8" rx="1.5" fill="#fff" />
+      <Line d="M17 57h34M17 66h34M17 75h21" c="#a29cec" w={3.5} />
+    </g>
+    <Line d="M186 202C205 206 214 220 209 236" c="#2b7f89" w={19} /><circle cx="207" cy="243" r="13" fill={g('teal')} />
+    {/* body */}
+    <rect x="121" y="158" width="38" height="26" rx="9" fill={g('tealDeep')} />
+    <path d="M118 174h44c24 0 38 15 38 38v18c0 24-14 38-38 38h-44c-24 0-38-14-38-38v-18c0-23 14-38 38-38Z" fill={g('paper')} />
+    <path d="M118 174h44c24 0 38 15 38 38v18c0 24-14 38-38 38h-44c-24 0-38-14-38-38v-18c0-23 14-38 38-38Z" fill={g('edge')} />
+    <rect x="102" y="196" width="76" height="46" rx="17" fill={g('ink')} />
+    <Line d="m115 211 6 17 7-13 7 13 6-17M165 213a9.5 9.5 0 1 0 0 13" c="#8de4e6" w={4} />
+    {/* head */}
+    <Line d="M140 50V31" c="#4fb8bf" w={6} />
+    <circle cx="140" cy="22" r="19" fill={g('spark')} /><circle cx="140" cy="22" r="8.5" fill={g('sun')} />
+    <rect x="43" y="89" width="24" height="42" rx="12" fill={g('teal')} /><rect x="213" y="89" width="24" height="42" rx="12" fill={g('tealDeep')} />
+    <rect x="56" y="48" width="168" height="120" rx="50" fill={g('paper')} />
+    <rect x="56" y="48" width="168" height="120" rx="50" fill={g('edge')} />
+    <path d="M84 60q-14 7-19 23" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".9" />
+    <rect x="74" y="72" width="132" height="76" rx="34" fill={g('ink')} />
+    <path d="M93 80h58l-32 60h-9c-17 0-29-12-29-29 0-14 2-24 12-31Z" fill="#fff" opacity=".055" />
+    <circle cx="112" cy="106" r="25" fill={g('glow')} /><circle cx="168" cy="106" r="25" fill={g('glow')} />
+    <g className="pv-blink pv-motion" fill="#a9f0f1"><rect x="104" y="92" width="16" height="27" rx="8" /><rect x="160" y="92" width="16" height="27" rx="8" /></g>
+    <Line d="M130 125q10 8 20 0" c="#a9f0f1" w={4.5} />
+    <ellipse cx="95" cy="127" rx="8" ry="4.5" fill="#f4a285" opacity=".7" /><ellipse cx="185" cy="127" rx="8" ry="4.5" fill="#f4a285" opacity=".7" />
   </g>;
 }
 
+/* small companions for the overview row */
+export const ShieldBadge = () => <g>
+  <path d="M0-37c13 9 25 13 37 14v23c0 20-14 31-37 41-23-10-37-21-37-41v-23c12-1 24-5 37-14Z" fill="#071316" />
+  <path d="M0-30c11 7 21 11 31 12V0c0 16-11 25-31 34-20-9-31-18-31-34v-18c10-1 20-5 31-12Z" fill={g('sun')} />
+  <path d="M0-30c11 7 21 11 31 12V0c0 16-11 25-31 34Z" fill="#a97718" opacity=".28" />
+  <Line d="m-13 1 9 9 17-19" c="#4a3508" w={6} />
+</g>;
+export const AuditBadge = () => <g>
+  <rect x="-5" y="-5" width="76" height="98" rx="17" fill="#071316" />
+  <rect width="66" height="88" rx="13" fill={g('ink')} /><rect x="1.5" y="1.5" width="63" height="85" rx="11.5" fill="none" stroke="#8de4e6" strokeOpacity=".4" strokeWidth="2" />
+  {[20, 44, 68].map((y) => <g key={y} transform={`translate(17 ${y})`}><circle r="8" fill={g('moss')} /><Line d="m-3.5 0 2.5 3 4.5-5.5" c="#0c2a1a" w={2.6} /><Line d="M16 0h18" c="#7fa9ae" w={4} /></g>)}
+</g>;
+
+/* ---------- the survey: answered questions, and who answered them ---------- */
 export function EvidenceArt() {
-  return <g className="pv-art" transform="translate(46 24)" aria-hidden="true">
-    <P d="M5 70 151 43l25 23v179L27 267 5 248Z" f="human-soft" s="human" />
-    <P d="m150 45 24 23v178l-22-17Z" f="shade" s="human" />
-    <P d="M10 20 148 9v20L10 40Zm4-10L139 0v10L14 21Z" f="shade" s="human" />
-    <P d="m18 15 135-11 9 10v147L23 173Z" f="paper" s="human" />
-    <P d="m143 6 1 17 17-1" f="shade" s="human" />
-    <g transform="translate(35 45)" stroke="none"><Person /></g>
-    <P d="M75 48h61M75 63h47M36 94h98M36 108h82M36 137h65" s="muted" strokeWidth="3" />
-    <P d="M32 87h106" s="human" className="pv-scan pv-motion" opacity=".55" />
-    <P d="m10 172 145-17v87L27 267 10 251Z" f="human-soft" s="human" />
-    <P d="M32 183h92" s="human" strokeWidth="3" />
-    <g transform="translate(32 203) scale(.55)" stroke="none"><Person /></g>
-    <P d="M31 236h16v13H31Zm8-4v4m-4 5h2m4 0h2m-8 4h8" s="proposal" />
-    <P d="M62 207h16v14H62Zm56 0h16v14h-16Z" s="human" />
-    <P d="M90 207h16v14H90Z" f="human" s="human" />
-    <P d="M62 235h16v14H62Zm28 0h16v14H90Zm28 0h16v14h-16Z" s="proposal" />
-    <P d="M93 238h10v8H93Z" f="proposal" s="none" />
-  </g>;
-}
-
-export function HomeArt({ tenure = 'owner' } = {}) {
+  const rows = [[92, 3, 'tealDeep'], [128, 1, 'tealDeep'], [164, 4, 'tealDeep']];
   return <g className="pv-art" aria-hidden="true">
-    {tenure === 'renter' ? <g transform="translate(68 42) scale(1.9)" strokeWidth="1.5">
-      <P d="m-5 105 27 14 47-13-25-16Z" f="shade" />
-      <P d="M0 16 44 4l23 15v83l-44 13L0 102Z" f="shade" />
-      <P d="m23 31 44-12v83l-44 13Z" f="paper" />
-      <P d="m-3 15 47-13 27 15-48 15Z" f="metal" />
-      <P d="M3 14 43 5l17 10-37 10Z" f="bg" />
-      <P d="m33 11 12-3 9 6-12 3ZM42 9v7m4-8v7" f="metal" />
-      {[42, 65, 88].map(y => <g key={y}>
-        <P d={`M6 ${y - 9}l10 5v12l-10-5Zm25 1 12-3v15l-12 3Zm19-5 11-3v15l-11 3Z`} f="water" s="paper" />
-        <P d={`M37 ${y - 10}v15m18-20v15`} s="paper" />
-      </g>)}
-      <P d="m32 35 10-3v13l-10 3Zm19 18 9-3v13l-9 3Z" f="check" s="none" />
-      {[58, 81].map(y => <g key={y}>
-        <P d={`M26 ${y}l41-11 5 5-41 12Z`} f="shade" />
-        <P d={`M31 ${y + 6}v-9l41-11v9m-31-5v9m10-12v9m10-12v9`} />
-      </g>)}
-      <P d="m47 94 12-3v13l-12 4Z" f="human" />
-      <P d="m46 108 16-5 5 3-16 5" />
-      <g transform="translate(-13 84)">
-        <P d="M0 0h24l6 6v28H0Z" f="paper" s="proposal" />
-        <P d="M24 0v7h6M5 11h18M5 17h13m-12 9 4-4 3 3 5-2" s="proposal" />
-      </g>
-    </g> : <g transform="translate(47 43) scale(1.9)" strokeWidth="1.6">
-      <P d="m-2 91 49 23 46-25-47-21Z" f="shade" />
-      <P d="M7 43 44 22l40 23v43l-37 21L7 88Z" f="paper" />
-      <P d="m47 59 37-14v43l-37 21Z" f="shade" />
-      <P d="M60 15V3l12 4v19" f="coral-soft" />
-      <P d="m58 3 7-3 11 5-5 4Z" f="paper" />
-      <P d="m-1 45 44-38 49 35-45 23Z" f="human" />
-      <P d="m10 46 35-29m-25 35 36-27m-25 32 36-24m-25 29 36-24" s="human-soft" opacity=".65" />
-      <P d="m1 49 46 22 42-23" />
-      <P d="m14 58 17 8v18l-17-8Zm45 5 15-7v19l-15 7Z" f="water" s="paper" />
-      <P d="m22 62 0 17m-8-13 17 8m35-15v20m-7-7 15-7" s="paper" />
-      <P d="m35 81 10 5v21l-10-5Z" f="human" />
-      <circle cx="42" cy="94" r="1.4" fill={paint('paper')} stroke="none" />
-      <P d="m30 101 16 8-7 4-16-8Zm-7 6 16 8-6 3-16-8Z" f="paper" />
-      <P d="M7 91 14 94v8l-9-4ZM74 93l10-5v8l-10 5Z" f="land" s="green" />
-      <g transform="translate(71 128)">
-        <circle r="6" fill={paint('check-soft')} stroke={paint('check')} />
-        <P d="M6 0h15m-5 0v5m5-5v4" s="check" strokeWidth="2.8" />
-      </g>
-    </g>}
+    <Ground cy={302} />
+    <rect x="66" y="36" width="160" height="236" rx="22" fill={g('irisDeep')} transform="rotate(8 146 154)" />
+    <rect x="58" y="36" width="160" height="236" rx="22" fill={g('iris')} transform="rotate(3 138 154)" />
+    <rect x="46" y="38" width="166" height="244" rx="22" fill={g('paper')} />
+    <rect x="98" y="24" width="62" height="28" rx="13" fill={g('tealDeep')} /><circle cx="129" cy="36" r="5" fill="#071316" />
+    <Line d="M66 72h70" c="#2b7f89" w={7} /><Line d="M150 72h26" c="#a9c4c4" w={7} />
+    {rows.map(([y, on, tone]) => <g key={y}>
+      <Line d={`M66 ${y}h${on === 1 ? 74 : 98}`} c="#a9c4c4" w={4.5} />
+      {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={73 + i * 27} cy={y + 16} r="7.5" fill={i === on ? g(tone) : 'none'} stroke={i === on ? 'none' : '#a9c4c4'} strokeWidth="2.6" />)}
+    </g>)}
+    <rect x="54" y="80" width="150" height="7" rx="3.5" fill="#46b3bc" className="pv-scan pv-motion" opacity="0" />
+    <g transform="translate(66 266)">{[[0, 22], [19, 38], [38, 52], [57, 33], [76, 17]].map(([x, h], i) => <rect key={x} x={x} y={-h} width="13" height={h} rx="4.5" fill={g(i === 2 ? 'sun' : 'teal')} />)}</g>
+    <Badge x={64} y={300} fill="teal"><g transform="translate(0 2)"><PersonMark /></g></Badge>
+    <Badge x={108} y={304} fill="sun"><g transform="translate(0 2)"><PersonMark c="#4a3508" /></g></Badge>
   </g>;
 }
 
-const riverOutline = 'M109 29c27 25-25 43-21 66s53 23 34 51-40 22-38 61l15 8c-4-29 15-37 30-54s20-38-10-56-24-19-2-40 14-28 6-36Z';
-const riverLine = 'M114 33c17 20-27 43-19 64s54 24 27 52-27 29-29 60';
-
-function BasinHouse({ x, y, scale, roof }) {
-  return <g transform={`translate(${x} ${y}) scale(${scale})`} strokeWidth="1.8">
-    <P d="m0 25 29-17 32 19v42L30 87 0 69Z" f="paper" />
-    <P d="m30 44 31-17v42L30 87Z" f="shade" />
-    <P d="m-6 29 35-32 39 29-37 21Z" f={roof} />
-    <P d="m5 30 25-24m-13 31 25-23m-13 30 26-22" s="paper" opacity=".35" />
-    <P d="m10 46 10 6v14L10 60Zm33 7 9-5v15l-9 5Z" f="water" s="none" />
-    <P d="m15 49 0 14m-5-10 10 6m28-7v15m-5-4 9-5" s="paper" strokeWidth="1.2" />
-    <P d="m9 65 10 6v10L9 75Z" f="edge" s="none" />
+/* ---------- the household ---------- */
+export function HomeArt({ tenure = 'owner' } = {}) {
+  const floors = [0, 1, 2], W = 74, D = 66, F = 42, H = F * 3 + 8;
+  return <g className="pv-art" aria-hidden="true">
+    <Ground cy={286} />
+    <g transform="translate(140 212)">
+      <Slab size={164} r={34} depth={18} top={g('land')} side={g('soil')} />
+      {tenure === 'renter' ? <g>
+        <Tree x={-54} y={34} s={.95} />
+        <g transform={`translate(${pt(-36, -34).join(' ')})`}>
+          <path d={poly([-6, -4], [W + 9, -4], [W + 9, D + 9], [-6, D + 9])} fill="#0b2026" opacity=".24" />
+          <Face points={[[0, D, 0], [W, D, 0], [W, D, H], [0, D, H]]} fill={g('wall')} />
+          <Face points={[[W, D, 0], [W, 0, 0], [W, 0, H], [W, D, H]]} fill={g('shade')} />
+          <g transform={leftWall(D)}>
+            {floors.map((f) => <g key={f}>
+              {f ? <path d={`M2 ${f * F + 2}H${W - 2}`} stroke="#a9c4c4" strokeWidth="2.5" /> : null}
+              <Pane x={10} y={f * F + 13} w={21} h={21} lit={f === 1} />
+              {f ? <Pane x={43} y={f * F + 13} w={21} h={21} /> : <g><rect x="42" y="0" width="23" height="32" rx="3" fill={g('tealDeep')} /><circle cx="60" cy="15" r="1.8" fill="#f7d67f" /></g>}
+            </g>)}
+            {/* the rented flat */}
+            <rect x="4" y={F + 5} width="34" height="35" rx="6" fill="none" stroke="#eab444" strokeWidth="3" />
+          </g>
+          <g transform={rightWall(W)}>{floors.map((f) => <g key={f}>{f ? <path d={`M2 ${f * F + 2}H${D - 2}`} stroke="#6f9191" strokeWidth="2.5" /> : null}<Pane x={9} y={f * F + 13} w={18} h={21} /><Pane x={38} y={f * F + 13} w={18} h={21} /></g>)}</g>
+          <Face points={[[-3, D + 3, H], [W + 3, D + 3, H], [W + 3, D + 3, H + 8], [-3, D + 3, H + 8]]} fill={g('roofIris')} />
+          <Face points={[[W + 3, D + 3, H], [W + 3, -3, H], [W + 3, -3, H + 8], [W + 3, D + 3, H + 8]]} fill={g('roofIrisDim')} />
+          <Face points={[[-3, -3, H + 8], [W + 3, -3, H + 8], [W + 3, D + 3, H + 8], [-3, D + 3, H + 8]]} fill="#cfcbfb" />
+          <Face points={[[5, 5, H + 8], [W - 5, 5, H + 8], [W - 5, D - 5, H + 8], [5, D - 5, H + 8]]} fill="#8d87d4" />
+        </g>
+        <Tree x={66} y={18} s={.8} />
+      </g> : <g>
+        <Tree x={-52} y={-18} s={1.15} />
+        <g transform={ground()}><path d="M22 34v44" stroke="#f3ead6" strokeWidth="15" strokeLinecap="round" opacity=".9" /></g>
+        <IsoHouse x={-46} y={-46} w={96} d={82} h={62} rise={31} detail />
+        <Tree x={-44} y={62} s={.8} />
+      </g>}
+    </g>
+    {tenure === 'renter'
+      ? <Badge x={226} y={250} fill="iris"><rect x="-10" y="-13" width="20" height="26" rx="4" fill="#fff" /><Line d="M-5-6H5M-5 0H5M-5 6h5" c="#6f69c4" w={2.4} /></Badge>
+      : <Badge x={226} y={250} fill="sun"><g transform="rotate(-38)"><circle cx="-6" r="6" fill="none" stroke="#4a3508" strokeWidth="4" /><Line d="M0 0h14M9 0v5M14 0v6" c="#4a3508" w={4} /></g></Badge>}
   </g>;
 }
 
+/* ---------- the river basin ---------- */
 export function RiverArt({ uid } = {}) {
-  const fallback = useId();
-  const prefix = uid ?? fallback;
-  const riverId = `${prefix}-river-mask`;
-  const rainId = `${prefix}-rain-mask`;
-  return <g className="pv-art" transform="translate(27 39)" strokeWidth="1.6" aria-hidden="true">
+  const fallback = useId(), prefix = uid ?? fallback, land = `${prefix}-land`, sky = `${prefix}-sky`;
+  const S = 178, river = 'M-26-89C-20-50 28-52 26-18S-30 12-22 44-6 74-6 92';
+  return <g className="pv-art" aria-hidden="true">
     <defs>
-      <clipPath id={riverId}><path d={riverOutline} /></clipPath>
-      <clipPath id={rainId}><path d="M106 19h82v40h-82Z" /></clipPath>
+      <clipPath id={land}><rect x={-S / 2} y={-S / 2} width={S} height={S} rx="30" /></clipPath>
+      <clipPath id={sky}><path d="M78 62h132v60H78Z" /></clipPath>
     </defs>
-    <P d="m4 178 136 53 72-131v43L140 273 4 219Z" f="metal" />
-    <P d="m5 193 135 54 71-131M5 208l135 54 71-131" />
-    <P d="m4 178 64-148 74-7 70 77-72 131Z" f="land" s="green" />
-    <P d="m17 148 42-98 16-9 31 9-38 57-22 50Z" f="hill" s="none" />
-    <P d="M48 100 68 53l20-8M27 155l23-23 21-10m79-50 21 29-12 17M140 201l17-14 16-1" s="green" />
-    <P d="M99 66c-25 17-17 36 2 49s18 24 4 40-29 30-28 46l24 12c1-25 30-45 42-67s-12-32-25-45-8-23-5-29Z" f="water-soft" s="none" opacity=".4" />
-    <P d={riverOutline} f="water-soft" s="water" />
-    <P d={riverLine} s="water" opacity=".45" />
-    <P d="M82 61q-5 15 12 23m-22-10 10 4m70-32q-23-4-28 16m-5-18 8 5" s="water" strokeWidth="2.4" />
-    <g clipPath={`url(#${riverId})`}>
-      <P d={riverLine} s="paper" strokeWidth="2.6" strokeDasharray="5 15" className="pv-water pv-motion" />
+    <Ground cy={300} />
+    <g transform="translate(140 194)">
+      <Slab size={S} r={30} depth={40} top={g('land')} side={g('soil')} />
+      <path d="M-141 32q70 44 141 66 71-22 141-66" fill="none" stroke="#8de4e6" strokeOpacity=".16" strokeWidth="3" transform="translate(0 7) scale(.93 .93)" />
+      {/* where the river leaves the block */}
+      <path d={`M${pt(-18, S / 2).join(' ')}L${pt(8, S / 2).join(' ')}v31q-6 7-11 1t-11-6z`} fill={g('water')} />
+      <g transform={ground()}><g clipPath={`url(#${land})`}>
+        <path d="M-89-89H-42C-36-44-6-34-10-10S-52 20-46 92H-89Z" fill="#fff" opacity=".1" />
+        <path d={river} fill="none" stroke="#f3ead6" strokeWidth="38" opacity=".85" />
+        <path d={river} fill="none" stroke="#3aa3bd" strokeWidth="27" />
+        <path d={river} fill="none" stroke="#7fdfe6" strokeWidth="17" />
+        <g fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
+          <path d={river} transform="translate(-6 0)" strokeDasharray="13 27" opacity=".85" className="pv-water pv-motion" /><path d={river} transform="translate(5 0)" strokeDasharray="7 33" opacity=".7" className="pv-water pv-water-late pv-motion" />
+        </g>
+      </g></g>
+      <Tree x={-62} y={-66} s={.9} /><Tree x={-74} y={-30} s={.7} />
+      <IsoHouse x={36} y={-70} w={40} d={34} h={25} rise={13} />
+      <Tree x={76} y={-10} s={.7} />
+      <IsoHouse x={-76} y={2} w={36} d={31} h={23} rise={12} roof="roofSun" />
+      <IsoHouse x={26} y={28} w={40} d={34} h={25} rise={13} roof="roofIris" />
+      <Tree x={-60} y={66} s={.75} />
+      {/* water gauge on the bank */}
+      <g transform={`translate(${pt(-9, -40).join(' ')})`}><rect x="-5" y="-47" width="10" height="50" rx="4" fill={g('paper')} />
+        <path d="M-5-8H5v7a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4Z" fill="#e47c5d" /><Line d="M-1-38h5M1-30h3M-1-22h5M1-14h3" c="#17404a" w={2} /></g>
     </g>
-    <P d="M110 17c-13-1-12-19 0-20 5-17 29-17 35-4 16-10 30-1 29 10 19-2 23 16 9 19Z" f="bg" s="water" />
-    <P d="M117 9q4-9 16-7m21 5q9-7 16 3" s="shade" />
-    <g clipPath={`url(#${rainId})`}>
-      <P d="m116 25-4 9m24-9-4 9m24-9-4 9m24-9-4 9" s="water" strokeWidth="2.5" className="pv-rain pv-motion" />
-      <P d="m127 18-3 7m24-7-3 7m24-7-3 7" s="water" className="pv-rain pv-rain-back pv-motion" />
+    {/* rain */}
+    <g clipPath={`url(#${sky})`}>
+      <Line d="m102 66-4 11m28-11-4 11m28-11-4 11m28-11-4 11" c="#8de4e6" w={4} className="pv-rain pv-motion" />
+      <Line d="m114 62-3 9m28-9-3 9m28-9-3 9" c="#c6f7f7" w={3} className="pv-rain pv-rain-back pv-motion" />
     </g>
-    <P d="M77 125q29-29 69-16M81 140q15 37 47 44" s="human" strokeDasharray="3 4" />
-    <BasinHouse x={127} y={87} scale={.66} roof="water" />
-    <BasinHouse x={56} y={107} scale={.56} roof="human" />
-    <BasinHouse x={116} y={164} scale={.49} roof="metal" />
-    <P d="m62 144 28 11-3 15-30-12Z" f="human-soft" s="human" />
-    <P d="m65 143 8-4 6 7 8-3 9 8" s="human" strokeWidth="3" />
-    <P d="M78 166v39m-8-30h8m-5 8h5m-8 8h8m-5 8h5" s="paper" strokeWidth="4" />
-    <P d="M78 166v39m-8-30h8m-5 8h5m-8 8h8m-5 8h5" />
-    <P d="m81 188 9-4v8Z" f="coral" s="none" />
-    {[[74, 29], [180, 108], [30, 132]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}>
-      <P d="M0 7v13" strokeWidth="3" />
-      <P d="M-8 10-5-3 0-12 7-2 10 10 1 14Z" f="hill" s="green" />
-    </g>)}
+    <path d="M97 68a21 21 0 0 1-2-42 33 33 0 0 1 61-9 25 25 0 0 1 33 18 17 17 0 0 1-3 33Z" fill={g('cloud')} />
+    <path d="M97 68a21 21 0 0 1-19-13c22 7 84 8 120-6a17 17 0 0 1-12 19Z" fill="#7fa9ae" opacity=".4" />
   </g>;
 }
 
+/* ---------- the validator: three checks before anything changes ---------- */
 export function ValidatorArt({ accepted = false, checks = [accepted, accepted, accepted] } = {}) {
-  return <g className="pv-art pv-validator" data-accepted={accepted ? 'true' : 'false'} transform="translate(42 12) scale(.96)" aria-hidden="true">
-    <P d="M7 25 174 14l21 21v225l-168 15L7 258Z" f="check-soft" s="check" />
-    <P d="m174 14 21 21v225l-21-18Z" f="metal" s="check" />
-    <P d="M21 46h149v181H21Z" f="bg" s="check" />
-    <P d="M21 105h149M21 165h149" s="shade" />
-    <P d="M41 25v-8a22 22 0 0 1 44 0v8" f="paper" s="check" />
-    <P d="M47 15h3m3-11 2 3m8-8v4m10 1-2 3m5 8h3M63 17 73 3" s="check" />
-    <P d="M128 22V9h25v12m-29-13h33v-9h-33Z" f="metal" s="check" />
-    <P d="m49 66-10 10 10 10m23-20 10 10-10 10m-10-23-4 26" s="muted" strokeWidth="3" />
-    <P d="M47 130v-6a12 12 0 0 1 24 0v6m-29 0h34v25H42Zm17 9v7" s="muted" strokeWidth="3" />
-    <P d="M41 209v-14h9v14m7 0v-23h9v23m7 0v-32h9v32" s="muted" />
-    {[76, 136, 196].map((y, index) => <g key={y} data-check={checks[index]} transform={`translate(128 ${y})`}>
-      <P d="m0 0 7 7 15-19" s="human" strokeWidth="3.5" className="pv-validation-check" />
-      <P d="m2-9 17 17m0-17L2 8" s="coral" strokeWidth="3.5" className="pv-validation-cross" />
+  const marks = [
+    <path key="format" d="m-3-7-7 7 7 7M3-7l7 7-7 7" />,
+    <g key="permission"><path d="M-5-1v-4a5 5 0 0 1 10 0v4" /><rect x="-8" y="-1" width="16" height="11" rx="3" /></g>,
+    <path key="budget" d="M-8 8V2M0 8V-3M8 8V-8" />,
+  ];
+  return <g className="pv-art pv-validator" data-accepted={accepted ? 'true' : 'false'} aria-hidden="true">
+    <Ground cy={308} />
+    {/* the printed record */}
+    <path d="M92 250h96v56l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6Z" fill={g('paper')} />
+    <Line d="M106 272h50M106 284h32" c="#a9c4c4" w={4.5} /><circle cx="172" cy="276" r="7" className="pv-status-light" />
+    <rect x="52" y="60" width="186" height="204" rx="34" fill="#0d343c" />
+    <rect x="44" y="54" width="186" height="204" rx="34" fill={g('tealDeep')} />
+    <path d="M66 62q-13 6-14 22" fill="none" stroke="#a9f0f1" strokeWidth="4" strokeLinecap="round" opacity=".6" />
+    <rect x="58" y="92" width="158" height="150" rx="22" fill={g('ink')} />
+    {[118, 167, 216].map((y, index) => <g key={y} data-check={checks[index]} transform={`translate(0 ${y})`}>
+      <rect x="69" y="-19" width="136" height="38" rx="14" fill="#8de4e6" opacity=".09" />
+      <g transform="translate(91 0) scale(.95)" fill="none" stroke="#8de4e6" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{marks[index]}</g>
+      <Line d="M114-5h40M114 6h25" c="#7fa9ae" w={4} />
+      <g className="pv-validation-check" transform="translate(183 0)"><circle r="13" fill={g('moss')} /><Line d="m-5.5 0 4 4.5 7.5-9" c="#0c2a1a" w={3.6} /></g>
+      <g className="pv-validation-cross" transform="translate(183 0)"><circle r="13" fill={g('coral')} /><Line d="m-4.5-4.5 9 9m0-9-9 9" c="#4a1608" w={3.6} /></g>
     </g>)}
-    <P d="M37 244h77" strokeWidth="6" />
-    <P d="M46 244h20" s="check" strokeWidth="4" />
-    <P d="M182 47v23m0 9v23m0 9v23" />
-    {[[16, 37], [164, 28], [18, 252], [163, 247]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.3" fill={paint('edge')} />)}
-    <circle cx="151" cy="245" r="6" className="pv-status-light" />
-    <P d="M48 266h100v44l-10-5-10 5-10-5-10 5-10-5-10 5-10-5-10 5-10-5-10 5Z" f="paper" s="check" />
-    <P d="M68 283h59" s="muted" />
-    {[68, 98, 127].map(x => <circle key={x} cx={x} cy="283" r="5" fill={paint('paper')} />)}
-    <P d="M62 298h11m19 0h11m19 0h11" />
+    {/* the shield on top */}
+    <g transform="translate(137 52)"><ShieldBadge /></g>
   </g>;
 }
 
+/* ---------- the resource kit: six slots, one block for each token that is left (tokens are not money) ---------- */
 export function ResourceArt({ resources = 6 } = {}) {
-  return <g className="pv-art" transform="translate(32 40)" aria-hidden="true">
-    <P d="m10 112 170-12 25 19v119L35 249 10 230Z" f="human-soft" s="human" />
-    <P d="m180 100 25 19v119l-25-19Z" f="metal" />
-    <P d="M65 110V84q0-9 9-9h58q9 0 9 9v21m-62 4V89h48v17" f="paper" s="human" strokeWidth="3" />
-    <P d="m10 112 170-12v65L35 179 10 163Z" f="paper" s="human" />
-    <P d="M35 179v70" s="human" />
-    <P d="m92 165 22-2v23l-22 2Z" f="check-soft" s="check" />
-    <P d="m101 173 5-.5v8" s="check" />
-    <P d="M60 222h89" s="human" strokeWidth="3" />
-    <g transform="translate(95 37)">
-      <circle r="31" fill={paint('paper')} stroke={paint('check')} />
-      <P d="M-22 5a22 22 0 0 1 44 0" s="check" strokeWidth="3" />
-      <P d="M-21 3h5M-15-12l4 4M0-19v5m15 2-4 4m10 11h-5" s="check" />
-      <g transform={`rotate(${(resources - 6) * 12} 0 7)`}><P d="M0 7 12-9" s="human" strokeWidth="3" /></g>
-      <circle cy="7" r="3" fill={paint('human')} stroke="none" />
+  const S = 168, c = 40, slots = [-26, 26].flatMap((y) => [-50, 0, 50].map((x) => [x, y]));
+  const Block = ({ x, y }) => { const [tx, ty] = pt(x, y); return <g transform={`translate(${tx} ${ty})`}>
+    <g transform="translate(0 -26)"><Slab size={c} r={11} depth={24} top={g('sun')} side={g('sunDim')} />
+      <g transform={ground()}><path d="M0-10 9-6V1C9 7 5 10 0 12-5 10-9 7-9 1V-6Z" transform="rotate(-45)" fill="#8a5f10" opacity=".55" /></g></g>
+  </g>; };
+  return <g className="pv-art" aria-hidden="true">
+    <Ground cy={302} />
+    <g transform="translate(138 210) scale(.95)">
+      {/* the open lid */}
+      <g transform={leftWall(-S / 2)}>
+        <rect x={-S / 2 + 12} y="-6" width={S - 14} height="98" rx="20" fill="#0d343c" transform="translate(5 4)" />
+        <rect x={-S / 2 + 10} y="-6" width={S - 20} height="98" rx="20" fill={g('teal')} />
+        <rect x={-S / 2 + 21} y="4" width={S - 42} height="77" rx="13" fill={g('tealDeep')} />
+        <g transform="translate(0 43) scale(.86 -.86)"><path d="M0-30c11 7 21 11 31 12V0c0 16-11 25-31 34-20-9-31-18-31-34v-18c10-1 20-5 31-12Z" fill={g('paper')} /><Line d="m-13 1 9 9 17-19" c="#2b7f89" w={7.5} /></g>
+      </g>
+      <Slab size={S} r={28} depth={38} top={g('teal')} side={g('soil')} />
+      <g transform={ground()}><rect x="-75" y="-59" width="150" height="118" rx="17" fill={g('ink')} />
+        {slots.map(([x, y]) => <rect key={`${x}${y}`} x={x - c / 2} y={y - c / 2} width={c} height={c} rx="11" fill="#8de4e6" fillOpacity=".08" stroke="#8de4e6" strokeOpacity=".45" strokeWidth="1.8" strokeDasharray="5 4" />)}
+      </g>
+      <g transform={leftWall(S / 2)}><rect x="-17" y="-27" width="34" height="15" rx="6" fill={g('paper')} /></g>
+      {slots.map(([x, y], i) => i < resources ? <Block key={i} x={x} y={y} /> : null)}
     </g>
   </g>;
 }

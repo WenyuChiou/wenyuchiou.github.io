@@ -16,7 +16,7 @@ const DISP = `"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",syste
 const DEFS = `<linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13444d"/><stop offset=".75" stop-color="#0b2026"/></linearGradient>`;
 const BASE = `text{font-family:${DISP}}.m{font-family:${MONO}}.fillc{fill:currentColor;stroke:none}`;
 const IC = {
-  robot: `<rect x="10" y="15" width="28" height="22" rx="7"/><path d="M24 15V9M10 23H6v7h4M38 23h4v7h-4M19 31h10"/><circle cx="24" cy="7" r="2"/><circle cx="18.5" cy="24.5" r="2.4" class="fillc"/><circle cx="29.5" cy="24.5" r="2.4" class="fillc"/>`,
+  robot: `<path d="M24 13V9.5M5 23v7M43 23v7"/><circle cx="24" cy="6" r="3" class="fillc"/><rect x="9.5" y="13" width="29" height="26" rx="9.5"/><path class="fillc" fill-rule="evenodd" d="M19 19h10a7 7 0 0 1 0 14H19a7 7 0 0 1 0-14zM19.5 23.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM28.5 23.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/>`,
 };
 const svg = (W, H, body, css = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><style>${BASE}${css}</style><defs>${DEFS}</defs>${body}</svg>`;
 const gi = (k, x, y, s, col) => `<g transform="translate(${x} ${y}) scale(${s / 48})" style="color:${col}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</g>`;

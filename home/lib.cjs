@@ -3,7 +3,7 @@
 /* icons: 48 box, stroke = currentColor */
 const IC = {
   human: `<rect x="21" y="9" width="21" height="29" rx="3"/><path d="M27 9V6h9v3M26 19l2 2 4-4M26 29l2 2 4-4M35 20h3M35 30h3"/><circle cx="12" cy="24" r="5"/><path d="M3 42c0-6 4-9 9-9s9 3 9 9"/>`,
-  robot: `<rect x="10" y="15" width="28" height="22" rx="7"/><path d="M24 15V9M10 23H6v7h4M38 23h4v7h-4M19 31h10"/><circle cx="24" cy="7" r="2"/><circle cx="18.5" cy="24.5" r="2.4" class="fillc"/><circle cx="29.5" cy="24.5" r="2.4" class="fillc"/>`,
+  robot: `<path d="M24 13V9.5M5 23v7M43 23v7"/><circle cx="24" cy="6" r="3" class="fillc"/><rect x="9.5" y="13" width="29" height="26" rx="9.5"/><path class="fillc" fill-rule="evenodd" d="M19 19h10a7 7 0 0 1 0 14H19a7 7 0 0 1 0-14zM19.5 23.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM28.5 23.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/>`,
   env: `<path d="M9 25 24 11l15 14M14 21v12M34 21v12M21 33v-7h6v7"/><path d="M3 38c4-3 6.500-3 10.500 0s6.500 3 10.500 0 6.500-3 10.500 0 6.500 3 10.500 0M3 44c4-3 6.500-3 10.500 0s6.500 3 10.500 0 6.500-3 10.500 0 6.500 3 10.500 0"/>`,
   gate: `<path d="M24 5l15 5.500v11.500c0 9.500-6.500 16-15 20-8.500-4-15-10.500-15-20V10.500z"/><path d="M17 23.500l5 5 9.500-10.500"/>`,
   person: `<circle cx="24" cy="15" r="7.500"/><path d="M9 42c0-9.500 6.500-14 15-14s15 4.500 15 14"/>`,
@@ -40,7 +40,7 @@ const GL = {
 };
 let wv = "M-160 0q20 -7 40 0"; for (let i = 1; i < 24; i++) wv += "t40 0"; wv += "V220H-160Z";
 const water = (cls) => `<g class="wtr ${cls}"><g transform="translate(0 440)"><path class="wave" d="${wv}"/></g></g>`;
-const house = ([x, gy, k], i) => `<g class="hs ${k}" data-g="${gy}" transform="translate(${x} ${gy})"><path class="stilt" d="M-12 0V-62M12 0V-62"/><g class="bd"><rect class="wall" x="-17" y="-26" width="34" height="26" rx="3"/><path class="roof" d="M-23 -24L0 -45 23 -24Z"/><rect class="door" x="-4" y="-13" width="8" height="13" rx="1.5"/><g transform="translate(0 -66)"><g class="bg ask" style="--d:${i}"><circle r="12"/>${GL.ask}</g><g class="bg dec ${k}" style="--d:${i}"><circle r="12"/>${GL[k]}</g></g></g></g>`;
+const house = ([x, gy, k], i) => `<g class="hs ${k}" data-g="${gy}" transform="translate(${x} ${gy})"><path class="stilt" d="M-12 0V-62M12 0V-62"/><g class="bd"><rect class="chim" x="8.5" y="-43" width="6" height="14" rx="1.5"/><rect class="wall" x="-17" y="-26" width="34" height="26" rx="2.5"/><path class="shd" d="M7 -26H17V-2.5A2.5 2.5 0 0 1 14.5 0H7ZM-17 -25H17V-21H-17Z"/><path class="roof" d="M-20.5 -25.5L0 -43.5 20.5 -25.5Z"/><path class="shd" d="M0 -43.5L20.5 -25.5H7Z"/><path class="door" d="M-12 0V-11.5A4.5 4.5 0 0 1 -3 -11.5V0Z"/><rect class="win" x="2.5" y="-17" width="9.5" height="9.5" rx="1.8"/><path class="bar" d="M7.25 -17V-7.5M2.5 -12.25H12"/><g transform="translate(0 -66)"><g class="bg ask" style="--d:${i}"><circle r="12"/>${GL.ask}</g><g class="bg dec ${k}" style="--d:${i}"><circle r="12"/>${GL[k]}</g></g></g></g>`;
 const rain = Array.from({ length: 18 }, (_, i) => { const x = 24 + i * 36, y = 40 + ((i * 53) % 150); return `<line x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 16}" style="animation-delay:${((i * 0.137) % 0.7).toFixed(2)}s"/>`; }).join("");
 const rings = (cx, cy) => Array.from({ length: 6 }, (_, j) => `<ellipse class="cn" cx="${cx}" cy="${cy}" rx="${60 + j * 44}" ry="${34 + j * 26}" transform="rotate(-14 ${cx} ${cy})"/>`).join("");
 
@@ -48,7 +48,7 @@ const VALLEY_CSS = `.valley .hill{fill:#fff;opacity:.04}.valley .cn{fill:none;st
 .valley .gr{stroke:#8de4e6;stroke-opacity:.55;stroke-width:1.5}
 .valley .wave{fill:#35b6c4;animation:wave 7s linear infinite}.valley .wtr.fr .wave{fill:#8de4e6;opacity:.34}
 .valley .stilt{fill:none;stroke:#cfe9e8;stroke-width:2.5;stroke-linecap:round}
-.valley .wall{fill:#eef6f4}.valley .roof{fill:#8de4e6}.valley .door{fill:#0c2228}
+.valley .wall{fill:#eef6f4}.valley .roof{fill:#8de4e6}.valley .roof{stroke:#8de4e6;stroke-width:3.5;stroke-linejoin:round}.valley .door{fill:#0c2228}.valley .chim{fill:#5cc6cd}.valley .shd{fill:#06282c;opacity:.13}.valley .win{fill:#1d5f69}.valley .bar{fill:none;stroke:#bdeef0;stroke-width:1.1}
 .valley .bg circle{fill:#0c2228;stroke:#8de4e6;stroke-width:1.5}
 .valley .bg path,.valley .bg rect{fill:none;stroke:#ecf4f2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .valley .bg.ins circle{stroke:#f7d67f}.valley .bg.up circle{stroke:#aee6c2}

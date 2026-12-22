@@ -9,16 +9,10 @@
 .provenance-workbench .decision-observatory__diagram button[aria-pressed="true"] { border-bottom-color:var(--pw-model); }
 .decision-observatory svg { width:100%; height:auto; max-height:252px; overflow:visible; }
 .decision-observatory__robot svg { max-height:286px; }
-.decision-observatory__label { min-height:70px; display:flex; flex-direction:column; align-items:center; gap:2px; padding-top:8px; text-align:center; }
+.decision-observatory__label { min-height:80px; display:flex; flex-direction:column; align-items:center; gap:2px; padding-top:8px; text-align:center; }
 .decision-observatory__label strong { color:var(--pw-ink); font-size:15px; }
 .decision-observatory__label small { color:var(--pw-muted); font-size:14px; line-height:1.5; }
-.do-gauge,.do-validator path,.do-audit path { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-.do-gauge { color:var(--pw-environment); }
-.do-validator { color:var(--pw-validation); }
-.do-validator path:first-child { fill:var(--pw-surface); }
-.do-audit { color:var(--pw-proposal); }
-.do-audit path:first-child { fill:var(--pw-surface); }
-.decision-observatory__signal { position:absolute; top:42%; width:6px; height:6px; background:var(--pw-model); opacity:0; animation:decision-observatory-signal 7.2s linear infinite; animation-play-state:paused; }
+.decision-observatory__signal { position:absolute; top:42%; width:7px; height:7px; border-radius:50%; background:var(--pw-model); opacity:0; animation:decision-observatory-signal 7.2s linear infinite; animation-play-state:paused; }
 .decision-observatory__signal--left { left:31%; --signal-start:-16px; --signal-end:22px; }
 .decision-observatory__signal--right { right:31%; --signal-start:16px; --signal-end:-22px; animation-delay:1.1s; }
 .decision-observatory[data-motion="running"] .decision-observatory__signal { animation-play-state:running; }
