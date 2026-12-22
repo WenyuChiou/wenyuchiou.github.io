@@ -824,6 +824,8 @@ const auditHomepageSource = async (route) => {
     if (!(await until(() => page.evaluate(() => document.documentElement.classList.contains("scripted"))))) failures.push(`${label}: the inline script did not mark the page before its script loaded`);
     /* parsing is finished and the script is still held: the panels exist, and the inactive ones must already be collapsed */
     if (!(await until(() => page.evaluate(() => document.readyState === "interactive")))) failures.push(`${label}: the page did not finish parsing while its script was held`);
+    /* nothing is painted before the stylesheet arrives, so measure once it has */
+    if (!(await until(() => page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].every((link) => link.sheet))))) failures.push(`${label}: the stylesheet never arrived`);
     const collapsed = await page.evaluate(() => { const off = [...document.querySelectorAll("[data-panel]:not(.on)")]; return off.length ? off.filter((el) => el.getClientRects().length).length : -1; }).catch(() => -1);
     if (collapsed !== 0) failures.push(`${label}: ${collapsed < 0 ? "no inactive panels were found" : `${collapsed} inactive panels were laid out`} while the script was still loading`);
     if (held) await held.abort().catch(() => {});
