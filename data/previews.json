@@ -139,5 +139,10 @@
       "width": 800,
       "height": 400
     }
+  },
+  "https://www.twaes.org.tw/ae/htmdata/06704004.pdf": {
+    "src": "/assets/previews/forest-water-energy.webp",
+    "width": 800,
+    "height": 1132
   }
 }
