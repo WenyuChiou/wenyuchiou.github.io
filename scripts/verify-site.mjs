@@ -292,9 +292,10 @@ for (const file of recruiterFiles) {
   const own = html.match(/<ol class="hire-ownership">([\s\S]*?)<\/ol>/)?.[1] ?? "";
   for (const href of ["/work/human-grounded-llm-evaluation/", "/research/#observatory-stage-governance-repair", "/work/floodabm/"]) if (!own.includes(`href="${localizedPath(href, locale)}"`)) errors.push(`${file}: each thing Wenyu can do needs its evidence link (${href})`);
   if (/fit-explorer|data-fit-/.test(html)) errors.push(`${file}: the removed job match is back`);
+  if (/LangChain\b/.test(html)) errors.push(`${file}: a skill that is not on the industry résumé`);
 }
-for (const marker of ["LangChain", "Model Context Protocol (MCP)", "Retrieval-Augmented Generation (RAG)", "Agent Skills", "OpenAI Codex", "Claude Code", "MATLAB", "Structural Equation Modeling (SEM)", "Agent-Based Modeling (ABM)", "Hydrological Modeling"]) if (!readFileSync("hire/index.html", "utf8").includes(marker)) errors.push(`hire/index.html: missing verified technical term ${marker}`);
-for (const marker of ["LangChain", "Model Context Protocol, MCP", "Retrieval-Augmented Generation, RAG", "Agent Skills", "OpenAI Codex", "Claude Code", "MATLAB", "Structural Equation Modeling, SEM", "Agent-Based Modeling, ABM", "Hydrological Modeling"]) if (!readFileSync("zh/hire/index.html", "utf8").includes(marker)) errors.push(`zh/hire/index.html: missing verified technical term ${marker}`);
+for (const marker of ["Model Context Protocol (MCP)", "Retrieval-Augmented Generation (RAG)", "Agent Skills", "OpenAI Codex", "Claude Code", "MATLAB", "Structural Equation Modeling (SEM)", "Agent-Based Modeling (ABM)", "Hydrological Modeling"]) if (!readFileSync("hire/index.html", "utf8").includes(marker)) errors.push(`hire/index.html: missing verified technical term ${marker}`);
+for (const marker of ["Model Context Protocol, MCP", "Retrieval-Augmented Generation, RAG", "Agent Skills", "OpenAI Codex", "Claude Code", "MATLAB", "Structural Equation Modeling, SEM", "Agent-Based Modeling, ABM", "Hydrological Modeling"]) if (!readFileSync("zh/hire/index.html", "utf8").includes(marker)) errors.push(`zh/hire/index.html: missing verified technical term ${marker}`);
 if (!existsSync("assets/og/recruiter-brief.png")) errors.push("missing recruiter social preview asset");
 for (const file of ["about/index.html", "zh/about/index.html"]) {
   const html = readFileSync(file, "utf8");

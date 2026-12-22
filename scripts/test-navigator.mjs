@@ -15,7 +15,7 @@ const cases = [
   ["我想了解你的實習時間", "zh-TW", "contact"],
   ["LinkedIn 公開近況貼文", "zh-TW", "public-updates"],
   ["AI research engineer role fit", "en", "hire"],
-  ["LangChain MATLAB Claude Code skills", "en", "hire"],
+  ["MCP MATLAB Claude Code skills", "en", "hire"],
   ["模型上下文協定", "zh-TW", "hire"],
   ["檢索增強生成", "zh-TW", "hire"],
   ["結構方程模型", "zh-TW", "hire"],

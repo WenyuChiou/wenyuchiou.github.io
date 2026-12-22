@@ -83,7 +83,7 @@ export const ZH_TW = {
     fitIntro: "以下工具與方法來自我的研究、開源工作與實際開發流程。",
     skillGroups: [
       { label: "程式與研究工程", items: ["Python", "R", "MATLAB", "pytest/CI", "Git"] },
-      { label: "LLM 與代理系統", items: ["LLM APIs", "LangChain", "Ollama", "模型上下文協定（Model Context Protocol, MCP）", "檢索增強生成（Retrieval-Augmented Generation, RAG）", "代理記憶", "工具使用", "Agent Skills", "外掛架構", "多代理工作流"] },
+      { label: "LLM 與代理系統", items: ["LLM APIs", "Ollama", "模型上下文協定（Model Context Protocol, MCP）", "檢索增強生成（Retrieval-Augmented Generation, RAG）", "代理記憶", "工具使用", "Agent Skills", "外掛架構", "多代理工作流"] },
       { label: "AI 工程工具", items: ["OpenAI Codex", "Claude Code", "AI coding agents"] },
       { label: "建模與推論", items: ["結構方程模型（Structural Equation Modeling, SEM）", "貝氏校準", "代理人基模型（Agent-Based Modeling, ABM）", "水文建模（Hydrological Modeling）", "社會水文建模（Sociohydrological Modeling）"] },
     ],

@@ -83,7 +83,7 @@ export const EN = {
     fitIntro: "These tools and methods reflect my research, open-source work, and day-to-day development.",
     skillGroups: [
       { label: "Programming and research engineering", items: ["Python", "R", "MATLAB", "pytest/CI", "Git"] },
-      { label: "LLM and agent systems", items: ["LLM APIs", "LangChain", "Ollama", "Model Context Protocol (MCP)", "Retrieval-Augmented Generation (RAG)", "agent memory", "tool use", "Agent Skills", "plugin architectures", "multi-agent workflows"] },
+      { label: "LLM and agent systems", items: ["LLM APIs", "Ollama", "Model Context Protocol (MCP)", "Retrieval-Augmented Generation (RAG)", "agent memory", "tool use", "Agent Skills", "plugin architectures", "multi-agent workflows"] },
       { label: "AI engineering tools", items: ["OpenAI Codex", "Claude Code", "AI coding agents"] },
       { label: "Modeling and inference", items: ["Structural Equation Modeling (SEM)", "Bayesian calibration", "Agent-Based Modeling (ABM)", "Hydrological Modeling", "Sociohydrological Modeling"] },
     ],

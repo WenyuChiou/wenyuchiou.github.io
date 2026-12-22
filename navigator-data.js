@@ -67,10 +67,10 @@ export const NAVIGATOR_INDEX = {
         en: "Role fit, verified capabilities, project evidence, Summer 2027 availability, resume, and contact.",
         "zh-TW": "職位匹配、可驗證能力、專案證據、2027 年暑期可任職時間、履歷與聯絡方式。",
       },
-      semantic: "Recruiter hiring profile for Wenyu Chiou as an LLM Evaluation and AI Research Engineer. Human grounded subgroup aware stability aware evaluation, governed agent systems, LangChain, Model Context Protocol, Retrieval-Augmented Generation, Agent Skills, plugin architectures, Codex, Claude Code, Python, R, MATLAB, structural equation modeling, Bayesian calibration, agent-based modeling, hydrological modeling, sociohydrological modeling, AI for science, Summer 2027 internship, December 2027 graduation, resume and contact.",
+      semantic: "Recruiter hiring profile for Wenyu Chiou as an LLM Evaluation and AI Research Engineer. Human grounded subgroup aware stability aware evaluation, governed agent systems, Model Context Protocol, Retrieval-Augmented Generation, Agent Skills, plugin architectures, Codex, Claude Code, Python, R, MATLAB, structural equation modeling, Bayesian calibration, agent-based modeling, hydrological modeling, sociohydrological modeling, AI for science, Summer 2027 internship, December 2027 graduation, resume and contact.",
       keywords: {
-        en: ["recruiter", "hire", "role fit", "AI Research Engineer", "LLM Evaluation Engineer", "LangChain", "MCP", "RAG", "Agent Skills", "plugins", "Codex", "Claude Code", "MATLAB", "hydrological modeling", "internship", "resume", "availability"],
-        "zh-TW": ["招聘", "職位匹配", "AI Research Engineer", "LLM Evaluation", "LangChain", "模型上下文協定", "檢索增強生成", "代理技能", "外掛", "Codex", "Claude Code", "MATLAB", "結構方程模型", "貝葉斯校準", "代理人基礎模型", "水文建模", "社會水文建模", "實習", "履歷", "可任職時間"],
+        en: ["recruiter", "hire", "role fit", "AI Research Engineer", "LLM Evaluation Engineer", "MCP", "RAG", "Agent Skills", "plugins", "Codex", "Claude Code", "MATLAB", "hydrological modeling", "internship", "resume", "availability"],
+        "zh-TW": ["招聘", "職位匹配", "AI Research Engineer", "LLM Evaluation", "模型上下文協定", "檢索增強生成", "代理技能", "外掛", "Codex", "Claude Code", "MATLAB", "結構方程模型", "貝葉斯校準", "代理人基礎模型", "水文建模", "社會水文建模", "實習", "履歷", "可任職時間"],
       },
     },
     {

@@ -69,7 +69,7 @@ export const FIT_OWNERSHIP = {
 };
 
 export const FIT_EVIDENCE = {
-  hire: { capabilities: ["research-engineering", "agent-tooling", "scientific-modeling"], roleRelevance: ["llm-evaluation", "agent-systems", "ai-science"], evidenceStrength: "supporting", sourceType: "verified-profile", verifiedTerms: ["Python", "R", "MATLAB", "LangChain", "MCP", "RAG", "Agent Skills", "OpenAI Codex", "Claude Code", "SEM", "ABM", "Hydrological Modeling"] },
+  hire: { capabilities: ["research-engineering", "agent-tooling", "scientific-modeling"], roleRelevance: ["llm-evaluation", "agent-systems", "ai-science"], evidenceStrength: "supporting", sourceType: "verified-profile", verifiedTerms: ["Python", "R", "MATLAB", "MCP", "RAG", "Agent Skills", "OpenAI Codex", "Claude Code", "SEM", "ABM", "Hydrological Modeling"] },
   expertise: { capabilities: ["human-grounded-evaluation", "agent-governance", "behavioral-simulation"], roleRelevance: ["llm-evaluation", "agent-systems", "ai-science"], evidenceStrength: "supporting", sourceType: "portfolio-profile", verifiedTerms: [] },
   "human-grounded-llm-evaluation": { capabilities: ["human-grounded-evaluation", "subgroup-stability"], roleRelevance: ["llm-evaluation", "ai-science"], evidenceStrength: "direct", sourceType: "case-study", verifiedTerms: ["psychometrics", "Confirmatory Factor Analysis", "Structural Equation Modeling", "repeated-run stability"] },
   wagf: { capabilities: ["agent-governance", "validation-repair"], roleRelevance: ["agent-systems", "ai-science"], evidenceStrength: "direct", sourceType: "research-program", verifiedTerms: ["structured outputs", "validators", "targeted repair", "audit traces"] },
