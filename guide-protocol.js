@@ -40,20 +40,32 @@ export function isSupportedGuideQuery(query, task, evidence) {
   return namedGuideTools(text, allowed).length > 0 || allowed.some(record => record.kind === 'case' && mentionsGuideName(text, record.id)) || domain.test(text) || terms.some(term => text.includes(term.toLocaleLowerCase()));
 }
 
-export function verifyGuideGrounding(payload, evidence, options, locale) {
+function sectionGroundingError(section, byId, options, locale) {
+  const source = section.evidenceIds.map(id => {
+    const record = byId.get(id);
+    return [record.title[locale], record.why[locale], record.how[locale], record.contribution[locale], record.limitations[locale]].join(' ');
+  }).join(' ') + ' ' + sceneGrounding(options.context, locale);
+  const units = meaningfulUnits(section.text);
+  const known = new Set(meaningfulUnits(source));
+  const minimumCoverage = locale === 'zh-TW' ? 0.5 : 0.55;
+  if (units.length < 2 || units.filter(unit => known.has(unit)).length / units.length < minimumCoverage) return 'unsupported_guide_prose';
+  const sourceNumbers = new Set(source.match(/\b\d+(?:[.,]\d+)*\b/g) || []);
+  if ((section.text.match(/\b\d+(?:[.,]\d+)*\b/g) || []).some(number => !sourceNumbers.has(number))) return 'unsupported_guide_number';
+  return null;
+}
+
+// The model often opens one section by restating the question, which fails the check on its own.
+// Such a section is replaced by the cited record's own text, so wording that fails is not shown
+// and the supported sections survive. With no supported section left, the whole answer is rejected.
+export function groundGuideSections(payload, evidence, options, locale) {
   const byId = new Map(evidence.map(record => [record.id, record]));
-  for (const section of payload.sections) {
-    const source = section.evidenceIds.map(id => {
-      const record = byId.get(id);
-      return [record.title[locale], record.why[locale], record.how[locale], record.contribution[locale], record.limitations[locale]].join(' ');
-    }).join(' ') + ' ' + sceneGrounding(options.context, locale);
-    const units = meaningfulUnits(section.text);
-    const known = new Set(meaningfulUnits(source));
-    const minimumCoverage = locale === 'zh-TW' ? 0.5 : 0.55;
-    if (units.length < 2 || units.filter(unit => known.has(unit)).length / units.length < minimumCoverage) throw new Error('unsupported_guide_prose');
-    const sourceNumbers = new Set(source.match(/\b\d+(?:[.,]\d+)*\b/g) || []);
-    if ((section.text.match(/\b\d+(?:[.,]\d+)*\b/g) || []).some(number => !sourceNumbers.has(number))) throw new Error('unsupported_guide_number');
-  }
+  const errors = payload.sections.map(section => sectionGroundingError(section, byId, options, locale));
+  if (errors.every(Boolean)) throw new Error(errors[0]);
+  return payload.sections.map((section, index) => {
+    if (!errors[index]) return section;
+    const [id] = section.evidenceIds;
+    return { ...section, text: byId.get(id)[section.kind][locale], evidenceIds: [id] };
+  });
 }
 
 export function validateGuideContext(value) {

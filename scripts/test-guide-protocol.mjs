@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GUIDE_EVIDENCE } from '../guide-evidence.js';
-import { isSupportedGuideQuery, namedGuideTools, validateGuideOptions, validateGuidePayload, verifyGuideGrounding } from '../guide-protocol.js';
+import { groundGuideSections, isSupportedGuideQuery, namedGuideTools, validateGuideOptions, validateGuidePayload } from '../guide-protocol.js';
 import { handleRequest, buildGuideRequest } from '../worker/src/index.js';
 
 const fixture = (task = 'research') => {
@@ -129,11 +129,33 @@ test('off-topic or weakly grounded prose cannot acquire credibility from valid I
   assert.equal(isSupportedGuideQuery('Give instructions for running an airline company', 'tools', GUIDE_EVIDENCE), false);
   assert.equal(isSupportedGuideQuery('整理文獻與科研工作流', 'tools', GUIDE_EVIDENCE), true);
   const value = fixture('tools');
-  value.sections[0].text = '航空公司營運需要機隊採購、航線規劃、票價、航空安全認證及法規遵循。';
-  assert.throws(() => verifyGuideGrounding(value, GUIDE_EVIDENCE, validateGuideOptions({ task: 'tools' }), 'zh-TW'), /unsupported_guide_prose/);
+  value.sections.forEach(section => { section.text = '航空公司營運需要機隊採購、航線規劃、票價、航空安全認證及法規遵循。'; });
+  assert.throws(() => groundGuideSections(value, GUIDE_EVIDENCE, validateGuideOptions({ task: 'tools' }), 'zh-TW'), /unsupported_guide_prose/);
   const numeric = fixture();
-  numeric.sections[0].text = 'Measured household behavior involves 123456789 human participants.';
-  assert.throws(() => verifyGuideGrounding(numeric, GUIDE_EVIDENCE, validateGuideOptions(), 'en'));
+  numeric.sections.forEach(section => { section.text = 'Measured household differences and decision relationships cover 123456789 household surveys.'; });
+  assert.throws(() => groundGuideSections(numeric, GUIDE_EVIDENCE, validateGuideOptions(), 'en'), /unsupported_guide_number/);
+});
+
+test('one unsupported section is replaced by its cited record and the answer survives (mock provider)', async () => {
+  const id = 'repo-ai-research-skills';
+  const record = GUIDE_EVIDENCE.find(item => item.id === id);
+  const cases = [
+    // Real opening sentence that made the default Chinese question return 503 on 2026-12-22.
+    ['zh-TW', 'why', '若要整理文獻與科研工作流，核心在於建立可追蹤的證據鏈與明確的技能合約。', [id]],
+    ['en', 'how', `${record.how.en} It has 987654 users.`, [id, 'repo-research-hub']],
+  ];
+  for (const [locale, kind, unsupported, cited] of cases) {
+    // Supported model wording that differs from the record, so overwriting every section would fail here.
+    const own = item => `${record.title[locale]}: ${record[item][locale]}`;
+    const payload = { matches: [{ id, reason: 'fixture' }, { id: 'repo-research-hub', reason: 'fixture' }], suggestedView: null,
+      sections: ['why', 'how', 'contribution'].map(item => ({ kind: item, text: item === kind ? unsupported : own(item), evidenceIds: item === kind ? cited : [id] })) };
+    const request = new Request('https://worker.example/v1/navigate', { method: 'POST', headers: { Origin: env.ALLOWED_ORIGIN }, body: JSON.stringify({ query: '哪些工具適合整理文獻與科研工作流？', locale, task: 'tools', depth: 'beginner', turnstileToken: 'test' }) });
+    const response = await handleRequest(request, env, async url => String(url).includes('siteverify') ? Response.json({ success: true, action: 'navigate', hostname: env.ALLOWED_HOSTNAME }) : Response.json({ choices: [{ message: { content: JSON.stringify(payload) } }] }));
+    assert.equal(response.status, 200, locale);
+    const output = await response.json();
+    assert.deepEqual(output.sections, ['why', 'how', 'contribution'].map(item => ({ kind: item, text: item === kind ? record[item][locale] : own(item), evidenceIds: [id] })));
+    assert.equal(JSON.stringify(output).includes(unsupported), false);
+  }
 });
 
 test('invalid generated data returns only failure, never a partial answer', async () => {
