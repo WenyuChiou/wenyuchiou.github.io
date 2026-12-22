@@ -78,6 +78,7 @@ test('everyday questions open the page that answers them, and research questions
     ['可以看你的履歷嗎？', 'documents'], ['Can I see the CV?', 'documents'], ['Do you have a résumé?', 'documents'],
     ['怎麼聯絡你？', 'contact'], ['How can I contact you?', 'contact'],
     ['你在找實習嗎？', 'hire'], ['Is Wenyu looking for an internship?', 'hire'], ['你什麼時候畢業？', 'hire'], ['你會用 Python 嗎？', 'hire'],
+    ['怎麼聘用你？', 'hire'], ['我們公司有職缺', 'hire'], ['可以面試你嗎？', 'hire'], ['想請你來上班', 'hire'], ['How can I hire you?', 'hire'], ['Can we interview you?', 'hire'], ['We have a job opening', 'hire'],
     ['你發表過哪些論文？', 'publications'], ['What papers have you published?', 'publications'],
     ['邱文昱是誰？', 'about'], ['Who is Wenyu?', 'about'], ['你讀哪間學校？', 'about'],
     ['可以合作嗎', 'contact'], ['想邀請你來演講', 'contact'], ['你會來演講嗎？', 'contact'], ['Can we collaborate?', 'contact'], ['Would you give a talk at our lab?', 'contact'], ['有哪些演講？', 'publications'],
@@ -103,6 +104,16 @@ test('a question about tools shows the tools without picking the topic first', (
   }
   for (const query of ['', 'AI 的決策和真人的決策有什麼不同？', 'How do validators change agent decisions?', ...Object.values(GUIDE_INTENTS[0].query)]) assert.equal(taskForQuestion(query, 'research'), 'research', query);
   assert.equal(taskForQuestion('Which tool is this?', 'observatory'), 'observatory');
+});
+
+test('a question about a study leaves the tools and puts that study first', () => {
+  for (const [query, first] of [['找洪水模型', 'floodabm'], ['flood model', 'floodabm'], ['FLOODABM', 'floodabm'], ['洪水保險', 'human-grounded-llm-evaluation'], ['household survey', 'human-grounded-llm-evaluation']]) {
+    const task = taskForQuestion(query, 'tools');
+    assert.equal(task, 'research', query);
+    assert.equal(buildReadingPath(task, 'zh-TW', { query }).matches[0].record.id, first, query);
+  }
+  assert.equal(buildReadingPath('research', 'en', { query: 'How do validators change agent decisions?' }).matches[0].record.id, 'wagf');
+  for (const query of ['', '有哪些工具？', 'Which tool simulates floods?', 'research-hub']) assert.equal(taskForQuestion(query, 'tools'), 'tools', query);
 });
 
 test('reading paths reject unsupported intents instead of interpreting arbitrary content', () => {

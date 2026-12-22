@@ -62,7 +62,7 @@ export const GUIDE_DIRECT = [
   },
   {
     page: 'hire', next: ['documents', 'contact'],
-    pattern: /\b(internships?|hiring|hire (you|wenyu)|recruit(er|ing)?|full-time|availability|graduat(e|ing|ion)|looking for (a |an )?(job|work|role))\b|實習|找工作|求職|應徵|招募|招聘|全職|畢業/i,
+    pattern: /\b(internships?|hiring|(hire|employ|interview) (you|wenyu)|job (openings?|offers?|opportunit(y|ies))|(position|role|job) for you|recruit(er|ing)?|full-time|availability|graduat(e|ing|ion)|looking for (a |an )?(job|work|role))\b|實習|找工作|求職|應徵|招募|招聘|聘用|聘請|[雇僱]用|錄用|面試|職缺|工作機會|來上班|全職|畢業/i,
     answer: { en: 'I am open to Summer 2027 internships and expect my Ph.D. in December 2027.', 'zh-TW': '我正在找 2027 年暑期實習，預計 2027 年 12 月取得博士學位。' },
   },
   {
@@ -103,9 +103,21 @@ const NOT_DIRECT = /\b(tools?|skills? (for|to)|repo(sitory|sitories)?|organi[sz]
 /* Someone asking for a tool gets the tools, even when no topic was picked first. */
 const TOOL_QUESTION = /\b(tools?|skills? (for|to)|plugins?|repo(sitory|sitories)?|literature (review|search)|peer review|help me (write|review|organi[sz]e))\b|工具|外掛|文獻(整理|回顧|搜尋)|整理文獻|寫論文|審稿/i;
 
+/* Someone who picked the tools and then asks about the studies gets the studies. */
+const STUDY_QUESTION = /\b(floods?|flooding|insurance|households?|surveys?|floodabm|wagf)\b|洪水|洪災|淹水|保險|家戶|問卷/i;
+
 export function taskForQuestion(query, activeTask) {
-  return activeTask === 'research' && TOOL_QUESTION.test(String(query || '').normalize('NFKC')) ? 'tools' : activeTask;
+  const text = String(query || '').normalize('NFKC');
+  if (activeTask === 'research' && TOOL_QUESTION.test(text)) return 'tools';
+  if (activeTask === 'tools' && STUDY_QUESTION.test(text) && !TOOL_QUESTION.test(text)) return 'research';
+  return activeTask;
 }
+
+/* The study a question names comes first; the other two follow in their usual order. */
+const STUDY_FIRST = [
+  ['floodabm', /\bfloodabm\b|\bflood (models?|simulat\w*|loss(es)?|damages?)\b|(洪水|洪災|淹水)的?(模型|模擬|損失)/i],
+  ['wagf', /\bwagf\b|\bvalidators?\b|\bguardrails?\b|代理治理|檢查規則/i],
+];
 
 export function findDirectPage(query, locale = 'en') {
   const language = locale === 'zh-TW' ? 'zh-TW' : 'en';
@@ -124,6 +136,10 @@ export function buildReadingPath(intentId, locale = 'en', { query = '', context 
   let ids = intent.evidence;
   if (intentId === 'observatory' && context) {
     const first = { evaluation: 'human-grounded-llm-evaluation', governance: 'wagf', simulation: 'floodabm' }[context.lens];
+    if (first) ids = [first, ...ids.filter(id => id !== first)];
+  }
+  if (intentId === 'research' && query) {
+    const first = STUDY_FIRST.find(([, pattern]) => pattern.test(query.normalize('NFKC')))?.[0];
     if (first) ids = [first, ...ids.filter(id => id !== first)];
   }
   if (intentId === 'tools' && query) {
