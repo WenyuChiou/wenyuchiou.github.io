@@ -22,8 +22,6 @@ h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
 .button-outline:hover{background:var(--surface-2);color:var(--ink)}
 
 /* ---- Header: quiet, hairline, current page marked ---- */
-.site-header{box-shadow:none}
-.primary-nav>ul>li>a[aria-current="page"]:after,.work-dropdown>summary[aria-current="page"]:after{background:var(--ink)}
 .work-dropdown-all,.work-dropdown-index{color:var(--muted)}
 .work-dropdown-panel{box-shadow:none}
 .work-dropdown-project:hover,.work-dropdown-project:focus-visible{background:var(--surface-2)}
@@ -171,7 +169,6 @@ h1,h2,h3{line-height:1.2;overflow-wrap:break-word}
 .case-overview p,.case-method p,.case-method li,.evidence-slice dd{font-size:1.125rem;line-height:1.75}
 .navigator-privacy,.evidence-slice dt,.case-study .eyebrow{font-size:1rem}
 :root:lang(zh-Hant-TW) .flagship-head h3,:root:lang(zh-Hant-TW) .curated-note h3{font-family:var(--body);font-weight:700}
-.primary-nav,.header-inner{gap:20px}
 :root:lang(zh-Hant-TW) .hero-intro,:root:lang(zh-Hant-TW) .section-intro,:root:lang(zh-Hant-TW) .prose p{line-height:1.75;max-width:32em}
 :root:lang(zh-Hant-TW) .about-teaser-layout p{max-width:32em}
 

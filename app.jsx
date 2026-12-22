@@ -18,7 +18,6 @@ import {
   House,
   Linkedin,
   Mail,
-  Menu,
   Presentation,
   RotateCcw,
   Search,
@@ -119,13 +118,14 @@ function SiteHeader({ content, locale, page, basePath }) {
     <header className="site-header">
       <a className="skip-link" href="#main">{content.skip}</a>
       <div className="header-inner">
+        <div className="nav-pill">
         <a className="brand" href={localizedPath("/", locale)} aria-label={content.name}>
           <span className="brand-mark" aria-hidden="true">{content.initials}</span>
-          <span>{content.name}</span>
         </a>
-        <button ref={menuRef} className="icon-button menu-button" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="primary-navigation" aria-label={open ? content.labels.close : content.labels.menu} data-open-label={content.labels.menu} data-close-label={content.labels.close}>
-          <Menu className="menu-open-icon" aria-hidden="true" />
-          <X className="menu-close-icon" aria-hidden="true" />
+        <button ref={menuRef} className="menu-button" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="primary-navigation" aria-label={open ? content.labels.close : content.labels.menu} data-open-label={content.labels.menu} data-close-label={content.labels.close}>
+          <span>{content.labels.menu}</span>
+          <ChevronDown className="menu-open-icon" aria-hidden="true" size={16} />
+          <ChevronDown className="menu-close-icon" aria-hidden="true" size={16} />
         </button>
         <nav id="primary-navigation" className={open ? "primary-nav is-open" : "primary-nav"} aria-label={locale === "zh-TW" ? "主要導覽" : "Primary"}>
           <ul>
@@ -154,11 +154,9 @@ function SiteHeader({ content, locale, page, basePath }) {
               );
             })}
           </ul>
-          <div className="nav-actions">
-            <a className="locale-link" href={otherPath} hrefLang={otherLocale}>{content.switchLabel}</a>
-            <a className="button button-small" href="#contact"><Mail aria-hidden="true" size={16} />{content.labels.contact}</a>
-          </div>
         </nav>
+        <a className="locale-link" href={otherPath} hrefLang={otherLocale} lang={otherLocale === "en" ? "en" : "zh-Hant-TW"} aria-label={otherLocale === "en" ? "Switch to English" : "切換到繁體中文"}>{content.switchLabel}</a>
+        </div>
         <PortfolioNavigator content={content} locale={locale} header />
       </div>
     </header>

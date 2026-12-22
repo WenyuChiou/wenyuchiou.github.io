@@ -27,7 +27,7 @@ header,main,footer{position:relative;z-index:1}
 .home-menu summary:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 .home-menu[open] summary:after{transform:translateY(1px) rotate(225deg)}
 .home-menu-panel{position:absolute;top:calc(100% + 8px);left:0;right:0;padding:6px;border:1px solid var(--line2);border-radius:16px;background:var(--base);box-shadow:0 12px 30px -12px #000}
-@media (max-width:480px){.home-nav-links{display:none}.home-menu{display:block}}
+@media (max-width:560px){.home-nav-links{display:none}.home-menu{display:block}}
 .nav #lang{height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:none;font:500 13px var(--mono);flex:none;transition:background-color .3s,color .3s}
 .nav #lang:hover{background:var(--ink);color:var(--base)}
 

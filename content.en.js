@@ -5,7 +5,7 @@ export const EN = {
   locale: "en",
   lang: "en",
   localePrefix: "",
-  switchLabel: "繁中",
+  switchLabel: "中文",
   switchAria: "Switch to Traditional Chinese",
   skip: "Skip to content",
   name: "Wenyu Chiou",

@@ -225,7 +225,6 @@ const auditLocaleBookmarks = async (width) => {
       if (headingId === "oss-title") await followLink('a[href="/work/#open-source"]');
       else await page.goto(new URL(route, page.url()).href, { waitUntil: "networkidle0" });
       for (const expected of [`/zh${route}`, route]) {
-        if (width === 390) await page.click(".menu-button");
         await followLink(".locale-link");
         const state = await page.evaluate((id) => {
           const heading = document.getElementById(id)?.getBoundingClientRect();
@@ -557,7 +556,7 @@ const auditHomepage = async (route, width) => {
   for (const problem of problems) failures.push(`${label}: ${problem}`);
   if (offHost.length) failures.push(`${label}: homepage requested hosts other than the local server: ${offHost.join(", ")}`);
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  const narrowMenu = width <= 480;
+  const narrowMenu = width <= 560;
   if (narrowMenu) await page.click(".home-menu > summary");
   const navigationSelector = narrowMenu ? ".home-menu-panel a" : ".home-nav-links a";
   const primaryLinks = await page.$$eval(navigationSelector, (links) => links.map((link) => {

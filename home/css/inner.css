@@ -6,10 +6,38 @@ h1,h2,h3{font-weight:600;letter-spacing:-.03em}
 .eyebrow{font-family:var(--mono);font-size:.8125rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
 :root:lang(zh-Hant-TW) .eyebrow{font-family:var(--body);letter-spacing:.04em}
 
-.site-header{-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
-.brand-mark{background:var(--teal);color:var(--on-accent);font-weight:700;letter-spacing:-.04em}
-.primary-nav>ul>li>a,.work-dropdown>summary{font-weight:500}
-.primary-nav>ul>li>a[aria-current="page"]:after,.work-dropdown>summary[aria-current="page"]:after{height:3px;border-radius:3px}
+/* One navigation for the whole site: the same capsule as .nav on the homepage (home/css/base.css). */
+html{scroll-padding-top:96px}
+.site-header{position:sticky;top:0;z-index:100;height:76px;padding-top:16px;pointer-events:none}
+.header-inner{display:flex;justify-content:center;height:auto}
+.header-inner>*{pointer-events:auto}
+.nav-pill{position:relative;display:flex;align-items:center;gap:6px;height:58px;padding:6px;border:1px solid rgba(236,244,242,.1);border-radius:999px;background:rgba(10,24,28,.62);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 40px -18px #000}
+.nav-pill .brand{display:block;flex:none;border-radius:50%;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--teal);color:var(--on-accent);font:700 15px var(--display);letter-spacing:-.04em}
+.primary-nav>ul{display:flex;list-style:none}
+.primary-nav>ul>li>a,.work-dropdown>summary{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 16px;border-radius:999px;color:var(--muted);font:500 14px var(--body);white-space:nowrap;text-decoration:none;cursor:pointer;transition:color .3s}
+.primary-nav>ul>li>a:hover,.primary-nav>ul>li>a:focus-visible,.work-dropdown>summary:hover,.work-dropdown>summary:focus-visible{color:var(--ink)}
+.primary-nav [aria-current="page"]{background:rgba(236,244,242,.1);color:var(--ink)}
+.locale-link{display:grid;place-items:center;flex:none;height:44px;padding:0 14px;border:1px solid rgba(236,244,242,.24);color:var(--ink);font:500 13px var(--mono);text-decoration:none}
+.locale-link:hover{background:var(--ink);color:var(--paper)}
+.menu-button{display:none;align-items:center;gap:4px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--ink);font:500 14px var(--body);white-space:nowrap;cursor:pointer}
+.menu-close-icon{transform:rotate(180deg)}
+/* the guide floats in the corner, so it never competes with the navigation */
+.navigator-header-entry .navigator-launch{position:fixed;z-index:95;top:auto;right:20px;bottom:20px;min-height:48px;border-color:var(--line-strong);background:var(--surface);box-shadow:0 12px 40px -18px #000}
+.site-footer{padding-bottom:88px}
+@media (max-width:1000px){.primary-nav>ul>li>a,.work-dropdown>summary{padding:0 11px;font-size:13px}}
+@media (max-width:720px){.primary-nav>ul>li>a,.work-dropdown>summary{padding:0 9px}}
+@media (max-width:560px){
+  .menu-button{display:flex}
+  .primary-nav{position:absolute;top:calc(100% + 8px);left:0;right:0;display:none;padding:6px;border:1px solid rgba(236,244,242,.24);border-radius:16px;background:var(--paper);box-shadow:0 12px 30px -12px #000}
+  .primary-nav.is-open{display:block}
+  .primary-nav>ul{display:block}
+  .work-dropdown-panel{position:static;width:auto;padding:0 0 6px;border:0;background:transparent;box-shadow:none}
+  .work-dropdown-all{justify-content:center;gap:6px;border:0}
+  .work-dropdown-project{display:block;padding:10px 8px;text-align:center}
+  .work-dropdown-project .work-dropdown-index,.work-dropdown-project small{display:none}
+  .work-dropdown-project strong{font:500 13px/1.4 var(--body)}
+}
 
 .button,.locale-link,.icon-button,.icon-link,.navigator-launch,.navigator-header-entry .navigator-launch,.guide-depth button{border-radius:999px}
 .button,.button-light{border-color:var(--teal);background:var(--teal);color:var(--on-accent)}
@@ -86,3 +114,4 @@ h1,h2,h3{font-weight:600;letter-spacing:-.03em}
   .two-column{gap:36px}
 }
 .about-body .about-brief-link{margin-right:12px}
+@media (max-width:620px){.case-hero{padding-bottom:28px}}

@@ -106,7 +106,7 @@ if (root) {
   } else {
     const menu = root.querySelector(".menu-button");
     const navigation = root.querySelector("#primary-navigation");
-    const localeLink = navigation?.querySelector(".locale-link");
+    const localeLink = root.querySelector(".locale-link");
     if (localeLink && (page === "work" || page === "about")) {
       const counterpart = localeLink.getAttribute("href");
       const syncBookmark = () => {
