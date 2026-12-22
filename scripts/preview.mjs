@@ -74,7 +74,7 @@ export function createPreviewServer({ root, port = 4187, workerOrigin = 'http://
           const text = await result.text();
           let mode = null;
           try { mode = JSON.parse(text).mode || null; } catch {}
-          const safeChecks = ['not_called', 'provider_ok', 'provider_error', 'validated', 'invalid_guide_payload', 'invalid_guide_matches', 'invalid_scene_citation', 'invalid_guide_sections', 'invalid_guide_view', 'unsupported_guide_prose', 'unsupported_guide_number', 'invalid_generation'];
+          const safeChecks = ['not_called', 'provider_ok', 'provider_error', 'validated', 'section_replaced', 'invalid_guide_payload', 'invalid_guide_matches', 'invalid_scene_citation', 'invalid_guide_sections', 'invalid_guide_view', 'unsupported_guide_prose', 'unsupported_guide_number', 'invalid_generation'];
           const check = result.headers.get('X-Preview-Generation-Check');
           state.lastGeneration = { status: result.status, mode, check: safeChecks.includes(check) ? check : null, locale: ['en', 'zh-TW'].includes(input?.locale) ? input.locale : null, at: new Date().toISOString() };
           logger(`[preview AI] ${url.pathname} status=${result.status} mode=${mode || 'none'} locale=${state.lastGeneration.locale || 'none'} check=${state.lastGeneration.check || 'none'}`);

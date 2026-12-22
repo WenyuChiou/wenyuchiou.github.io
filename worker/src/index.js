@@ -1,7 +1,7 @@
 import { NAVIGATOR_INDEX } from "../../navigator-data.js";
 import { FIT_CAPABILITIES, FIT_ENUMS, FIT_OWNERSHIP, FIT_ROLE_PRESETS } from "../../fit-data.js";
 import { GUIDE_EVIDENCE } from "../../guide-evidence.js";
-import { GUIDE_LENSES, GUIDE_STAGES, isSupportedGuideQuery, sceneGrounding, validateGuideOptions, validateGuidePayload, verifyGuideGrounding } from "../../guide-protocol.js";
+import { GUIDE_LENSES, GUIDE_STAGES, groundGuideSections, isSupportedGuideQuery, sceneGrounding, validateGuideOptions, validateGuidePayload } from "../../guide-protocol.js";
 
 const NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 export const DEFAULT_NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
@@ -264,13 +264,13 @@ async function askNvidiaGuide(query, locale, options, env, fetchImpl) {
   if (!response.ok) throw new Error("guide_provider_unavailable");
   const completion = await response.json();
   const payload = validateGuidePayload(parseNvidiaContent(completion?.choices?.[0]?.message?.content), GUIDE_EVIDENCE, options);
-  verifyGuideGrounding(payload, GUIDE_EVIDENCE, options, locale);
+  const sections = groundGuideSections(payload, GUIDE_EVIDENCE, options, locale);
   const matches = payload.matches.map(match => {
     const record = GUIDE_EVIDENCE.find(item => item.id === match.id);
     return { id: record.id, reason: record.why[locale], title: record.title[locale], href: record.href, source: record.source, limitations: record.limitations[locale] };
   });
   const suggestedView = options.task === "observatory" && options.context ? payload.suggestedView || { lens: options.context.lens, stage: GUIDE_STAGES[(GUIDE_STAGES.indexOf(options.context.stage) + 1) % GUIDE_STAGES.length] } : null;
-  return { mode: "nvidia", locale, answer: payload.sections.map(section => section.text).join("\n\n"), matches, sections: payload.sections, suggestedView, task: options.task, depth: options.depth };
+  return { mode: "nvidia", locale, answer: sections.map(section => section.text).join("\n\n"), matches, sections, suggestedView, task: options.task, depth: options.depth };
 }
 
 async function askNvidiaFit(rolePreset, jobDescription, locale, env, fetchImpl) {

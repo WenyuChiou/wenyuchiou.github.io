@@ -1,5 +1,5 @@
 import { handleRequest, parseNvidiaContent } from './index.js';
-import { validateGuideOptions, validateGuidePayload, verifyGuideGrounding } from '../../guide-protocol.js';
+import { groundGuideSections, validateGuideOptions, validateGuidePayload } from '../../guide-protocol.js';
 import { GUIDE_EVIDENCE } from '../../guide-evidence.js';
 
 export const TEST_SECRET = '1x0000000000000000000000000000000AA';
@@ -49,8 +49,8 @@ export async function handlePreviewRequest(request, env, fetchImpl = fetch, prev
           const completion = await response.clone().json();
           const guideOptions = validateGuideOptions(input);
           const payload = validateGuidePayload(parseNvidiaContent(completion?.choices?.[0]?.message?.content), GUIDE_EVIDENCE, guideOptions);
-          verifyGuideGrounding(payload, GUIDE_EVIDENCE, guideOptions, input.locale);
-          generationCheck = 'validated';
+          const sections = groundGuideSections(payload, GUIDE_EVIDENCE, guideOptions, input.locale);
+          generationCheck = sections.every((section, index) => section === payload.sections[index]) ? 'validated' : 'section_replaced';
         } catch (error) {
           const safeCodes = ['invalid_guide_payload', 'invalid_guide_matches', 'invalid_scene_citation', 'invalid_guide_sections', 'invalid_guide_view', 'unsupported_guide_prose', 'unsupported_guide_number'];
           generationCheck = safeCodes.includes(error?.message) ? error.message : 'invalid_generation';
