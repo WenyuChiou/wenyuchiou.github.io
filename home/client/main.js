@@ -68,7 +68,7 @@ phase(0);
 if(ST)ftabs.pick(2);
 
 /* reveal: fade in once, then hand the element back to its own transitions */
-var rvs=$(".hero .intro>*,.hero-photo,.mq,section .eb,section h2,.sub,section .tabs[data-tabs],section .blk,.cvd");
+var rvs=$(".hero .intro>*,.hero-photo,section .eb,section h2,.sub,section .tabs[data-tabs],section .blk,.cvd");
 rvs.forEach(function(el){el.classList.add("rv")});
 function show(el,i){el.style.transitionDelay=(i*80)+"ms";el.classList.add("in");setTimeout(function(){el.style.transitionDelay="";el.classList.remove("rv","in")},1500+i*80)}
 /* swept on scroll and layout instead of an observer, so nothing stays hidden if the tab loaded in the background */

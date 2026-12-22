@@ -884,6 +884,9 @@ async function auditFullSite() {
     page.on("pageerror", (error) => consoleErrors.push(error.message));
     const response = await page.goto(`${origin}${route}`, { waitUntil: "networkidle0" });
     if (!response || response.status() !== 200) failures.push(`${route}: HTTP ${response?.status()}`);
+    /* what is on screen fades in once: let that finish, so contrast is read from the final colours */
+    await page.waitForFunction(() => !document.querySelector(".rv.in") && !document.getAnimations().some((animation) => animation.playState === "running" && animation.effect?.getComputedTiming().iterations !== Infinity), { timeout: 15000 })
+      .catch(() => failures.push(`${route}: page did not settle within 15 s`));
     await page.addScriptTag({ content: axe.source });
     const result = await page.evaluate(async () => window.axe.run(document, { resultTypes: ["violations"] }));
     for (const violation of result.violations) failures.push(`${route}: axe ${violation.id} (${violation.impact}) on ${violation.nodes.length} node(s): ${violation.nodes.map((node) => node.target.join(" ")).join("; ")}`);
