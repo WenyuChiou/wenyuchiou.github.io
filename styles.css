@@ -413,10 +413,10 @@ ul,ol{margin:0;padding:0}
 .navigator-form input::placeholder{color:var(--muted);opacity:.88}
 .navigator-submit{width:46px;height:48px;display:grid;place-items:center;padding:0;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:var(--on-accent);cursor:pointer;transition:transform .12s var(--ease-out-quint)}
 .navigator-submit:active{transform:translateY(1px) scale(.97)}
-.navigator-feedback{min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:9px 2px 7px;color:var(--muted);font-size:.875rem}
+.navigator-feedback{scroll-margin:12px 0;min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:9px 2px 7px;color:var(--muted);font-size:.875rem}
 .navigator-feedback [data-navigator-mode]{color:var(--accent);text-align:right}
 .navigator-answer{margin:4px 0 14px;padding:14px 15px;border:1px solid var(--rule);background:var(--accent-soft);color:var(--ink);font-size:14px;line-height:1.55}
-.navigator-turnstile{flex:0 0 auto;min-height:70px;margin:10px 0 0;overflow:visible}
+.navigator-turnstile{flex:0 0 auto;min-height:70px;margin:10px 0 0;overflow:visible;scroll-margin:12px 0 72px}
 .navigator-turnstile:empty{display:none}
 .navigator-results{min-height:0;overflow:auto;list-style:none;border-top:1px solid var(--line-strong)}
 .navigator-results:empty{border-top:0}
@@ -788,7 +788,7 @@ ul,ol{margin:0;padding:0}
 .fit-submit-row .button:disabled{cursor:wait;opacity:.65}
 .fit-submit-row p{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:.875rem;line-height:1.45}
 .fit-submit-row p svg{flex:0 0 auto;margin-top:1px;color:var(--repair)}
-.fit-turnstile{min-height:70px;overflow:visible}
+.fit-turnstile{min-height:70px;overflow:visible;scroll-margin:96px 0 24px}
 .fit-turnstile:empty{display:none}
 .fit-analysis-status{min-height:50px;display:flex;align-items:center;gap:11px;padding:12px 38px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}
 .fit-status-pulse{width:8px;height:8px;border-radius:50%;background:var(--line-strong)}

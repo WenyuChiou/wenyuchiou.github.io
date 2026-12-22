@@ -13,7 +13,7 @@ const LABELS = {
   'zh-TW': {
     eyebrow: '決策觀測站',
     title: '證據進場，決策全程可檢視。',
-    evidence: '實測證據', ownerRenter: '屋主＋租客', river: '河流、降雨＋水位尺',
+    evidence: '實測證據', ownerRenter: '屋主＋租屋戶', river: '河流、降雨＋水位尺',
     notebook: '證據筆記', validator: '驗證器',
     decision: 'LLM 決策代理', environment: '人與環境', science: '科研工作流',
     literature: '文獻＋來源', claim: '主張—證據', audit: '稽核軌跡',

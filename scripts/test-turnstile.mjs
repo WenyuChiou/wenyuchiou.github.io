@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cancelTurnstile, getTurnstileToken } from "../navigator.js";
+import { cancelTurnstile, getTurnstileToken, navigatorFailureCode } from "../navigator.js";
 
 function fixture(t) {
   t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -124,4 +124,24 @@ test("cancellation before the script loads does not create a stale widget", asyn
   await Promise.resolve();
   assert.equal(f.options(), undefined);
   assert.equal(f.container.dataset.widgetId, undefined);
+});
+
+test("scrolls the human check into view once it is drawn", async (t) => {
+  const f = fixture(t);
+  const calls = [];
+  f.container.scrollIntoView = (options) => calls.push(options);
+  const pending = getTurnstileToken(f.container, "public-test-sitekey");
+  await Promise.resolve();
+  assert.deepEqual(calls, [{ block: "nearest" }]);
+  f.options().callback("test-token");
+  await pending;
+});
+
+test("names the failed step without exposing free-form error text", () => {
+  assert.equal(navigatorFailureCode(new Error("turnstile_load_failed")), "check-load-failed");
+  assert.equal(navigatorFailureCode(new Error("turnstile_timeout")), "check-timeout");
+  assert.equal(navigatorFailureCode(new Error("navigator_503")), "503");
+  assert.equal(navigatorFailureCode(new DOMException("stopped", "AbortError")), "timeout");
+  assert.equal(navigatorFailureCode(new TypeError("Failed to fetch https://example.test/?q=private")), "network");
+  assert.equal(navigatorFailureCode(new Error("unsupported private text")), "answer");
 });

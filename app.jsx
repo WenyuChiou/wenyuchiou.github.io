@@ -500,7 +500,7 @@ function HirePage({ content, locale }) {
           <a className="text-link" href="#selected-projects">{H.evidenceTitle}<ArrowRight aria-hidden="true" size={15} /></a>
         </div>
       </div>
-      <figure><img src="/assets/agu2025-photo-mobile.webp" width="360" height="480" alt={content.hero.imageAlt} /><figcaption>{content.hero.imageCaption}</figcaption></figure>
+      <figure><img src="/assets/agu2026-photo-portrait.webp" width="360" height="480" alt={content.hero.imageAlt} /><figcaption>{content.hero.imageCaption}</figcaption></figure>
     </header>
     <section className="section hire-profile" aria-labelledby="hire-role-title"><div className="wrap"><div className="hire-split hire-role"><div><p className="hire-number">01</p><h2 id="hire-role-title">{H.roleFitTitle}</h2></div><p>{H.roleFitText}</p></div><div className="hire-section-title hire-own-title"><p className="hire-number">02</p><h2 id="hire-own-title">{H.ownTitle}</h2></div><ol className="hire-ownership">{H.own.map((item, index) => <li data-color-role={["human", "validation", "system"][index]} key={item.title}><span>0{index + 1}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></li>)}</ol></div></section>
     <section id="selected-projects" className="section hire-evidence" aria-labelledby="hire-evidence-title">
@@ -622,6 +622,7 @@ function PortfolioNavigator({ content, locale, inline = false, header = false })
       data-locale={locale}
       data-inline={inline ? "true" : "false"}
       data-loading={N.loading}
+      data-verifying={N.verifying}
       data-matching={N.matching}
       data-local={N.local}
       data-semantic={N.semantic}

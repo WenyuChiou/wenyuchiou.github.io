@@ -18,7 +18,7 @@
       "title": ["Can LLM agents stand in for households in a human–water simulation?", "在人水系統模擬裡，LLM 代理能扮演家戶嗎？"],
       "summary": ["A ten-year simulation compares flood decisions made by LLM agents and agents following fixed rules.", "這項十年模擬比較語言模型代理與規則式代理如何應對洪災。"],
       "findings": [
-        ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，使用語言模型的家戶採取防洪措施的步調，比依循固定規則的家戶緩慢。"],
+        ["In the synthetic city, LLM households adopted flood protection more gradually than rule-based households.", "在模擬城市中，由語言模型扮演的家戶，採取防洪措施的步調比依固定規則行動的家戶慢。"],
         ["The wording of relocation options and how long agents remembered floods changed the actions they chose.", "搬遷選項怎麼寫，以及模擬家戶能記得多久以前的洪災，都會影響行動選擇。"]
       ]
     }

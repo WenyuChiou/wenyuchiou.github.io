@@ -156,6 +156,16 @@ export async function requestNvidiaSummary({ endpoint, query, locale, turnstileT
   } finally { clearTimeout(timeout); }
 }
 
+// A short, controlled code that tells the failed step apart; never carries the question or a token.
+export function navigatorFailureCode(error) {
+  const message = typeof error?.message === "string" ? error.message : "";
+  if (/^turnstile_[a-z_]+$/.test(message)) return `check-${message.slice(10).replaceAll("_", "-")}`;
+  if (/^navigator_\d{3}$/.test(message)) return message.slice(10);
+  if (error?.name === "AbortError" || error?.name === "TimeoutError") return "timeout";
+  if (error?.name === "TypeError") return "network";
+  return "answer";
+}
+
 let turnstileLoader;
 function loadTurnstile() {
   if (window.turnstile) return Promise.resolve(window.turnstile);
@@ -211,7 +221,11 @@ export function getTurnstileToken(container, sitekey, action = "navigate") {
           "error-callback": () => finish(new Error("turnstile_failed")),
           "expired-callback": () => finish(new Error("turnstile_expired")),
         });
-        if (!settled) container.dataset.widgetId = String(widgetId);
+        if (!settled) {
+          container.dataset.widgetId = String(widgetId);
+          // A check below the fold cannot be answered and ends as a timeout.
+          container.scrollIntoView?.({ block: "nearest" });
+        }
         else { try { turnstile.remove(widgetId); } catch {} }
       } catch { finish(new Error("turnstile_failed")); }
     }, () => finish(new Error("turnstile_load_failed")));
@@ -304,6 +318,7 @@ export function initPortfolioNavigator(root = document) {
     status.textContent = message;
     mode.textContent = activeMode;
   };
+  const showStatus = (block = "nearest") => status.parentElement.scrollIntoView({ block });
 
   const renderResults = (ranked) => {
     results.replaceChildren();
@@ -448,11 +463,15 @@ export function initPortfolioNavigator(root = document) {
       return;
     }
 
+    let fallback = copy.fallback;
     if (endpoint && sitekey) {
-      setStatus(copy.loading, copy.local);
+      setStatus(copy.verifying, copy.local);
+      showStatus();
       try {
         const turnstileToken = await getTurnstileToken(turnstileContainer, sitekey);
         if (!current()) return;
+        setStatus(copy.loading, copy.local);
+        showStatus();
         const nvidia = await requestNvidiaSummary({ endpoint, query, locale, turnstileToken, ...(options || {}), signal: controller.signal });
         if (!current()) return;
         if (sections && nvidia.sections) {
@@ -481,6 +500,7 @@ export function initPortfolioNavigator(root = document) {
         } else { answer.textContent = nvidia.answer; answer.hidden = false; }
         renderResults(nvidia.matches);
         setStatus(copy.generatedReady, copy.nvidia);
+        showStatus(inline ? "nearest" : "start");
         submit.disabled = false;
         form.removeAttribute('aria-busy');
         trackPortfolioEvent(inline ? "recruiter_navigator_use" : "navigator_answer", locale, eventTarget, "success");
@@ -490,27 +510,30 @@ export function initPortfolioNavigator(root = document) {
         if (!current()) return;
         if (error.message === 'navigator_422') {
           setStatus(copy.unsupported || copy.fallback, copy.local);
+          showStatus();
           submit.disabled = false;
           form.removeAttribute('aria-busy');
           return;
         }
+        fallback = `${copy.fallback} (${navigatorFailureCode(error)})`;
       }
     }
 
-    setStatus(copy.fallback, copy.local);
+    setStatus(fallback, copy.local);
+    showStatus();
     try {
       const semanticResults = await rankSemantically(query, locale, () => {
-        if (current()) setStatus(copy.fallback, copy.local);
+        if (current()) setStatus(fallback, copy.local);
       });
       if (!current()) return;
       const allowed = new Set(GUIDE_EVIDENCE.filter(record => record.tasks.includes(activeTask)).map(record => record.id));
       const filtered = inline ? semanticResults : semanticResults.filter(item => allowed.has(item.record.id)).sort((a, b) => (b.score + lexicalScore(b.record, query, locale) * 0.1) - (a.score + lexicalScore(a.record, query, locale) * 0.1));
       if (filtered.length) renderResults(filtered);
-      setStatus(copy.fallback, copy.semantic);
+      setStatus(fallback, copy.semantic);
       trackResultMode("semantic");
     } catch {
       if (!current()) return;
-      setStatus(copy.fallback, copy.local);
+      setStatus(fallback, copy.local);
       trackResultMode("local");
     } finally {
       if (current()) {

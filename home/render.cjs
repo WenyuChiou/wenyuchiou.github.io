@@ -33,7 +33,7 @@ const phases = [
 const hero = `<div class="wrap hero">
 <div class="intro">
 <span class="who">${t("Ph.D. Candidate · Lehigh University", "Lehigh University 博士候選人")}</span>
-${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
+${chip("Open to Summer 2027 internships", "正在找 2027 暑期實習", true)}
 <h1>${zhPage ? `<span class="zh"><span>邱文昱</span></span>` : `<span class="en"><span>Wenyu</span><span class="l2">Chiou</span></span>`}</h1>
 <p class="lead">${t(`I study how people and AI make ${em("decisions")}, and build ${em("open-source")} tools for AI agents.`, `我研究人和 AI 怎麼${em("做決定")}，也開發 AI 代理的${em("開源工具")}。`)}</p>
 <div class="btns hero-actions">
@@ -44,7 +44,7 @@ ${chip("Open to Summer 2027 internships", "2027 暑期實習開放中", true)}
 <a class="hero-stars" href="${GHU}/${GUIDE}"><strong>${n(starsOf(GUIDE))}</strong><span>${t("GitHub stars", "GitHub 星數")}<code>${GUIDE}</code></span><span class="go" aria-hidden="true">↗</span></a>
 <div class="links">${links.map(([k, l, h]) => `<a class="ib" href="${h}" aria-label="${l}" title="${l}">${bi(k, 22)}<span>${l}</span></a>`).join("")}</div>
 </div>
-<figure class="blk hero-photo"><img src="${A}/agu2025-photo.webp" srcset="${A}/agu2025-photo-720.webp 720w, ${A}/agu2025-photo.webp 1108w" sizes="(max-width:720px) calc(100vw - 32px), 720px" alt="${zhPage ? "邱文昱在 AGU 2025 的海報前" : "Wenyu Chiou presenting a poster at AGU 2025"}" width="1108" height="1477" fetchpriority="high" decoding="async"><figcaption>${t("AGU 2025, New Orleans", "AGU 2025，紐奧良")}</figcaption></figure>
+<figure class="blk hero-photo"><img src="${A}/agu2026-photo.webp" alt="${zhPage ? "邱文昱在 AGU 2026 向聽眾講解海報" : "Wenyu Chiou explaining a poster to attendees at AGU 2026"}" width="712" height="712" fetchpriority="high" decoding="async"><figcaption>${t("AGU 2026, San Francisco", "AGU 2026，舊金山")}</figcaption></figure>
 </div>`;
 /* the flood illustration belongs to one study, so it sits inside that study's card (see workCard) */
 const floodFigure = `<div class="blk fig">

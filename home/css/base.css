@@ -16,7 +16,7 @@ a{color:inherit}img,svg{max-width:100%}button{font:inherit;color:inherit;cursor:
 header,main,footer{position:relative;z-index:1}
 
 /* nav */
-.nav{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 40px -22px rgba(84,64,28,.5);max-width:calc(100% - 24px)}
+.nav{position:fixed;left:50%;width:max-content;top:16px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,253,248,.82);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 14px 40px -22px rgba(84,64,28,.5);max-width:calc(100% - 24px)}
 .nav .brand{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pine);color:var(--onp);font:700 15px var(--display);letter-spacing:-.04em;text-decoration:none;flex:none}
 .home-nav-links{display:flex}
 .nav nav a{display:grid;place-items:center;min-width:44px;height:44px;padding:0 16px;border-radius:999px;font:500 14px var(--body);color:var(--mut);text-decoration:none;transition:color .4s var(--ease);white-space:nowrap}
@@ -121,7 +121,7 @@ html[data-lang=zh] .lead{letter-spacing:0;line-height:1.4;word-break:normal;line
 .hero-stars code{display:block;font:400 13px var(--mono);color:var(--mut);overflow-wrap:anywhere}
 .hero-stars .go{font-size:20px;transition:transform .6s var(--ease)}.hero-stars:hover .go{transform:translate(4px,-4px)}
 .hero-photo{margin:0;padding:0;align-self:stretch;min-height:600px}
-.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 62%;transform:scale(1.22);transform-origin:14% 58%}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 50%}
 .hero-photo figcaption{position:absolute;right:16px;bottom:16px;padding:7px 12px;border-radius:999px;background:rgba(255,253,248,.93);color:var(--ink);font:500 13px var(--mono)}
 @media(max-width:1080px){
   .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -276,8 +276,13 @@ a.blk.cc,a.blk.flag{display:flex}
 @media (max-width:1000px){.rcard.has-fig{grid-template-columns:minmax(0,1fr)}.hero .chip{margin-top:12px}}
 @media (max-width:1100px){.mq div{justify-content:flex-start}}
 @media (max-width:720px){
-  .hero-photo{min-height:0;aspect-ratio:1}
-  .hero-photo img{transform:none}
+  /* phones: name, then photo, then everything else */
+  .hero{gap:0}
+  .hero .intro{display:contents}
+  .hero .intro>*{order:2}
+  .hero .intro>.who,.hero .intro>.chip,.hero .intro>h1{order:0;justify-self:start}
+  .hero-photo{order:1;min-height:0;margin-top:24px;aspect-ratio:4/3}
+  .hero-photo img{object-position:50% 34%}
   .rcard.has-fig .fig{margin-inline:-12px}
   .fig .note{max-width:calc(100% - 96px)}
   .cgrid .cc:not(.mail):not(.w12){grid-column:span 6;min-height:140px;padding:18px}
