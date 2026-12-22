@@ -236,13 +236,14 @@ test('the homepage collapses tab panels only where its script runs, and the page
   for (const page of ['work/', 'zh/about/']) assert.doesNotMatch(readFileSync(`${page}index.html`, 'utf8'), /"scripted"/, 'inner pages carry no homepage flag');
 });
 
-test('the research page shows the field visit photo, and no published photo carries where it was taken', () => {
+test('the research page shows the field visit photos, and no published photo carries where it was taken', () => {
   for (const [file, words] of [['research/index.html', 'Passaic River Basin, NJ · May 2026'], ['zh/research/index.html', 'Passaic 河流域勘查 · 2026 年 5 月']]) {
     const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     assert.match(html, /<img src="\/assets\/field-visit-2026\.webp" width="960" height="720" alt="[^"]{15,}"/);
     assert.ok(html.includes(words), `${file}: the photo needs its place and date`);
+    assert.equal((html.match(/<img src="\/assets\/kuma-[a-z-]+-2026\.webp" width="960" height="720" loading="lazy" alt="[^"]{15,}"/g) || []).length, 3, `${file}: three Kuma River photos, each described`);
   }
-  for (const name of ['field-visit-2026.webp', 'agu2026-photo.webp', 'agu2026-photo-portrait.webp', 'portrait.jpg']) {
+  for (const name of ['field-visit-2026.webp', 'kuma-flood-mark-2026.webp', 'kuma-new-lots-2026.webp', 'kuma-dam-2026.webp', 'agu2026-photo.webp', 'agu2026-photo-portrait.webp', 'portrait.jpg']) {
     const bytes = readFileSync(new URL(`../assets/${name}`, import.meta.url));
     assert.ok(!bytes.includes('EXIF') && !bytes.includes('Exif\0\0'), `${name}: remove the camera and location data`);
   }

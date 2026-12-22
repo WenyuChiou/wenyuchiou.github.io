@@ -211,6 +211,15 @@ export const ZH_TW = {
     headline: "人與 AI 如何*做決定*",
     lead: "先問人，再比對 AI，最後用模擬看長期結果。",
     photo: { alt: "四個人站在綠色鋼橋上，橋下是河，兩岸是樹林", caption: "Passaic 河流域勘查 · 2026 年 5 月" },
+    field: {
+      title: "走進現場：日本*球磨川*",
+      lead: "2020 年 7 月，球磨川淹大水。2026 年 11 月，我到當地勘查。",
+      photos: [
+        { src: "/assets/kuma-flood-mark-2026.webp", place: "人吉市", text: "當年的水淹到藍線：3.9 公尺。", alt: "電線桿上的標示牌，記錄 2020 年 7 月淹水深度 3.9 公尺" },
+        { src: "/assets/kuma-new-lots-2026.webp", place: "球磨村", text: "出租重建用地，受災居民優先。", alt: "日文告示牌，上面有出租建地的分區圖和價格表" },
+        { src: "/assets/kuma-dam-2026.webp", place: "球磨川流域", text: "山裡的水壩和水庫。", alt: "水壩頂上的道路，旁邊是低水位的水庫和秋天的山" },
+      ],
+    },
     steps: [
       {
         id: "human-evidence", also: ["decision-pathways"], label: "問人",

@@ -329,6 +329,11 @@ function ResearchPage({ content, locale }) {
       <nav className="step-nav" aria-label={locale === "zh-TW" ? "研究步驟" : "Research steps"}>{R.steps.map((step, index) => <a className={`btn tint-${STEP_LOOK[step.id][0]}`} href={`#observatory-stage-${step.id}`} key={step.id}><Ico name={STEP_LOOK[step.id][1]} size={20} />{index + 1} · {step.label}</a>)}</nav>
     </PageHero>
     <section className="section research-steps" aria-label={R.title}><div className="wrap">{R.steps.map((step, index) => <ResearchStep step={step} number={index + 1} locale={locale} key={step.id} />)}</div></section>
+    <section className="section field" id="field" aria-labelledby="field-title"><div className="wrap">
+      <h2 id="field-title"><Rich text={R.field.title} /></h2>
+      <p className="section-intro">{R.field.lead}</p>
+      <ul className="field-photos">{R.field.photos.map((photo) => <li key={photo.src}><figure><img src={photo.src} width="960" height="720" loading="lazy" alt={photo.alt} /><figcaption><b>{photo.place}</b>{photo.text}</figcaption></figure></li>)}</ul>
+    </div></section>
     <Contact content={content} /></>;
 }
 

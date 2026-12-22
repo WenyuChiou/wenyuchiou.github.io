@@ -211,6 +211,15 @@ export const EN = {
     headline: "How people and AI make *decisions*",
     lead: "I ask people, compare AI with their answers, then simulate what happens next.",
     photo: { alt: "Four people on a green steel bridge over a river lined with trees", caption: "Passaic River Basin, NJ · May 2026" },
+    field: {
+      title: "In the field: *Kuma\u00a0River*, Japan",
+      lead: "The river flooded in July 2020. I visited in November 2026.",
+      photos: [
+        { src: "/assets/kuma-flood-mark-2026.webp", place: "Hitoyoshi City", text: "The water reached the blue line: 3.9 meters.", alt: "A sign on a pole marks the recorded July 2020 flood depth, 3.9 meters" },
+        { src: "/assets/kuma-new-lots-2026.webp", place: "Kuma Village", text: "Lots for lease, flooded residents first.", alt: "A village notice board in Japanese with a map of housing lots for lease" },
+        { src: "/assets/kuma-dam-2026.webp", place: "Kuma River basin", text: "A dam and its reservoir in the hills.", alt: "The road along the top of a dam, with a low reservoir and autumn hills behind it" },
+      ],
+    },
     steps: [
       {
         id: "human-evidence", also: ["decision-pathways"], label: "Ask",

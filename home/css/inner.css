@@ -159,6 +159,13 @@ html{scroll-padding-top:96px}
   .page-hero.has-photo figure{grid-area:1/2/3/3;min-height:clamp(240px,30vw,300px);margin:0;aspect-ratio:auto}
 }
 .research-steps>.wrap{display:grid;gap:16px}
+.field .section-intro{margin-top:-12px;color:var(--ink)}
+.field-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px;margin:28px 0 0;padding:0;list-style:none}
+.field-photos figure{margin:0}
+.field-photos img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--bd);border-radius:22px}
+.field-photos figcaption{margin-top:14px;color:var(--ink);font-size:18px;line-height:1.45}
+.field-photos figcaption b{display:block;color:var(--mut);font:500 14px/1.5 var(--mono)}
+@media (max-width:720px){.field-photos{grid-template-columns:minmax(0,1fr)}}
 .step{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;scroll-margin-top:96px}
 .step .anchor{position:absolute;top:0;scroll-margin-top:96px}
 .step-label{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:var(--fg);font:600 20px var(--display)}
