@@ -272,9 +272,36 @@ export function buildGuideRequest(query, locale, options, model = DEFAULT_NVIDIA
   return { model, messages: [{ role: "system", content: `${grounding} ${sceneBoundary} ${system}` }, { role: "user", content: JSON.stringify({ question: query }) }], temperature: 0.1, max_tokens: 900, chat_template_kwargs: { enable_thinking: false }, response_format: strictResponseFormat("portfolio_guide", schema) };
 }
 
+// Sent only after an answer failed the checks. The checks themselves stay the same.
+const GUIDE_RETRY_NOTE = "Your previous answer was rejected: its wording was too far from EVIDENCE, or it cited an id missing from matches. Write each section by copying sentences from the matching field (why, how, contribution) of one EVIDENCE record, almost word for word. Do not restate the question. Every id in evidenceIds must also appear in matches.";
+
+// Counts how answers pass or fail, by rule name only: never the question or the model's words.
+function recordGuideAnswer(env, locale, task, outcome) {
+  env.ANALYTICS?.writeDataPoint({ indexes: ["guide_answer"], blobs: ["guide_answer", locale, task, outcome], doubles: [] });
+}
+
 async function askNvidiaGuide(query, locale, options, env, fetchImpl) {
+  // Both attempts share one time limit.
+  const signal = AbortSignal.timeout(GENERATION_TIMEOUT_MS);
+  for (const attempt of ["first", "retry"]) {
+    try {
+      const result = await generateGuide(query, locale, options, env, fetchImpl, signal, attempt === "retry");
+      recordGuideAnswer(env, locale, options.task, `${attempt}:ok`);
+      return result;
+    } catch (error) {
+      const step = generationFailure(error);
+      const rule = /^(invalid|unsupported)_[a-z_]+$/.test(error?.message || "") ? error.message : step;
+      recordGuideAnswer(env, locale, options.task, `${attempt}:${rule}`);
+      if (step !== "answer" || attempt === "retry") throw error;
+    }
+  }
+}
+
+async function generateGuide(query, locale, options, env, fetchImpl, signal, retry) {
+  const body = buildGuideRequest(query, locale, options, env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL);
+  if (retry) body.messages[0].content = `${GUIDE_RETRY_NOTE} ${body.messages[0].content}`;
   const response = await fetchImpl(NVIDIA_URL, { method: "POST", headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(buildGuideRequest(query, locale, options, env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL)), signal: AbortSignal.timeout(GENERATION_TIMEOUT_MS) });
+    body: JSON.stringify(body), signal });
   if (!response.ok) throw new Error("guide_provider_unavailable");
   const completion = await response.json();
   const payload = validateGuidePayload(parseNvidiaContent(completion?.choices?.[0]?.message?.content), GUIDE_EVIDENCE, options);
