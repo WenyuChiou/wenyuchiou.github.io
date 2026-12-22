@@ -2,7 +2,7 @@
    One language per page; the two commit maps are drawn in the browser by home/client/activity.js. */
 const { icon, bi, valley } = require("./lib.cjs");
 const { workLinkKind, isLocalPdf, pdfOutline } = require("../work-links.cjs");
-const PR = require("./prs.cjs"), T5 = require("./tiles.cjs");
+const { groupContributions } = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const { NOW, experience, awards } = require("./experience.cjs");
 const conferenceRecords = require("../data/conferences.json");
 const researchWorks = require("../data/research-works.json");
@@ -146,13 +146,14 @@ const repoBlock = `<div class="stm">${repoTiles.rows.map((row, index) => `<div c
 <p class="project-more"><a class="btn" href="${base}work/#open-source">${t("All open-source projects", "全部開源專案")}${arr}</a></p>`;
 
 /* pull requests merged into other people's projects: how many, and what they did. Size = PRs, colour = the project's stars */
-const prTiles = T5.layout(PR.groups.map((g) => ({ g, v: g.prs.length })), [2, 99], 530);
+const contributions = groupContributions(site.contributions), mergedCount = site.contributions.items.length;
+const prTiles = T5.layout(contributions.map((g) => ({ g, v: g.prs.length })), [2, 99], 530);
 const prTile = (x) => { const g = x.g, [bg, fg, f2] = T5.TILE, k = g.prs.length;
   return `<a class="tl5 ptile" href="${g.prs.at(-1).url}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}"><span class="tp"><b class="nm">${g.repo.replace("/", "/<wbr>")}</b></span><span class="us">★ ${g.starsK}</span>
 <span class="pn"><b>${k}</b><small>${t(k > 1 ? "PRs merged" : "PR merged", "個 PR 已合併")}</small></span><span class="ds">${t(g.didEn, g.didZh)}</span></a>`; };
-const prBlock = `<details class="prh"><summary>${t("Contributions to other projects", "對其他開源專案的貢獻")}</summary>
+const prBlock = `<details class="prh"><summary>${t(`Contributions to other projects · ${mergedCount} merged PRs in ${contributions.length} projects`, `對其他開源專案的貢獻 · ${contributions.length} 個專案，合併 ${mergedCount} 個 PR`)}</summary>
 <div class="stm ptm">${prTiles.rows.map((row) => `<div class="tr" style="--h:${row.h}px">${row.items.map(prTile).join("")}</div>`).join("")}</div>
-<p class="tmn">${t(`Public PR snapshot · ${PR.asOf}. Each tile opens the latest merged PR for that project.`, `公開 PR 快照 · ${PR.asOf}。點選專案可開啟當時最新一筆已合併的 PR。`)}</p></details>`;
+<p class="tmn">${t(`Public PR snapshot · ${asOf}. Each tile opens the latest merged PR for that project.`, `公開 PR 快照 · ${asOf}。點選專案可開啟當時最新一筆已合併的 PR。`)}</p></details>`;
 const projects = `<section id="projects"><div class="wrap">
 <p class="eb">03 · ${t("Projects", "專案")}</p>
 <div class="sec-h"><h2>${t("Open-source tools", "開源工具")}</h2></div>

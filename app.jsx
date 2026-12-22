@@ -28,7 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { CONTENT, counterpartPath, localizedPath } from "./content.js";
-import githubData from "./data/github.json";
+import { checkedAt as githubCheckedAt, repositories as githubRepositories } from "./data/github.json";
 import { FIT_ROLE_PRESETS } from "./fit-data.js";
 import { ProvenanceIsland } from "./features/provenance/island.jsx";
 import workLinks from "./work-links.cjs";
@@ -258,27 +258,28 @@ function formatCount(value, locale) {
 function OpenSource({ content, locale }) {
   const O = content.openSource;
   const F = O.fieldLabels;
-  const starsOf = (repo) => githubData.repositories[repo.key]?.stars ?? 0;
-  const repos = O.repos.toSorted((left, right) => starsOf(right) - starsOf(left));
+  const starsOf = (repo) => githubRepositories[repo.key]?.stars ?? 0;
+  const discovered = Object.entries(githubRepositories).filter(([key, repo]) => repo.discovered && !O.repos.some((item) => item.key === key)).map(([key, repo]) => ({ key, name: key, href: repo.url, desc: repo.description, descLang: "en" }));
+  const repos = [...O.repos, ...discovered].toSorted((left, right) => starsOf(right) - starsOf(left));
   return (
     <section id="open-source" className="section open-source" aria-labelledby="oss-title"><div className="wrap">
       <SectionHead eyebrow={O.eyebrow} title={O.title} intro={O.intro} id="oss-title" />
-      <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubData.checkedAt}>{githubData.checkedAt.slice(0, 10)}</time></p>
+      <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubCheckedAt}>{githubCheckedAt.slice(0, 10)}</time></p>
       <div className="repo-list">{repos.map((repo) => {
-        const stats = githubData.repositories[repo.key];
+        const stats = githubRepositories[repo.key];
         return (
           <article className="repo-row" key={repo.key} data-repo-key={repo.key}>
             <h3><Github className="repo-glyph" aria-hidden="true" size={18} /><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
             <div className="repo-main">
-              <p className="repo-desc">{repo.desc}</p>
+              <p className="repo-desc" lang={repo.descLang}>{repo.desc}</p>
               <div className="repo-actions">
-                <details className="repo-details">
+                {repo.start ? <details className="repo-details">
                   <summary>{O.detailsLabel}</summary>
                   <dl className="repo-fields">
                   {repo.audience ? <><div><dt>{F.audience}</dt><dd>{repo.audience}</dd></div><div><dt>{F.problem}</dt><dd>{repo.problem}</dd></div><div><dt>{F.contribution}</dt><dd>{repo.contribution}</dd></div></> : null}
                   <div><dt>{F.start}</dt><dd><SmartLink className="text-link" href={repo.start.href} locale={locale}>{repo.start.label}<ArrowUpRight aria-hidden="true" size={14} /></SmartLink></dd></div>
                   </dl>
-                </details>
+                </details> : null}
                 {repo.audience ? <button className="text-link guide-context-entry" type="button" data-guide-open="tools" data-guide-query={locale === 'zh-TW' ? `何時適合使用 ${repo.name}？` : `When should I use ${repo.name}?`}>{locale === 'zh-TW' ? '了解用途' : 'Find its use'}<ArrowRight aria-hidden="true" size={16} /></button> : null}
               </div>
             </div>

@@ -1,8 +1,6 @@
-/* Pull requests merged into other people's projects, grouped by project.
-   The list is a dated snapshot (data/merged-prs.json); the one-line summaries below are written by hand,
-   so a merged PR in a project without a summary stops the build instead of showing up unexplained. */
-const fs = require("fs"), path = require("path");
-const data = JSON.parse(fs.readFileSync(path.join(__dirname, "data/merged-prs.json"), "utf8"));
+/* Pull requests merged into other people's projects, grouped by project. The list comes from data/github.json and is
+   refreshed daily. The summaries below are written by hand; a project without one shows its latest pull request's
+   title, and the build prints a warning, so a new contribution appears by itself. */
 const DID = {
   "morluto/rea": ["Bug fixes across evidence tracking, JavaScript and Electron analysis, LLDB, ADB and the CLI.", "修 bug：證據追蹤、JavaScript 與 Electron 分析、LLDB、ADB 和 CLI。"],
   "ZhuLinsen/daily_stock_analysis": ["Added Taiwan market support: market detection and routing, the 三大法人 institutional-flow data, and its place in the report and the LLM prompt.", "加上台股支援：市場判斷與路由、三大法人資料，並放進報告和 LLM prompt。"],
@@ -13,10 +11,14 @@ const DID = {
   "punkpeye/awesome-mcp-servers": ["Added research-hub to the Research category.", "把 research-hub 收錄進 Research 分類。"],
 };
 const kfmt = (s) => (s >= 100000 ? Math.round(s / 1000) + "k" : s >= 1000 ? (s / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(s));
-const groups = Object.keys(DID).map((repo) => {
-  const prs = data.items.filter((p) => p.repo === repo).sort((a, b) => a.merged.localeCompare(b.merged));
-  if (!prs.length || !(data.stars[repo] > 0)) throw new Error(`home: no merged PR or star count for ${repo}`);
-  return { repo, stars: data.stars[repo], starsK: kfmt(data.stars[repo]), didEn: DID[repo][0], didZh: DID[repo][1], prs };
-});
-if (groups.reduce((s, g) => s + g.prs.length, 0) !== data.items.length) throw new Error("home: a merged PR belongs to a project with no summary in home/prs.cjs");
-module.exports = { groups, asOf: data.asOf };
+const escapeHtml = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+function groupContributions({ stars, items }) {
+  return [...new Set(items.map((item) => item.repo))].map((repo) => {
+    const prs = items.filter((item) => item.repo === repo).sort((a, b) => a.merged.localeCompare(b.merged));
+    if (!(stars[repo] >= 0)) throw new Error(`home: no star count for ${repo}`);
+    if (!DID[repo]) console.warn(`${process.env.GITHUB_ACTIONS ? "::warning::" : ""}home: ${repo} has no summary in home/prs.cjs; showing the pull request title`);
+    const title = escapeHtml(prs.at(-1).title), [didEn, didZh] = DID[repo] ?? [title, title];
+    return { repo, stars: stars[repo], starsK: kfmt(stars[repo]), didEn, didZh, prs };
+  });
+}
+module.exports = { groupContributions };

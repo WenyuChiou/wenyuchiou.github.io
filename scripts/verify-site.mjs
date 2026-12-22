@@ -109,6 +109,8 @@ if (previousSnapshot !== -1) {
 const HOME_REPOS = ["awesome-agentic-ai-zh", "ai-research-skills", "academic-writing-skills", "research-hub"];
 const ALL_REPOS = Object.keys(githubData.repositories);
 for (const name of ALL_REPOS) if (!Number.isInteger(githubData.repositories[name].stars)) errors.push(`data/github.json: no star count for ${name}`);
+const { items: mergedPrs, stars: upstreamStars } = githubData.contributions;
+for (const { repo, num, url, merged } of mergedPrs) if (url !== `https://github.com/${repo}/pull/${num}` || !Number.isFinite(Date.parse(merged)) || !Number.isInteger(upstreamStars[repo])) errors.push(`data/github.json: incomplete contribution ${repo}#${num}`);
 const year = existsSync("assets/commit-maps/year.json") ? JSON.parse(readFileSync("assets/commit-maps/year.json", "utf8")) : null;
 if (!year || year.days?.length !== 365 || year.days.some(([date, count]) => !/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isInteger(count) || count < 0)) errors.push("assets/commit-maps/year.json: expected 365 [date, count] days");
 for (const file of ["assets/commit-maps/activity-dam.svg", "assets/commit-maps/activity-snake.svg"]) if (!existsSync(file) || !readFileSync(file, "utf8").startsWith("<svg")) errors.push(`${file}: missing or not an SVG`);
@@ -179,6 +181,8 @@ for (const file of ["index.html", "zh/index.html"]) {
       if (!card.includes(`href="${renderedWorkHref(href, locale)}"`)) errors.push(`${file}: missing ${href} on work card ${record.id}`);
     }
   }
+  const prTotal = [...html.matchAll(/class="tl5 ptile\b[^"]*"[\s\S]*?class="pn"><b>(\d+)<\/b>/g)].reduce((sum, match) => sum + Number(match[1]), 0);
+  if (prTotal !== mergedPrs.length) errors.push(`${file}: contribution tiles add up to ${prTotal}, not ${mergedPrs.length} merged pull requests`);
   const tileNames = [...html.matchAll(/class="tl5 tile[^"]*" data-r="([^"]+)"/g)].map((match) => match[1]);
   if (tileNames.toSorted().join() !== HOME_REPOS.toSorted().join()) errors.push(`${file}: unexpected homepage open-source highlights`);
   if (!html.includes(`href="${localizedPath("/work/#open-source", locale)}"`)) errors.push(`${file}: missing full open-source list link`);

@@ -16,6 +16,21 @@ npm run qa:lighthouse
 
 The build **fails** if `scripts/check-copy.mjs` finds a banned pattern, drifted canonical fact, leaked placeholder, or status-language violation in source files, built HTML, or the four PDFs.
 
+## What updates itself, and what to edit
+
+| Content | How it updates | Where |
+| --- | --- | --- |
+| Stars and forks of my projects | Daily | `data/github.json` |
+| Pull requests merged into other projects | Daily; a new project appears by itself with the pull request's title | `data/github.json`; optional summary in `home/prs.cjs` |
+| A new public project of mine with 30+ stars and a GitHub description | Daily; joins the Work page | Optional bilingual copy: `openSource.repos` in `content.en.js` and `content.zh-TW.js`, then remove `"discovered": true` in `data/github.json` |
+| Activity maps | Daily | `assets/commit-maps/` |
+| Papers, preprints, research projects | By hand | `data/research-works.json` |
+| Talks, posters, seminars | By hand | `data/conferences.json` |
+| Experience, awards, service | By hand | `home/experience.cjs` |
+| CV and résumé | By hand, then `npm run pdf` | `cv/*.html` |
+
+The daily jobs are `refresh-website-github-stats.yml` and `refresh-commit-maps.yml`. Scheduled workflows run from the copy on `main`, so a change to either file has to reach `main` as well. A failed refresh publishes nothing and leaves the previous numbers online.
+
 ## Add a work
 
 - Add one entry to [research-works.json](data/research-works.json). Use a new lowercase hyphenated `id` and choose `journals`, `manuscripts`, `preprints`, or `projects` for `category`. The Research record uses the entry's `title`, `year`, `status`, `citation`, and `links`.
@@ -41,7 +56,7 @@ python -m http.server 4173 --bind 127.0.0.1
 ## Deployment
 
 GitHub Pages deploys from the **`standalone-portfolio`** branch (not `main`).
-Deploying = merging the reviewed feature branch into `standalone-portfolio` and pushing — **only with explicit owner approval**. Nothing in this repo auto-deploys.
+Deploying = merging the reviewed feature branch into `standalone-portfolio` and pushing — **only with explicit owner approval**. Only the daily number refresh publishes by itself.
 
 ## Layout
 
