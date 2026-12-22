@@ -141,6 +141,7 @@ test("names the failed step without exposing free-form error text", () => {
   assert.equal(navigatorFailureCode(new Error("turnstile_load_failed")), "check-load-failed");
   assert.equal(navigatorFailureCode(new Error("turnstile_timeout")), "check-timeout");
   assert.equal(navigatorFailureCode(new Error("navigator_503")), "503");
+  assert.equal(navigatorFailureCode(Object.assign(new Error("navigator_503"), { reason: "timeout" })), "503-timeout");
   assert.equal(navigatorFailureCode(new DOMException("stopped", "AbortError")), "timeout");
   assert.equal(navigatorFailureCode(new TypeError("Failed to fetch https://example.test/?q=private")), "network");
   assert.equal(navigatorFailureCode(new Error("unsupported private text")), "answer");

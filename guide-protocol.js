@@ -36,7 +36,7 @@ export function isSupportedGuideQuery(query, task, evidence) {
   const text = query.toLocaleLowerCase();
   const allowed = evidence.filter(record => record.tasks.includes(task));
   const terms = allowed.flatMap(record => [...record.keywords.en, ...record.keywords['zh-TW'], record.title.en, record.title['zh-TW']]);
-  const domain = /\b(wenyu|llm|agent|agents|research|literature|citation|citations|zotero|obsidian|notebooklm|evidence|workflow|workflows|proposal|validation|simulation|synthetic|flood|codex|skills)\b|邱文昱|研究|文獻|引用|證據|代理|決策|工作流|驗證|模擬|洪災|提案|合成|工具/i;
+  const domain = /\b(wenyu|llm|agent|agents|research|literature|citation|citations|zotero|obsidian|notebooklm|evidence|workflow|workflows|proposal|validation|simulation|synthetic|flood|codex|skills|decision|decisions)\b|邱文昱|真人|人類|研究|文獻|引用|證據|代理|決策|工作流|驗證|模擬|洪災|提案|合成|工具/i;
   return namedGuideTools(text, allowed).length > 0 || allowed.some(record => record.kind === 'case' && mentionsGuideName(text, record.id)) || domain.test(text) || terms.some(term => text.includes(term.toLocaleLowerCase()));
 }
 

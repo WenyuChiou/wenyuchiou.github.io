@@ -2,7 +2,7 @@
 
 The Worker keeps NVIDIA credentials and abuse controls off the static site. It exposes `POST /v1/navigate`, `POST /v1/fit`, and `POST /v1/events`; all routes accept only the configured production origin.
 
-The configured model is `nvidia/nemotron-3.5-lightning-30b-a3b`. Generation disables thinking and uses strict JSON schemas with an eight-second provider timeout. Navigator selects exact evidence IDs. Fit selects prevalidated classification/capability/evidence mappings; the Worker expands these mappings and rechecks the existing evidence validator. Unknown IDs or mappings reject the whole response.
+The configured model is `nvidia/nemotron-3.5-lightning-30b-a3b`. Generation disables thinking and uses strict JSON schemas with a 20-second provider timeout. Navigator selects exact evidence IDs. Fit selects prevalidated classification/capability/evidence mappings; the Worker expands these mappings and rechecks the existing evidence validator. Unknown IDs or mappings reject the whole response.
 
 Required encrypted secrets:
 
@@ -21,11 +21,11 @@ Turnstile verification is bound to the `navigate` or `fit` action and production
 
 The model generates plain-language Why/How/Contribution explanations from curated bilingual evidence. Record titles, URLs, conditions, and original-source metadata are expanded by the Worker. The observatory context distinguishes synthetic reference records, LLM proposals, and simulated household agents. A suggested view changes no state until a visitor clicks; it never repairs or applies proposals.
 
-The Worker validates the complete output and citation scope, rejects off-topic queries, and checks lexical consistency against cited material. This heuristic can reject a valid paraphrase and cannot prove semantic truth or prevent every hallucination. Bilingual factual evaluation and source disclosure remain required. A section that fails this check is replaced by the cited record's own text; if all three fail, the whole answer is rejected. Wording that fails this check is not shown, and failures retain clearly labeled local evidence. Questions and scene selections are not logged, cached, or persisted.
+The Worker validates the complete output and citation scope, rejects off-topic queries, and checks lexical consistency against cited material. This heuristic can reject a valid paraphrase and cannot prove semantic truth or prevent every hallucination. Bilingual factual evaluation and source disclosure remain required. A section that fails this check is replaced by the cited record's own text; if all three fail, the whole answer is rejected. Wording that fails this check is not shown, and failures retain clearly labeled local evidence. A 503 response carries a `reason` (`limit`, `check`, `setup`, `timeout`, `provider` or `answer`) that names the failed step and nothing else; add `?debug` to a page address to see it. Questions and scene selections are not logged, cached, or persisted.
 
 Model verification with encrypted bindings uses a private remote probe; abuse-control mocks must be disclosed. Production acceptance additionally requires a real browser token. A localhost preview does not bypass the configured production CORS or hostname-bound Turnstile policy.
 
-The frontend allows up to 45 seconds for a visitor to complete Turnstile, independently of the eight-second generation timeout. Failed or expired widgets are disposed before a new attempt. Passing a provider probe with mocked Turnstile is not a production browser acceptance pass.
+The frontend allows up to 45 seconds for a visitor to complete Turnstile, independently of the 20-second generation timeout. Failed or expired widgets are disposed before a new attempt. Passing a provider probe with mocked Turnstile is not a production browser acceptance pass.
 
 Analytics records only allowlisted event, locale, page or action target, outcome, result mode, and bounded category counts. The Portfolio Navigator funnel records an entry impression, open, query submission, final result mode, and clicks on allowlisted portfolio evidence IDs. Fit events use the selected role preset as their only target. The event route has its own 30-request-per-minute limiter. Query text, job descriptions, IP addresses, User-Agent strings, referrers, and free-form values are not written.
 

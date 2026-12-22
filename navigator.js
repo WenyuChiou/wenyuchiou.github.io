@@ -144,14 +144,19 @@ export function validateNavigatorResponse(payload, guideOptions) {
   return { answer: payload.answer.trim().slice(0, 1200), matches, ...(guideOptions ? { sections: payload.sections, suggestedView: payload.suggestedView } : {}) };
 }
 
-export async function requestNvidiaSummary({ endpoint, query, locale, turnstileToken, task, depth, context, signal, fetchImpl = fetch, timeoutMs = 15000 }) {
-  // The overall deadline includes verification and transport; the Worker caps NVIDIA generation at 8 seconds.
+export async function requestNvidiaSummary({ endpoint, query, locale, turnstileToken, task, depth, context, signal, fetchImpl = fetch, timeoutMs = 30000 }) {
+  // The overall deadline includes verification and transport; the Worker caps generation at 20 seconds.
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const options = task ? validateGuideOptions({ task, depth, context }) : null;
     const response = await fetchImpl(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, locale, turnstileToken, ...(options || {}) }), signal: signal ? AbortSignal.any([signal, controller.signal]) : controller.signal });
-    if (!response.ok) throw new Error(`navigator_${response.status}`);
+    if (!response.ok) {
+      const error = new Error(`navigator_${response.status}`);
+      const reason = await response.json().then(body => body?.reason, () => null);
+      if (["limit", "check", "setup", "timeout", "provider", "answer"].includes(reason)) error.reason = reason;
+      throw error;
+    }
     return validateNavigatorResponse(await response.json(), options);
   } finally { clearTimeout(timeout); }
 }
@@ -160,7 +165,7 @@ export async function requestNvidiaSummary({ endpoint, query, locale, turnstileT
 export function navigatorFailureCode(error) {
   const message = typeof error?.message === "string" ? error.message : "";
   if (/^turnstile_[a-z_]+$/.test(message)) return `check-${message.slice(10).replaceAll("_", "-")}`;
-  if (/^navigator_\d{3}$/.test(message)) return message.slice(10);
+  if (/^navigator_\d{3}$/.test(message)) return error.reason ? `${message.slice(10)}-${error.reason}` : message.slice(10);
   if (error?.name === "AbortError" || error?.name === "TimeoutError") return "timeout";
   if (error?.name === "TypeError") return "network";
   return "answer";

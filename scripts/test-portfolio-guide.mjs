@@ -16,20 +16,20 @@ test('overall request allows verification and transport overhead beyond the prov
     signal = init.signal;
     return new Promise(resolve => { complete = resolve; });
   } });
-  context.mock.timers.tick(9500);
+  context.mock.timers.tick(21500);
   const prematurelyAborted = signal.aborted;
   complete(summaryResponse());
   assert.equal((await pending).matches[0].record.id, 'wagf');
   assert.equal(prematurelyAborted, false);
 });
 
-test('overall request still aborts at its bounded 15-second deadline', async context => {
+test('overall request still aborts at its bounded 30-second deadline', async context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const pending = requestNvidiaSummary({ ...summaryRequest, fetchImpl: async (_url, init) => new Promise((_resolve, reject) => {
     init.signal.addEventListener('abort', () => reject(new DOMException('Timed out', 'AbortError')), { once: true });
   }) });
   const rejected = assert.rejects(pending, { name: 'AbortError' });
-  context.mock.timers.tick(15000);
+  context.mock.timers.tick(30000);
   await rejected;
 });
 

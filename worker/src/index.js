@@ -22,6 +22,20 @@ function corsHeaders(origin, env) {
   };
 }
 
+// Real answers take up to about 7.5 seconds, so 8 seconds cut some of them off.
+const GENERATION_TIMEOUT_MS = 20000;
+
+// Names the failed step only: never the question, the model's words, a key, or a vendor message.
+function unavailable(reason, origin, env) {
+  return json({ error: "unavailable", reason }, 503, origin, env);
+}
+
+function generationFailure(error) {
+  if (error?.name === "TimeoutError" || error?.name === "AbortError") return "timeout";
+  if (error?.name === "TypeError" || /^(nvidia_\d{3}|guide_provider_unavailable)$/.test(error?.message || "")) return "provider";
+  return "answer";
+}
+
 function json(data, status, origin, env) {
   return new Response(JSON.stringify(data), { status, headers: { ...corsHeaders(origin, env), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 }
@@ -213,7 +227,7 @@ async function askNvidia(query, locale, env, fetchImpl) {
     method: "POST",
     headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify(buildNavigatorRequest(query, locale, env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL)),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(GENERATION_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`nvidia_${response.status}`);
   const completion = await response.json();
@@ -260,7 +274,7 @@ export function buildGuideRequest(query, locale, options, model = DEFAULT_NVIDIA
 
 async function askNvidiaGuide(query, locale, options, env, fetchImpl) {
   const response = await fetchImpl(NVIDIA_URL, { method: "POST", headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(buildGuideRequest(query, locale, options, env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL)), signal: AbortSignal.timeout(8000) });
+    body: JSON.stringify(buildGuideRequest(query, locale, options, env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL)), signal: AbortSignal.timeout(GENERATION_TIMEOUT_MS) });
   if (!response.ok) throw new Error("guide_provider_unavailable");
   const completion = await response.json();
   const payload = validateGuidePayload(parseNvidiaContent(completion?.choices?.[0]?.message?.content), GUIDE_EVIDENCE, options);
@@ -307,7 +321,7 @@ async function askNvidiaFit(rolePreset, jobDescription, locale, env, fetchImpl) 
     method: "POST",
     headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ model: env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL, messages: [{ role: "system", content: system }, { role: "user", content: JSON.stringify({ jobDescription: jobDescription || "No job description supplied; analyze the selected role preset." }) }], temperature: 0.1, max_tokens: 700, chat_template_kwargs: { enable_thinking: false }, response_format: strictResponseFormat("portfolio_recruiter_fit", schema) }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(GENERATION_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`nvidia_${response.status}`);
   const completion = await response.json();
@@ -341,14 +355,14 @@ async function navigate(request, env, origin, fetchImpl) {
   } catch { return json({ error: "invalid_request" }, 400, origin, env); }
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   let limit;
-  try { limit = await env.RATE_LIMITER.limit({ key: ip }); } catch { return json({ error: "unavailable" }, 503, origin, env); }
+  try { limit = await env.RATE_LIMITER.limit({ key: ip }); } catch { return unavailable("limit", origin, env); }
   if (!limit?.success) return json({ error: "rate_limited" }, 429, origin, env);
   let verified;
-  try { verified = await verifyTurnstile(body.turnstileToken, ip, "navigate", env, fetchImpl); } catch { return json({ error: "unavailable" }, 503, origin, env); }
+  try { verified = await verifyTurnstile(body.turnstileToken, ip, "navigate", env, fetchImpl); } catch { return unavailable("check", origin, env); }
   if (!verified) return json({ error: "turnstile_failed" }, 403, origin, env);
-  if (!env.NVIDIA_API_KEY) return json({ error: "unavailable" }, 503, origin, env);
+  if (!env.NVIDIA_API_KEY) return unavailable("setup", origin, env);
   try { return json(guideOptions ? await askNvidiaGuide(query, locale, guideOptions, env, fetchImpl) : await askNvidia(query, locale, env, fetchImpl), 200, origin, env); }
-  catch { return json({ error: "unavailable" }, 503, origin, env); }
+  catch (error) { return unavailable(generationFailure(error), origin, env); }
 }
 
 async function fit(request, env, origin, fetchImpl) {
@@ -360,14 +374,14 @@ async function fit(request, env, origin, fetchImpl) {
   if (!rolePreset || jobDescription.length > 8000 || !locale) return json({ error: "invalid_request" }, 400, origin, env);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   let limit;
-  try { limit = await env.RATE_LIMITER.limit({ key: ip }); } catch { return json({ error: "unavailable" }, 503, origin, env); }
+  try { limit = await env.RATE_LIMITER.limit({ key: ip }); } catch { return unavailable("limit", origin, env); }
   if (!limit?.success) return json({ error: "rate_limited" }, 429, origin, env);
   let verified;
-  try { verified = await verifyTurnstile(body.turnstileToken, ip, "fit", env, fetchImpl); } catch { return json({ error: "unavailable" }, 503, origin, env); }
+  try { verified = await verifyTurnstile(body.turnstileToken, ip, "fit", env, fetchImpl); } catch { return unavailable("check", origin, env); }
   if (!verified) return json({ error: "turnstile_failed" }, 403, origin, env);
-  if (!env.NVIDIA_API_KEY) return json({ error: "unavailable" }, 503, origin, env);
+  if (!env.NVIDIA_API_KEY) return unavailable("setup", origin, env);
   try { return json(await askNvidiaFit(rolePreset, jobDescription, locale, env, fetchImpl), 200, origin, env); }
-  catch { return json({ error: "unavailable" }, 503, origin, env); }
+  catch (error) { return unavailable(generationFailure(error), origin, env); }
 }
 
 async function event(request, env, origin) {
@@ -376,7 +390,7 @@ async function event(request, env, origin) {
   if (!EVENT_ALLOWLIST.has(body.event) || !["en", "zh-TW"].includes(body.locale) || !TARGET_ALLOWLIST.has(body.target)) return json({ error: "invalid_request" }, 400, origin, env);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   let limit;
-  try { limit = await env.EVENT_RATE_LIMITER.limit({ key: ip }); } catch { return json({ error: "unavailable" }, 503, origin, env); }
+  try { limit = await env.EVENT_RATE_LIMITER.limit({ key: ip }); } catch { return unavailable("limit", origin, env); }
   if (!limit?.success) return json({ error: "rate_limited" }, 429, origin, env);
   const point = { blobs: [body.event, body.locale, body.target, body.outcome === "success" ? "success" : "attempt"], indexes: [body.event] };
   if (NAVIGATOR_HOME_EVENTS.has(body.event) && body.target !== "home") return json({ error: "invalid_request" }, 400, origin, env);

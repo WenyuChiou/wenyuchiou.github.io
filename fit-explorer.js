@@ -133,7 +133,7 @@ export function validateFitResponse(payload, expectedRole, locale) {
   };
 }
 
-export async function requestNvidiaFit({ endpoint, rolePreset, jobDescription, locale, turnstileToken, fetchImpl = fetch, timeoutMs = 8000 }) {
+export async function requestNvidiaFit({ endpoint, rolePreset, jobDescription, locale, turnstileToken, fetchImpl = fetch, timeoutMs = 30000 }) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {

@@ -14,6 +14,8 @@ export const NAVIGATOR_INDEX = {
     "語言模型": "language model LLM",
     "行為評估": "behavior evaluation human grounded evaluation",
     "人類": "human survey evidence measured behavior",
+    "真人": "human survey evidence measured behavior human grounded evaluation",
+    "human decisions": "human survey evidence measured behavior human grounded evaluation",
     "人類與 LLM": "compare LLM generated decisions with measured human pathways",
     "決策差異": "compare generated decisions subgroup differences",
     "人類行為": "human behavior human grounded",
@@ -94,7 +96,7 @@ export const NAVIGATOR_INDEX = {
       semantic: "Evaluation design for comparing LLM-generated decisions with human survey evidence across social groups using psychometrics, confirmatory factor analysis, structural equation modeling, and repeated-run stability checks.",
       keywords: {
         en: ["LLM behavior", "human grounded", "evaluation", "survey", "psychometrics", "SEM", "subgroups", "stability"],
-        "zh-TW": ["LLM 行為", "人類行為", "評估", "問卷", "心理計量", "結構方程式", "次群體", "穩定性"],
+        "zh-TW": ["真人", "真人決策", "LLM 行為", "人類行為", "評估", "問卷", "心理計量", "結構方程式", "次群體", "穩定性"],
       },
     },
     {
