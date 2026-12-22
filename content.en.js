@@ -217,7 +217,7 @@ export const EN = {
       photos: [
         { src: "/assets/kuma-flood-mark-2026.webp", place: "Hitoyoshi City", text: "The water reached the blue line: 3.9 meters.", alt: "A sign on a pole marks the recorded July 2020 flood depth, 3.9 meters" },
         { src: "/assets/kuma-new-lots-2026.webp", place: "Kuma Village", text: "Lots for lease, flooded residents first.", alt: "A village notice board in Japanese with a map of housing lots for lease" },
-        { src: "/assets/kuma-dam-2026.webp", place: "Kuma River basin", text: "A dam and its reservoir in the hills.", alt: "The road along the top of a dam, with a low reservoir and autumn hills behind it" },
+        { src: "/assets/kuma-dam-2026.webp", place: "Ichifusa Dam", text: "The dam upstream on the Kuma River.", alt: "The road along the top of Ichifusa Dam, with a low reservoir and autumn hills behind it" },
       ],
     },
     steps: [
