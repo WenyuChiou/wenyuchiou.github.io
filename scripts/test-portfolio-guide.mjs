@@ -66,7 +66,8 @@ test('three bilingual intents are research-centered and use controlled sources',
         assert.ok(match.record.title[locale] && match.reason);
       }
     }
-    assert.ok(GUIDE_COPY[locale].privacy.includes('NVIDIA'));
+    assert.match(GUIDE_COPY[locale].privacy, /outside AI service|外部 AI 服務/);
+    assert.doesNotMatch(Object.values(GUIDE_COPY[locale]).join(' '), /nvidia/i);
     assert.ok(GUIDE_COPY[locale].fallback);
   }
   assert.deepEqual(Object.keys(GUIDE_COPY.en), Object.keys(GUIDE_COPY['zh-TW']));

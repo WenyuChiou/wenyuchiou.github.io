@@ -589,7 +589,7 @@ function PortfolioNavigator({ content, locale, inline = false, header = false })
   const suggestionFallbacks = inline ? ["/work/human-grounded-llm-evaluation/", "/research/#observatory-stage-governance-repair", "/work/"] : [];
   const titleId = inline ? "recruiter-navigator-title" : "navigator-title";
   const queryId = inline ? "recruiter-navigator-query" : "navigator-query";
-  const ai = { nvidia: locale === "zh-TW" ? "NVIDIA 引用摘要" : "NVIDIA cited summary" };
+  const ai = { nvidia: locale === "zh-TW" ? "AI 摘要（附來源）" : "AI summary with sources" };
   const frame = <div className="navigator-frame">
     {!inline ? <><div className="navigator-intro">
       <h2 id={titleId}>{N.title}</h2>

@@ -464,6 +464,7 @@ export function initPortfolioNavigator(root = document) {
     }
 
     let fallback = copy.fallback;
+    delete shell.dataset.failure;
     if (endpoint && sitekey) {
       setStatus(copy.verifying, copy.local);
       showStatus();
@@ -515,7 +516,9 @@ export function initPortfolioNavigator(root = document) {
           form.removeAttribute('aria-busy');
           return;
         }
-        fallback = `${copy.fallback} (${navigatorFailureCode(error)})`;
+        // Kept off the page text; read it from the element, or add ?debug to the address.
+        shell.dataset.failure = navigatorFailureCode(error);
+        if (new URLSearchParams(window.location.search).has('debug')) fallback = `${copy.fallback} (${shell.dataset.failure})`;
       }
     }
 

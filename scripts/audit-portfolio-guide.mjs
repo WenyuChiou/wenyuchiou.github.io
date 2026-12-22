@@ -59,7 +59,7 @@ export async function auditPortfolioGuide(browser, origin, failures, { screensho
       if (!await page.$('[data-navigator-results] details[open]')) failures.push(`${locale}: evidence boundaries cannot be disclosed`);
       responseMode = 'invalid';
       await page.click('.navigator-submit');
-      try { await page.waitForFunction(() => document.querySelector('[data-navigator-status]').textContent === `${document.querySelector('[data-portfolio-navigator]').dataset.fallback} (answer)`); }
+      try { await page.waitForFunction(() => document.querySelector('[data-navigator-status]').textContent === document.querySelector('[data-portfolio-navigator]').dataset.fallback && document.querySelector('[data-portfolio-navigator]').dataset.failure === 'answer'); }
       catch (error) { console.log('GUIDE_DIAGNOSTIC', { locale, calls, state: await page.evaluate(() => ({ status: document.querySelector('[data-navigator-status]').textContent, mode: document.querySelector('[data-navigator-mode]').textContent, busy: document.querySelector('.navigator-form').getAttribute('aria-busy') })) }); throw error; }
       if (calls !== 2 || !await page.$eval('[data-guide-sections]', element => element.hidden)) failures.push(`${locale}: invalid result did not stay local`);
       const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }).includes('private-guide-marker'));
