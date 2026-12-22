@@ -365,7 +365,7 @@ export const EN = {
   publicationsPage: {
     eyebrow: "Publications & talks",
     title: "Research record",
-    intro: "Use the PDF icons for papers, posters and slides. GitHub links lead to the code for each study.",
+    intro: "Click a preview to open it, or use the PDF icon to download the file. GitHub links lead to the code for each study.",
     groups: [
       {
         title: "Journal articles",

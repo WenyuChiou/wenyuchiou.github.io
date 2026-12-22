@@ -1,0 +1,143 @@
+{
+  "/assets/AGU2026_poster_Wenyu_Chiou.pdf": {
+    "src": "/assets/previews/agu26-poster.webp",
+    "width": 800,
+    "height": 651
+  },
+  "/assets/CERCat2026_poster_Wenyu_Chiou.pdf": {
+    "src": "/assets/previews/cercat26-poster.webp",
+    "width": 800,
+    "height": 545
+  },
+  "/assets/AGU2025_poster_Wenyu_Chiou.pdf": {
+    "src": "/assets/previews/agu25-poster.webp",
+    "width": 800,
+    "height": 572
+  },
+  "/assets/AGU2023_poster_Chiou.pdf": {
+    "src": "/assets/previews/agu23-poster.webp",
+    "width": 800,
+    "height": 568
+  },
+  "/assets/ISDSA2026_Chiou_slides.pdf": {
+    "src": "/assets/previews/isdsa-slides.webp",
+    "width": 800,
+    "height": 450
+  },
+  "/assets/NCU2026_seminar_Wenyu_Chiou.pdf": {
+    "src": "/assets/previews/ncu-seminar.webp",
+    "width": 800,
+    "height": 450
+  },
+  "/assets/household-spending-v116.pdf": {
+    "src": "/assets/previews/household-spending.webp",
+    "width": 800,
+    "height": 1036
+  },
+  "awesome-agentic-ai-zh": {
+    "en": {
+      "src": "/assets/previews/awesome-agentic-ai-zh.webp",
+      "width": 960,
+      "height": 540
+    },
+    "zh": {
+      "src": "/assets/previews/awesome-agentic-ai-zh-zh.webp",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "academic-writing-skills": {
+    "src": "/assets/previews/academic-writing-skills.webp",
+    "width": 960,
+    "height": 540
+  },
+  "ai-research-skills": {
+    "en": {
+      "src": "/assets/previews/ai-research-skills.webp",
+      "width": 960,
+      "height": 540
+    },
+    "zh": {
+      "src": "/assets/previews/ai-research-skills-zh.webp",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "research-hub": {
+    "en": {
+      "src": "/assets/previews/research-hub.webp",
+      "width": 960,
+      "height": 540
+    },
+    "zh": {
+      "src": "/assets/previews/research-hub-zh.webp",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "agent-board": {
+    "en": {
+      "src": "/assets/previews/agent-board.webp",
+      "width": 960,
+      "height": 540
+    },
+    "zh": {
+      "src": "/assets/previews/agent-board-zh.webp",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "agent-collab-skills": {
+    "src": "/assets/previews/agent-collab-skills.webp",
+    "width": 960,
+    "height": 540
+  },
+  "zotero-skills": {
+    "en": {
+      "src": "/assets/previews/zotero-skills.webp",
+      "width": 960,
+      "height": 540
+    },
+    "zh": {
+      "src": "/assets/previews/zotero-skills-zh.webp",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "codex-delegate": {
+    "en": {
+      "src": "/assets/previews/codex-delegate.webp",
+      "width": 960,
+      "height": 540
+    },
+    "zh": {
+      "src": "/assets/previews/codex-delegate-zh.webp",
+      "width": 960,
+      "height": 540
+    }
+  },
+  "/work/floodabm/": {
+    "en": {
+      "src": "/assets/previews/case-floodabm.webp",
+      "width": 800,
+      "height": 400
+    },
+    "zh": {
+      "src": "/assets/previews/case-floodabm-zh.webp",
+      "width": 800,
+      "height": 400
+    }
+  },
+  "/work/human-grounded-llm-evaluation/": {
+    "en": {
+      "src": "/assets/previews/case-human-grounded-llm-evaluation.webp",
+      "width": 800,
+      "height": 400
+    },
+    "zh": {
+      "src": "/assets/previews/case-human-grounded-llm-evaluation-zh.webp",
+      "width": 800,
+      "height": 400
+    }
+  }
+}

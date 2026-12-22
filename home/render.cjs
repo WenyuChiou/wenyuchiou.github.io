@@ -1,7 +1,7 @@
 /* The homepage, written out as static HTML at build time (prerender.mjs calls renderHome once per locale).
    One language per page; the two commit maps are drawn in the browser by home/client/activity.js. */
 const { icon, bi, valley } = require("./lib.cjs");
-const { workLinkKind, isLocalPdf, pdfOutline } = require("../work-links.cjs");
+const { workLinkKind, isLocalPdf, pdfOutline, previewOf, recordPreview } = require("../work-links.cjs");
 const { groupContributions } = require("./prs.cjs"), T5 = require("./tiles.cjs");
 const { NOW, experience, awards } = require("./experience.cjs");
 const conferenceRecords = require("../data/conferences.json");
@@ -80,13 +80,22 @@ function resourceLink(link, primary = false, compact = false) {
   const download = isLocalPdf(href) ? " download" : "";
   return `<a class="${className}" href="${escapeWorkText(href)}"${name}${download}>${mark || body}</a>`;
 }
+/* what the record looks like: a PDF opens in a new tab, and the icon beside it still downloads the file */
+const pageLocale = zhPage ? "zh-TW" : "en";
+const picture = ({ src, width, height }, className = "") => `<img${className ? ` class="${className}"` : ""} src="${src}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
+function previewLink(links, title) {
+  const preview = recordPreview(links, pageLocale);
+  if (!preview?.isPdf) return "";
+  const label = zhPage ? `在新分頁開啟 PDF：${title}` : `Open the PDF in a new tab: ${title}`;
+  return `<a class="preview" href="${escapeWorkText(preview.href)}" target="_blank" rel="noreferrer" aria-label="${escapeWorkText(label)}">${picture(preview)}</a>`;
+}
 const findings = (points) => `<div class="mine"><h4>${t("Key findings", "研究發現")}</h4><ul>${points.map((point) => `<li>${escapeWorkText(workText(point))}</li>`).join("")}</ul></div>`;
 function workCard(record) {
   const { card, id, links, citation, status, title } = record;
-  const figure = id === "flood-abm" ? floodFigure : "";
   const [enBadge, zhBadge] = card.badge ?? status;
   const badge = workText([enBadge, zhBadge]) ? chip(escapeWorkText(enBadge), escapeWorkText(zhBadge)) : "";
   const headline = (card.title && workText(card.title)) || title;
+  const preview = id === "flood-abm" ? "" : previewLink(links, headline), figure = id === "flood-abm" ? floodFigure : preview;
   const summary = card.summary ?? record.summary;
   const actions = links.filter((link) => link.onCard).map((link, index) => resourceLink(link, index === 0)).join("");
   const credit = card.credit && [
@@ -94,7 +103,7 @@ function workCard(record) {
     `<a href="${escapeWorkText(card.credit.href)}">${escapeWorkText(workText(card.credit.label))}</a>`,
   ].filter(Boolean).join(" ");
   return [
-    `<article id="${escapeWorkText(id)}" class="blk rcard${figure ? " has-fig" : ""}">`,
+    `<article id="${escapeWorkText(id)}" class="blk rcard${preview ? " has-preview" : figure ? " has-fig" : ""}">`,
     `<div>${badge}<h3>${escapeWorkText(headline)}</h3>`,
     summary ? `<p class="what">${escapeWorkText(workText(summary))}</p>` : "",
     citation && !credit ? `<p class="cite">${escapeWorkText(citation)}</p>` : "",
@@ -138,12 +147,12 @@ const repos = [
   ["research-hub", "book", "A workspace that brings Zotero, Obsidian, and NotebookLM together.", "把 Zotero、Obsidian 和 NotebookLM 整合成一個研究工作區。"],
 ];
 const repoTiles = T5.layout(repos.map(([r, ic, e, z]) => ({ r, ic, e, z, v: starsOf(r) })), [1, 3], 340);
-/* a small project still gets room for its one-line description: halfway between its true share and an equal split */
-repoTiles.rows.at(-1).items.forEach((x, _, row) => { x.w = (x.share + 1 / row.length) / 2 * 100; });
+/* the smaller projects share a row equally, so their pictures have one size */
+repoTiles.rows.at(-1).items.forEach((x, _, row) => { x.w = 100 / row.length; });
 const tileHtml = (x, top, i) => {
-  const [bg, fg, f2] = top ? T5.TOP : T5.TINTS[i % T5.TINTS.length];
+  const [bg, fg, f2] = top ? T5.TOP : T5.TINTS[i % T5.TINTS.length], preview = previewOf(x.r, pageLocale);
   return `<a class="tl5 tile${top ? " t1" : ""}" data-r="${x.r}" href="${GHU}/${x.r}" style="--w:${x.w.toFixed(2)};--u:${x.u.toFixed(3)};--bg:${bg};--fg:${fg};--f2:${f2}">
-  <span class="tp"><span class="ic1">${icon(x.ic, top ? 26 : 20)}</span><b class="nm">${x.r}</b><span class="go" aria-hidden="true">↗</span></span>
+  ${preview ? picture(preview, "pv") : ""}<span class="tp"><span class="ic1">${icon(x.ic, top ? 26 : 20)}</span><b class="nm">${x.r}</b><span class="go" aria-hidden="true">↗</span></span>
   <span class="ds">${t(x.e, x.z)}</span>
   <span class="sn"><b>${n(x.v)}</b><small>${t("stars", "顆星")}</small></span></a>`;
 };
@@ -175,13 +184,13 @@ const eventYears = [...new Set(events.map(({ date }) => date.slice(0, 4)))];
 const eventLinks = (links) => links.map(([en, zh, href]) => resourceLink({ label: [en, zh], href }, false, true)).join("");
 const conferenceTimeline = eventYears.map((year) => `<section class="research-record">
   <h3>${year}</h3>
-  <ol>${events.filter(({ date }) => date.startsWith(year)).map((event) => `<li data-conference="${event.id}" id="${event.id}">
+  <ol>${events.filter(({ date }) => date.startsWith(year)).map((event) => { const preview = previewLink(event.links.map(([, , href]) => ({ href })), event.title); return `<li data-conference="${event.id}" id="${event.id}"${preview ? ' class="has-preview"' : ""}><div>
     <p class="event-date"><time datetime="${event.date}">${event.dates[eventLocale]}</time> · ${event.format[eventLocale]}</p>
     <h4 lang="en">${event.title}</h4>
     <p class="event-venue">${event.venue[eventLocale]}</p>${event.summary ? `
     <p class="event-summary">${escapeWorkText(event.summary[eventLocale])}</p>` : ""}${event.links.length ? `
     <div class="btns">${eventLinks(event.links)}</div>` : ""}
-  </li>`).join("")}</ol>
+  </div>${preview}</li>`; }).join("")}</ol>
 </section>`).join("\n");
 /* the path: study and research on one time axis, every entry from cv/academic.html */
 const Y0 = 2017.35, Y1 = 2027.1, px = (y) => (y - Y0) / (Y1 - Y0) * 100;

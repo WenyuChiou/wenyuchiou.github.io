@@ -515,6 +515,7 @@ const auditSemanticNavigator = async () => {
   await page.close();
 };
 
+const PREVIEWED_REPOS = 8;
 const homeSectionIds = ["research", "cv", "projects", "activity", "contact"];
 
 const auditHomepage = async (route, width) => {
@@ -923,8 +924,26 @@ async function auditFullSite() {
   await auditWorkDropdown("/work/floodabm/");
 
   const workRepoPage = await openPage("/work/", { width: 390, height: 844, deviceScaleFactor: 1 });
-  const repoRows = await workRepoPage.evaluate(() => ({ previews: document.querySelectorAll(".repo-preview").length, glyphs: document.querySelectorAll(".repo-glyph").length, rows: document.querySelectorAll(".repo-list > *").length }));
-  if (repoRows.previews !== 0 || repoRows.glyphs === 0) failures.push(`/work/: repository rows should show a glyph icon and no preview image (previews=${repoRows.previews}, glyphs=${repoRows.glyphs})`);
+  const repoRows = await workRepoPage.evaluate(() => ({ previews: document.querySelectorAll(".repo-row .preview img").length, glyphs: document.querySelectorAll(".repo-glyph").length, rows: document.querySelectorAll(".repo-list > *").length }));
+  if (repoRows.previews < PREVIEWED_REPOS || repoRows.glyphs !== repoRows.rows) failures.push(`/work/: every listed tool should show its glyph icon and its preview picture (${JSON.stringify(repoRows)}, expected ${PREVIEWED_REPOS} previews)`);
+  /* a preview is lazy, so scroll to each one before asking whether its picture arrived */
+  for (const [route, minimum] of [["/work/", PREVIEWED_REPOS], ["/zh/work/", PREVIEWED_REPOS], ["/publications/", 9], ["/zh/publications/", 9]]) {
+    const page = route === "/work/" ? workRepoPage : await openPage(route, { width: 390, height: 844, deviceScaleFactor: 1 });
+    const pictures = await page.evaluate(async () => {
+      const links = [...document.querySelectorAll("a.preview")];
+      const broken = [];
+      for (const link of links) {
+        const picture = link.querySelector("img");
+        link.scrollIntoView({ block: "center" });
+        if (!picture.complete) await new Promise((resolve) => { picture.onload = picture.onerror = resolve; setTimeout(resolve, 5000); });
+        const box = picture.getBoundingClientRect();
+        if (!picture.naturalWidth || box.width < 200 || box.height < 90 || !link.getAttribute("aria-label")) broken.push(picture.getAttribute("src"));
+      }
+      return { count: links.length, broken };
+    });
+    if (pictures.count < minimum || pictures.broken.length) failures.push(`${route}: previews are missing, broken or unlabeled: ${JSON.stringify(pictures)}`);
+    if (page !== workRepoPage) await page.close();
+  }
   await workRepoPage.close();
 
   for (const route of ["/", "/zh/"]) {

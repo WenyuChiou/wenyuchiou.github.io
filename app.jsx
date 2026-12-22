@@ -34,7 +34,7 @@ import { ProvenanceIsland } from "./features/provenance/island.jsx";
 import workLinks from "./work-links.cjs";
 import experienceData from "./home/experience.cjs";
 
-const { workLinkKind, isLocalPdf, pdfOutline } = workLinks;
+const { workLinkKind, isLocalPdf, pdfOutline, previewOf, recordPreview } = workLinks;
 const isExternal = (href) => /^(https?:)?\/\//.test(href);
 const lp = (href, locale) => (href.startsWith("/assets/") ? href : href.startsWith("/") ? localizedPath(href, locale) : href);
 const CASE_ROLE_LABELS = {
@@ -77,6 +77,18 @@ function WorkResourceLink({ link, locale, workTitle }) {
     <SmartLink className="text-link" href={link.href} locale={locale}>
       {link.label}<Icon aria-hidden="true" size={16} />
     </SmartLink>
+  );
+}
+
+/* What a record or a tool looks like. A PDF opens in a new tab; the icon beside it still downloads the file. */
+function Preview({ preview, href, isPdf = false, title, locale }) {
+  const zh = locale === "zh-TW";
+  const label = isPdf ? (zh ? `在新分頁開啟 PDF：${title}` : `Open the PDF in a new tab: ${title}`) : (zh ? `前往 ${title}` : `Go to ${title}`);
+  const target = lp(href, locale), newTab = isPdf || isExternal(target);
+  return (
+    <a className="preview" href={target} aria-label={label} target={newTab ? "_blank" : undefined} rel={newTab ? "noreferrer" : undefined}>
+      <img src={preview.src} width={preview.width} height={preview.height} alt="" loading="lazy" decoding="async" />
+    </a>
   );
 }
 
@@ -267,8 +279,9 @@ function OpenSource({ content, locale }) {
       <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubCheckedAt}>{githubCheckedAt.slice(0, 10)}</time></p>
       <div className="repo-list">{repos.map((repo) => {
         const stats = githubRepositories[repo.key];
+        const preview = previewOf(repo.key, locale);
         return (
-          <article className="repo-row" key={repo.key} data-repo-key={repo.key}>
+          <article className={`repo-row${preview ? " has-preview" : ""}`} key={repo.key} data-repo-key={repo.key}>
             <h3><Github className="repo-glyph" aria-hidden="true" size={18} /><SmartLink className="repo-name-link" href={repo.href} locale={locale}>{repo.name}<ArrowUpRight aria-hidden="true" size={16} /></SmartLink></h3>
             <div className="repo-main">
               <p className="repo-desc" lang={repo.descLang}>{repo.desc}</p>
@@ -284,6 +297,7 @@ function OpenSource({ content, locale }) {
               </div>
             </div>
             {stats ? <p className="repo-stats"><strong>{formatCount(stats.stars, locale)}</strong> {content.labels.stars} <span aria-hidden="true">·</span> <span className="repo-forks">{formatCount(stats.forks, locale)} {content.labels.forks}</span></p> : null}
+            {preview ? <Preview preview={preview} href={repo.href} title={repo.name} locale={locale} /> : null}
           </article>
         );
       })}</div>
@@ -409,8 +423,10 @@ function PublicationsPage({ content, locale }) {
           <section className="publication-group" id={group.anchor} key={group.title} aria-labelledby={`pub-group-${groupIndex}`}>
             <h2 id={`pub-group-${groupIndex}`}>{group.title}</h2>
             <ol>
-              {group.entries.map((entry) => (
-                <li key={entry.id} data-work={entry.id}>
+              {group.entries.map((entry) => {
+                const preview = recordPreview(entry.links, locale);
+                return (
+                <li key={entry.id} data-work={entry.id} className={preview ? "has-preview" : undefined}>
                   <span className="record-year">{entry.year}</span>
                   <article>
                     {entry.status && <p className="status-label">{entry.status}</p>}
@@ -423,8 +439,10 @@ function PublicationsPage({ content, locale }) {
                       </p>
                     )}
                   </article>
+                  {preview && <Preview preview={preview} href={preview.href} isPdf={preview.isPdf} title={entry.title} locale={locale} />}
                 </li>
-              ))}
+                );
+              })}
             </ol>
           </section>
         ))}

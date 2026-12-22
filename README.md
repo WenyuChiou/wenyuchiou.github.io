@@ -37,6 +37,7 @@ The daily jobs are `refresh-website-github-stats.yml` and `refresh-commit-maps.y
 - Give bilingual fields in the order `[English, Traditional Chinese]`. Add a `summary` to describe the research in the record and its homepage card. Include a `card` to show the work on the homepage. It can provide a shorter `title`, a shorter `summary`, and a few `findings`. Set `"onCard": true` on the links you also want on that card. Its bookmark uses the record's `id`.
 - Each link has a bilingual `label` and an `href`. PDF file links and GitHub links get icons automatically. Use `"kind": "pdf"` for a publisher PDF whose URL has no file extension, or `"kind": "slides"` for a presentation link with a visible label. Keep local PDF files in `assets/`.
 - Add seminars, posters and talks to [conferences.json](data/conferences.json). Start from an existing entry and supply its date, venue, and the materials you have. Use `seminars` for departmental talks and `talks` or `posters` for conference presentations. An optional `summary` pairs English and Chinese text. The homepage sorts all events by date. The research record groups seminars separately. Local PDFs get a download icon.
+- Give each new PDF or tool a preview picture: `node scripts/make-preview.mjs assets/poster.pdf /assets/poster.pdf poster-name` (first page), or `node scripts/make-preview.mjs picture.png repo-name repo-name en` for a tool. The script writes `assets/previews/` and `data/previews.json`.
 - Run `npm run build` and `npm test`, then check the English and Traditional Chinese pages.
 
 ## CV / resume PDFs

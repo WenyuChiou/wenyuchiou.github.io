@@ -365,7 +365,7 @@ export const ZH_TW = {
   publicationsPage: {
     eyebrow: "著作與演講",
     title: "研究紀錄",
-    intro: "點選 PDF 圖示取得論文、海報或簡報。GitHub 圖示連到各研究的程式碼。",
+    intro: "點預覽圖可以直接打開，點 PDF 圖示可以下載檔案。GitHub 圖示連到各研究的程式碼。",
     groups: [
       {
         title: "期刊文章",

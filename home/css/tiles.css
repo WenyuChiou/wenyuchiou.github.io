@@ -67,3 +67,10 @@ details.prh{display:block;margin-top:28px;border-top:1px solid var(--line);paddi
 [data-a5="snake"] .a5s{cursor:pointer}
 @media (max-width:620px){.a5c .rd{font-size:21px}.a5c .rc{font-size:13px}.a5p{top:6px;right:6px}.a5call{font-size:12.5px;padding:4px 8px}}
 @media (prefers-reduced-motion:reduce){.a5c .rn.on,.a5c .wave,.a5c .jet{animation:none}}
+
+/* what each tool looks like: beside the text on the large tile, above it on the small ones */
+.tile .pv{display:block;width:100%;height:auto;border-radius:12px;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);background:#fff}
+.tile.t1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;gap:12px 36px;align-items:start}
+.tile.t1 .pv{grid-column:2;grid-row:1/4}.tile.t1 .sn{align-self:end}
+.tile:not(.t1) .sn{margin-top:auto}
+@media (max-width:720px){.tile.t1{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.tile.t1 .pv{grid-column:1;grid-row:auto;order:1}.tile:not(.t1){flex-basis:100%;max-width:none}}

@@ -137,3 +137,15 @@
 .what,.mine li,.event-summary,.work-credit,.tmn,.prh summary,.cap{text-wrap:pretty}
 .nb{white-space:nowrap}
 @media (max-width:480px){.rcard .chip{font-size:12px;padding-inline:11px}}
+
+/* previews: the first page of a paper, poster or deck beside its record */
+.preview{display:block;align-self:start;overflow:hidden;border:1px solid var(--bd);border-radius:14px;background:#fff;transition:transform .25s var(--e),box-shadow .25s var(--e)}
+.preview img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;object-position:top}
+.preview:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgb(43 52 45/.16)}
+.preview:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.research-record li.has-preview{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:8px 32px}
+.rcard.has-preview .mine{margin-top:28px}
+.rcard .preview img{max-height:560px}
+@media (max-width:1000px){.research-record li.has-preview{grid-template-columns:minmax(0,1fr) 220px;column-gap:20px}}
+@media (max-width:640px){.research-record li.has-preview{grid-template-columns:minmax(0,1fr)}.research-record .preview{margin-top:6px}.rcard .preview img{max-height:340px}}
+@media (prefers-reduced-motion:reduce){.preview{transition:none}.preview:hover{transform:none}}

@@ -81,6 +81,15 @@ for (const [id, pdf] of downloads) {
     errors.push(`${id}: missing or invalid PDF at ${path}`);
   }
 }
+/* Whatever has a public PDF, and every tool we describe, shows a picture of itself (scripts/make-preview.mjs). */
+const previews = JSON.parse(readFileSync("data/previews.json", "utf8"));
+for (const [key, value] of Object.entries(previews)) {
+  for (const picture of value.src ? [value] : [value.en, value.zh]) {
+    if (!picture?.src || !existsSync(picture.src.slice(1)) || !(picture.width > 0 && picture.height > 0)) errors.push(`data/previews.json: ${key} needs an existing picture with its size`);
+  }
+}
+for (const [id, pdf] of downloads) if (!previews[`/assets/${pdf}`]) errors.push(`${id}: no preview picture for ${pdf}`);
+for (const { key } of CONTENT.en.openSource.repos) if (!previews[key]) errors.push(`${key}: no preview picture for this tool`);
 function checkResearchDownloads(file, html, home) {
   for (const [id, pdf] of downloads) {
     const isStudyCard = home && id === "household-spending";
@@ -91,6 +100,7 @@ function checkResearchDownloads(file, html, home) {
     if (start < 0 || !links.some(link => link.includes(`href="/assets/${pdf}"`) && /\sdownload(?:[\s=>])/.test(link))) {
       errors.push(`${file}: ${id} needs a direct download for ${pdf}`);
     }
+    if (!section.includes(`class="preview" href="/assets/${pdf}"`) || !section.includes(`src="${previews[`/assets/${pdf}`]?.src}"`)) errors.push(`${file}: ${id} must show the first page of ${pdf}`);
   }
 }
 const renderedWorkHref = (href, locale) => (href.startsWith("/") && !href.startsWith("/assets/") ? localizedPath(href, locale) : href).replaceAll("&", "&amp;");
