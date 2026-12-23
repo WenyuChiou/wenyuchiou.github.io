@@ -199,6 +199,8 @@ html{scroll-padding-top:96px}
 .gate-line{width:2px;height:26px;background:var(--line2)}
 .gate ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin:0;padding:0;list-style:none}
 .gate li{padding:14px 8px;border-radius:14px;text-align:center;font:600 clamp(15px,1.3vw,18px)/1.2 var(--display)}
+/* phones: the three outcomes stay side by side without cutting a word */
+@media (max-width:480px){.gate{padding:18px}.gate ul{gap:6px}.gate li{padding:14px 0;font-size:clamp(13px,3.9vw,15px);letter-spacing:-.02em}}
 .gate-pass{background:#dfe9d8;color:#24432f}.gate-repair{background:#f4d78f;color:#33290c}.gate-stop{background:#f7e2cd;color:#5b2a14}
 
 /* publications */

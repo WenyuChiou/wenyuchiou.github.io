@@ -261,6 +261,7 @@ a.blk.cc,a.blk.flag{display:flex}
   .cgrid .cc:not(.mail):not(.w12) code{overflow-wrap:anywhere}
   .cgrid .cc[href*="orcid"]:not(.mail):not(.w12){grid-column:1/-1}
   .cc.w12{flex-direction:column;align-items:flex-start}
+  @media (max-width:340px){.cgrid .cc:not(.mail):not(.w12) code{font-size:13px;letter-spacing:-.02em}}
 }
 .valley:not(.wetsky) .rain line{animation:none}
 

@@ -940,6 +940,22 @@ async function auditFullSite() {
         return { headerBottom: header?.bottom, h1Top: h1?.top, h1Bottom: h1?.bottom, nextTop: next?.top, overflow: document.documentElement.scrollWidth - window.innerWidth, viewportHeight: window.innerHeight };
       }, firstFoldSelectors[SEO.routes[route].page]);
       if (fold.h1Top < fold.headerBottom || fold.h1Bottom > fold.viewportHeight) failures.push(`${route}: ${mode} first viewport does not present the page heading clearly (heading ${Math.round(fold.h1Top)}–${Math.round(fold.h1Bottom)}px, header ${Math.round(fold.headerBottom)}px, viewport ${fold.viewportHeight}px)`);
+      const cutWords = await page.evaluate(() => {
+        const cut = new Set();
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode, holder = node.parentElement;
+          if (holder.closest("script,style,noscript,svg,.sr-only") || !holder.checkVisibility()) continue;
+          for (const word of node.textContent.matchAll(/[A-Za-z]{4,}/g)) {
+            const range = document.createRange();
+            range.setStart(node, word.index);
+            range.setEnd(node, word.index + word[0].length);
+            if (new Set([...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.top / 4))).size > 1) cut.add(word[0]);
+          }
+        }
+        return [...cut];
+      });
+      if (viewport.width >= 360 && cutWords.length) failures.push(`${route}: ${mode} cuts words in the middle (${cutWords.join(", ")})`);
       if (fold.nextTop == null || fold.nextTop >= fold.viewportHeight) failures.push(`${route}: ${mode} first viewport does not reveal the next content section (next ${Math.round(fold.nextTop)}px, viewport ${fold.viewportHeight}px)`);
       if (fold.overflow > 1) failures.push(`${route}: ${mode} has ${Math.round(fold.overflow)}px horizontal overflow`);
     }
