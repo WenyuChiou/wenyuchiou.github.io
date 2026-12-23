@@ -70,13 +70,14 @@ function WorkResourceLink({ link, locale, workTitle, primary = false }) {
 }
 
 /* What a record or a tool looks like. A PDF opens in a new tab; the button beside it still downloads the file. */
-function Preview({ preview, href, isPdf = false, title, locale }) {
+/* a tool the daily update has just found has no picture yet: its icon fills the same place */
+function Preview({ preview, icon, href, isPdf = false, title, locale }) {
   const zh = locale === "zh-TW";
   const label = isPdf ? (zh ? `在新分頁開啟 PDF：${title}` : `Open the PDF in a new tab: ${title}`) : (zh ? `前往 ${title}` : `Go to ${title}`);
   const target = lp(href, locale), newTab = isPdf || isExternal(target);
   return (
-    <a className="preview" href={target} aria-label={label} target={newTab ? "_blank" : undefined} rel={newTab ? "noreferrer" : undefined}>
-      <img src={preview.src} width={preview.width} height={preview.height} alt="" loading="lazy" decoding="async" />
+    <a className={preview ? "preview" : "preview is-icon"} href={target} aria-label={label} target={newTab ? "_blank" : undefined} rel={newTab ? "noreferrer" : undefined}>
+      {preview ? <img src={preview.src} width={preview.width} height={preview.height} alt="" loading="lazy" decoding="async" /> : <Ico name={icon} size={96} />}
     </a>
   );
 }
@@ -227,7 +228,7 @@ function OpenSource({ content, locale }) {
         const preview = previewOf(repo.key, locale);
         const start = repo.start && repo.start.href !== repo.href ? repo.start : null;
         return (
-          <article className={`blk repo-row is-${shapes[index]}${index > 2 ? " is-small" : ""}${preview ? " has-preview" : ""} tint-${index ? TINTS[(index - 1) % TINTS.length] : "sun"}`} key={repo.key} id={`tool-${repo.key}`} data-repo-key={repo.key}>
+          <article className={`blk repo-row is-${shapes[index]}${index > 2 ? " is-small" : ""} tint-${index ? TINTS[(index - 1) % TINTS.length] : "sun"}`} key={repo.key} id={`tool-${repo.key}`} data-repo-key={repo.key}>
             <div className="repo-main">
               <h3><span className="repo-glyph"><Ico name={TOOL_ICONS[repo.key] ?? "book"} size={26} /></span>{repo.name}</h3>
               <p className="repo-desc" lang={repo.descLang}>{repo.desc}</p>
@@ -237,7 +238,7 @@ function OpenSource({ content, locale }) {
                 {start ? <SmartLink className="btn" href={start.href} locale={locale}>{start.label}<Arr /></SmartLink> : null}
               </div>
             </div>
-            {preview ? <Preview preview={preview} href={repo.href} title={repo.name} locale={locale} /> : null}
+            <Preview preview={preview} icon={TOOL_ICONS[repo.key] ?? "book"} href={repo.href} title={repo.name} locale={locale} />
           </article>
         );
       })}</div>

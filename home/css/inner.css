@@ -145,6 +145,8 @@ html{scroll-padding-top:96px}
 .repo-stats{display:flex;align-items:baseline;gap:8px;margin-top:14px;color:var(--fg2);font:500 15px var(--mono)}
 .repo-stats strong{color:var(--fg);font:600 34px/1 var(--display);letter-spacing:-.03em}
 .repo-row .btns{margin-top:22px}
+.preview.is-icon{display:grid;place-items:center;aspect-ratio:16/9;background:color-mix(in srgb,var(--fg) 8%,transparent);color:var(--fg)}
+.preview.is-icon svg{width:clamp(40px,24%,96px);height:auto}
 /* the first tool keeps its row; the others are cards with the picture on top */
 @media (min-width:721px){
   .repo-list{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -341,15 +343,16 @@ html{scroll-padding-top:96px}
   .repo-desc{font-size:18px}
   .repo-stats strong{font-size:28px}
   /* after the three main tools: a short card that opens the repository wherever it is tapped */
-  .repo-row.is-small.has-preview{grid-template-columns:minmax(0,1fr) 92px;gap:14px;align-items:center;padding:18px}
-  .is-small.has-preview h3{font-size:20px}
-  .is-small.has-preview :is(.repo-glyph,.btns){display:none}
-  .is-small.has-preview .repo-desc{margin-top:6px;font-size:16px}
-  .is-small.has-preview .repo-stats{margin-top:8px}
-  .is-small.has-preview .repo-stats strong{font-size:18px}
-  .is-small.has-preview .preview{width:92px;height:92px;transform:none}
-  .is-small.has-preview .preview img{width:100%;height:100%;object-fit:cover;object-position:0 0}
-  .is-small.has-preview .preview::after{position:absolute;inset:0;content:""}
+  .repo-row.is-small{grid-template-columns:minmax(0,1fr) 92px;gap:14px;align-items:center;padding:18px}
+  .is-small h3{font-size:20px}
+  .is-small :is(.repo-glyph,.btns){display:none}
+  .is-small .repo-desc{margin-top:6px;font-size:16px}
+  .is-small .repo-stats{margin-top:8px}
+  .is-small .repo-stats strong{font-size:18px}
+  .is-small .preview{width:92px;height:92px;transform:none}
+  .is-small .preview img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+  .is-small .preview.is-icon svg{width:44px}
+  .is-small .preview::after{position:absolute;inset:0;content:""}
   .path-list>li{grid-template-columns:minmax(0,1fr)}
   .about-body{grid-template-columns:minmax(0,1fr) auto;gap:0 16px}
   .about-intro{display:contents}

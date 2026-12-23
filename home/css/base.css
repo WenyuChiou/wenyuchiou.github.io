@@ -96,7 +96,7 @@ html[data-lang=zh] .lead{letter-spacing:0;line-height:1.4;word-break:normal;line
 .hero-stars{display:flex;align-items:center;gap:16px;margin-top:24px;padding-block:14px;border-block:1px solid var(--line2);color:var(--mut);text-decoration:none}
 .hero-stars strong{color:var(--clay);font:600 clamp(32px,3vw,44px)/1 var(--display);letter-spacing:-.03em}
 .hero-stars>span:not(.go){flex:1;min-width:0;font:500 15px/1.4 var(--body);color:var(--ink)}
-.hero-stars code{display:block;font:400 14px var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.hero-stars code{display:block;font:400 14px/1.2 var(--mono);color:var(--mut);overflow-wrap:anywhere}
 .hero-stars .go{font-size:20px;transition:transform .6s var(--ease)}.hero-stars:hover .go{transform:translate(4px,-4px)}
 .hero-photo{margin:0;padding:0;align-self:stretch;min-height:600px}
 .hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 50%}
