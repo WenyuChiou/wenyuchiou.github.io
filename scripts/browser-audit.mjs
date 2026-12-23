@@ -1039,6 +1039,12 @@ async function auditFullSite() {
     const expectedSocialHrefs = ["https://github.com/WenyuChiou", "https://www.linkedin.com/in/wenyu-chiou", "https://scholar.google.com/citations?user=vSQ3zT4AAAAJ&hl=en", "mailto:wec324@lehigh.edu"];
     const socialLinks = await page.$$eval(".hero .links .ib", (links) => links.map((link) => ({ href: link.getAttribute("href"), name: link.textContent.trim(), title: link.title, width: link.getBoundingClientRect().width, height: link.getBoundingClientRect().height })));
     if (socialLinks.length !== expectedSocialHrefs.length || socialLinks.some((link, index) => link.href !== expectedSocialHrefs[index] || !link.name || !link.title || link.width < 44 || link.height < 44)) failures.push(`${route}: Hero social links are incomplete, misordered, unlabeled, or undersized: ${JSON.stringify(socialLinks)}`);
+    /* pointing at one icon must not move the others, or a click on the next one misses */
+    const iconPlaces = () => page.$$eval(".hero .links .ib", (links) => links.map((link) => Math.round(link.getBoundingClientRect().left)).join());
+    const iconsAtRest = await iconPlaces();
+    await page.hover(".hero .links .ib:nth-child(3)");
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    if (await iconPlaces() !== iconsAtRest) failures.push(`${route}: pointing at a social icon moves the icons beside it`);
     await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
     const mobileActions = await page.$$eval(".hero-actions a", (links) => links.map((link) => {
       const { width, height, top, bottom } = link.getBoundingClientRect();
