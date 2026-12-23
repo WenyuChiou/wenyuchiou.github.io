@@ -145,6 +145,23 @@ html{scroll-padding-top:96px}
 .repo-stats{display:flex;align-items:baseline;gap:8px;margin-top:14px;color:var(--fg2);font:500 15px var(--mono)}
 .repo-stats strong{color:var(--fg);font:600 40px/1 var(--display);letter-spacing:-.03em}
 .repo-row .btns{margin-top:22px}
+/* the first tool keeps its row; the others are cards with the picture on top */
+@media (min-width:721px){
+  .repo-list{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .repo-row{grid-column:1/-1}
+  .repo-row:is(.is-half,.is-third){display:flex;flex-direction:column;align-items:stretch;gap:20px;grid-column:span 3;padding:22px}
+  .repo-row:is(.is-half,.is-third) .preview{order:-1;align-self:stretch;aspect-ratio:16/9}
+  .repo-row:is(.is-half,.is-third) .preview img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+  .repo-row:is(.is-half,.is-third) .repo-main{display:flex;flex:1;flex-direction:column}
+  .repo-row:is(.is-half,.is-third) h3{font-size:clamp(21px,1.9vw,25px)}
+  .repo-row:is(.is-half,.is-third) .btns{margin-top:auto;padding-top:20px}
+}
+@media (min-width:1001px){.repo-row.is-third{grid-column:span 2}.repo-row.is-third .repo-desc{font-size:18px}}
+/* two to a row on tablets: a tool left alone at the end takes the whole row */
+@media (min-width:721px) and (max-width:1000px){
+  .repo-row:last-child:nth-child(even){display:grid;grid-column:1/-1;gap:24px 40px;align-items:center;padding:32px 36px}
+  .repo-row:last-child:nth-child(even) .preview{order:0;align-self:center}
+}
 
 /* research: one card per step */
 .step-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
@@ -321,6 +338,16 @@ html{scroll-padding-top:96px}
   .rcard,.repo-row,.record{gap:22px}
   .repo-row,.record,.two-column{grid-template-columns:minmax(0,1fr)}
   .repo-desc{font-size:18px}
+  /* after the three main tools: a short card that opens the repository wherever it is tapped */
+  .repo-row.is-small.has-preview{grid-template-columns:minmax(0,1fr) 92px;gap:14px;align-items:center;padding:18px}
+  .is-small.has-preview h3{font-size:20px}
+  .is-small.has-preview :is(.repo-glyph,.btns){display:none}
+  .is-small.has-preview .repo-desc{margin-top:6px;font-size:16px}
+  .is-small.has-preview .repo-stats{margin-top:8px}
+  .is-small.has-preview .repo-stats strong{font-size:22px}
+  .is-small.has-preview .preview{width:92px;height:92px;transform:none}
+  .is-small.has-preview .preview img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+  .is-small.has-preview .preview::after{position:absolute;inset:0;content:""}
   .path-list>li{grid-template-columns:minmax(0,1fr)}
   .about-body{grid-template-columns:minmax(0,1fr) auto;gap:0 16px}
   .about-intro{display:contents}

@@ -248,3 +248,21 @@ test('the research page shows the field visit photos, and no published photo car
     assert.ok(!bytes.includes('EXIF') && !bytes.includes('Exif\0\0'), `${name}: remove the camera and location data`);
   }
 });
+
+test('the tool cards fill every row for any number of tools, and only the later ones shrink on phones', () => {
+  const source = readFileSync('app.jsx', 'utf8').match(/function toolShapes\(count\) \{[\s\S]*?\n\}/)[0];
+  const toolShapes = new Function(`${source}; return toolShapes;`)();
+  const width = { wide: 6, half: 3, third: 2 };
+  for (let count = 0; count <= 24; count += 1) {
+    const shapes = toolShapes(count);
+    assert.equal(shapes.length, count);
+    let used = 0;
+    for (const shape of shapes) { used += width[shape]; assert.ok(used <= 6, `${count} tools: a card does not fit its row`); if (used === 6) used = 0; }
+    assert.equal(used, 0, `${count} tools: the last row has a gap`);
+  }
+  for (const page of ['work/index.html', 'zh/work/index.html']) {
+    const rows = [...readFileSync(page, 'utf8').matchAll(/<article class="blk repo-row ([^"]*)"/g)].map(match => match[1].split(' '));
+    assert.deepEqual(rows.map(names => names[0]), toolShapes(rows.length).map(shape => `is-${shape}`));
+    assert.deepEqual(rows.map(names => names.includes('is-small')), rows.map((_, index) => index > 2));
+  }
+});

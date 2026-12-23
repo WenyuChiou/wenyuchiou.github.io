@@ -205,21 +205,29 @@ function listedTools(content) {
   return [...written, ...discovered].toSorted((left, right) => starsOf(right) - starsOf(left));
 }
 
+/* card widths for any number of tools: one wide, two halves, then rows of three; a remainder becomes halves, so no row has a gap */
+function toolShapes(count) {
+  if (count < 3) return Array(count).fill("wide");
+  const rest = count - 3, halves = rest === 1 ? 0 : [0, 4, 2][rest % 3];
+  return ["wide", "half", "half", ...(rest === 1 ? ["wide"] : [...Array(rest - halves).fill("third"), ...Array(halves).fill("half")])];
+}
+
 const GUIDE_ICONS = { research: "human", observatory: "gate", tools: "robot", documents: "paper", contact: "mail", publications: "book" };
 const TOOL_ICONS = { "awesome-agentic-ai-zh": "map", "agent-board": "board", "agent-collab-skills": "robot", "codex-delegate": "robot", "zotero-skills": "paper" };
 
 function OpenSource({ content, locale }) {
   const O = content.openSource;
+  const tools = listedTools(content), shapes = toolShapes(tools.length);
   return (
     <section id="open-source" className="section open-source" aria-labelledby="oss-title"><div className="wrap">
       <SectionHead eyebrow={`02 · ${O.eyebrow}`} title={O.title} id="oss-title" />
       <p className="data-note stats-date">{O.statsAsOf} <time dateTime={githubCheckedAt}>{githubCheckedAt.slice(0, 10)}</time></p>
-      <div className="repo-list">{listedTools(content).map((repo, index) => {
+      <div className="repo-list">{tools.map((repo, index) => {
         const stats = githubRepositories[repo.key];
         const preview = previewOf(repo.key, locale);
         const start = repo.start && repo.start.href !== repo.href ? repo.start : null;
         return (
-          <article className={`blk repo-row tint-${index ? TINTS[(index - 1) % TINTS.length] : "sun"}`} key={repo.key} id={`tool-${repo.key}`} data-repo-key={repo.key}>
+          <article className={`blk repo-row is-${shapes[index]}${index > 2 ? " is-small" : ""}${preview ? " has-preview" : ""} tint-${index ? TINTS[(index - 1) % TINTS.length] : "sun"}`} key={repo.key} id={`tool-${repo.key}`} data-repo-key={repo.key}>
             <div className="repo-main">
               <h3><span className="repo-glyph"><Ico name={TOOL_ICONS[repo.key] ?? "book"} size={26} /></span>{repo.name}</h3>
               <p className="repo-desc" lang={repo.descLang}>{repo.desc}</p>
