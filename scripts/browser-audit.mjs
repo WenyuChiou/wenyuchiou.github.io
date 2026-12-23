@@ -1007,7 +1007,7 @@ async function auditFullSite() {
   if (repoRows.previews < PREVIEWED_REPOS || repoRows.glyphs !== repoRows.rows) failures.push(`/work/: every listed tool should show its glyph icon and its preview picture (${JSON.stringify(repoRows)}, expected ${PREVIEWED_REPOS} previews)`);
   /* on a phone the later tools are short cards: a tap anywhere on one opens its repository */
   const missed = await workRepoPage.evaluate(() => [...document.querySelectorAll(".repo-row.is-small.has-preview")].filter((card) => {
-    card.scrollIntoView({ block: "center" });
+    card.scrollIntoView({ block: "center", behavior: "instant" });
     const { left, top, width, height } = card.getBoundingClientRect();
     return [[0.08, 0.2], [0.4, 0.5], [0.6, 0.85], [0.9, 0.5]].some(([x, y]) => document.elementFromPoint(left + width * x, top + height * y)?.closest("a")?.href !== card.querySelector(".btn.pri").href);
   }).map((card) => card.dataset.repoKey));
@@ -1023,7 +1023,9 @@ async function auditFullSite() {
         link.scrollIntoView({ block: "center" });
         if (!picture.complete) await new Promise((resolve) => { picture.onload = picture.onerror = resolve; setTimeout(resolve, 5000); });
         const box = picture.getBoundingClientRect();
-        if (!picture.naturalWidth || box.width < 200 || box.height < 90 || !link.getAttribute("aria-label")) broken.push(picture.getAttribute("src"));
+        /* the short tool cards carry a square thumbnail; every other preview is wide enough to read */
+        const [wide, high] = link.closest(".is-small") ? [80, 80] : [200, 90];
+        if (!picture.naturalWidth || box.width < wide || box.height < high || !link.getAttribute("aria-label")) broken.push(picture.getAttribute("src"));
       }
       return { count: links.length, broken };
     });
