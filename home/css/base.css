@@ -259,7 +259,7 @@ a.blk.cc,a.blk.flag{display:flex}
   .cgrid .cc:not(.mail):not(.w12){grid-column:span 6;min-height:140px;padding:18px}
   .cgrid .cc:not(.mail):not(.w12) b{font-size:20px}
   .cgrid .cc:not(.mail):not(.w12) code{overflow-wrap:anywhere}
-  .cgrid .cc[href*="threads"]:not(.mail):not(.w12){grid-column:1/-1}
+  .cgrid .cc[href*="orcid"]:not(.mail):not(.w12){grid-column:1/-1}
   .cc.w12{flex-direction:column;align-items:flex-start}
 }
 .valley:not(.wetsky) .rain line{animation:none}

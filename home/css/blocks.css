@@ -104,7 +104,7 @@
 /* experience timeline */
 .tl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px 0;align-items:center;margin:4px 0 28px}
 .tax{grid-column:2;position:relative;height:28px}
-.tax i{position:absolute;left:var(--a);top:0;transform:translateX(-50%);font:500 14px var(--mono);font-style:normal;color:var(--fg2)}
+.tax i{position:absolute;left:var(--a);top:0;white-space:nowrap;transform:translateX(-50%);font:500 14px var(--mono);font-style:normal;color:var(--fg2)}
 .tax i:after{content:"";position:absolute;left:50%;top:26px;height:128px;border-left:1px dashed var(--bd)}
 .tax i.now{color:var(--fg);font-weight:600}.tax i.now:after{border-left:2px solid var(--fg)}
 .tlb{font:500 14px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
