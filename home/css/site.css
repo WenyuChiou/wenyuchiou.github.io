@@ -3,7 +3,7 @@
 .skip:focus{transform:none}
 .nav #lang{display:grid;place-items:center;color:var(--ink);text-decoration:none}
 footer nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:16px}
-footer nav a{font:500 13px var(--body);color:var(--mut);text-decoration:none;padding:6px 0}
+footer nav a{font:500 14px var(--body);color:var(--mut);text-decoration:none;padding:6px 0}
 footer nav a:hover{color:var(--ink)}
 footer p{margin:0}
 
@@ -11,8 +11,8 @@ footer p{margin:0}
    homepage script never runs; without JavaScript it is never there. Without it every tab panel and timeline stop is laid out in full, the controls that need the script are hidden, and the two commit maps are pictures. */
 html:not(.scripted) .tabs[data-tabs],html:not(.scripted) .cvh,html:not(.scripted) .knobs,html:not(.scripted) .legend,html:not(.scripted) .ring,html:not(.scripted) .jo,html:not(.scripted) .tl,html:not(.scripted) .a5s{display:none}
 html:not(.scripted) .cap{min-height:0}
-.cap .so{display:block;margin-bottom:5px;font:500 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}
-h3.so{margin:0 0 18px;font:500 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+.cap .so{display:block;margin-bottom:5px;font:500 14px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pine)}
+h3.so{margin:0 0 18px;font:500 14px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
 html[data-lang=zh] .so{letter-spacing:.04em}
 html:not(.scripted) .cv [data-panel]+[data-panel]{margin-top:30px;padding-top:28px;border-top:1px solid var(--bd)}
 html:not(.scripted) .td{display:grid;gap:26px;min-height:0;padding-top:0;border-top:0}

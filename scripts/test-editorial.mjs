@@ -266,3 +266,12 @@ test('the tool cards fill every row for any number of tools, and only the later 
     assert.deepEqual(rows.map(names => names.includes('is-small')), rows.map((_, index) => index > 2));
   }
 });
+
+test('no text is set smaller than 13 pixels', () => {
+  const styles = ['home/css', 'features/provenance', 'features/editorial'].flatMap(folder => readdirSync(folder).filter(name => name.endsWith('.css')).map(name => `${folder}/${name}`));
+  for (const file of styles) {
+    const css = readFileSync(file, 'utf8');
+    const sizes = [...css.matchAll(/(?:font-size:\s*|font:\s*(?:[a-z]+ )?\d{3} )(\d*\.?\d+)(px|rem)/g)].map(([rule, size, unit]) => ({ rule, pixels: Number(size) * (unit === 'rem' ? 16 : 1) }));
+    assert.deepEqual(sizes.filter(({ pixels }) => pixels > 0 && pixels < 13).map(({ rule }) => rule), [], `${file} has text that is too small to read`);
+  }
+});
