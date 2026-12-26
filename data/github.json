@@ -1,19 +1,19 @@
 {
-  "checkedAt": "2026-12-25T09:22:14.983Z",
+  "checkedAt": "2026-12-26T09:21:16.809Z",
   "owner": "WenyuChiou",
   "repositories": {
     "awesome-agentic-ai-zh": {
-      "stars": 9346,
-      "forks": 1152,
+      "stars": 9356,
+      "forks": 1153,
       "url": "https://github.com/WenyuChiou/awesome-agentic-ai-zh"
     },
     "ai-research-skills": {
-      "stars": 767,
+      "stars": 768,
       "forks": 56,
       "url": "https://github.com/WenyuChiou/ai-research-skills"
     },
     "academic-writing-skills": {
-      "stars": 850,
+      "stars": 855,
       "forks": 64,
       "url": "https://github.com/WenyuChiou/academic-writing-skills"
     },
@@ -39,19 +39,19 @@
     },
     "agent-collab-skills": {
       "stars": 39,
-      "forks": 9,
+      "forks": 8,
       "url": "https://github.com/WenyuChiou/agent-collab-skills"
     }
   },
   "contributions": {
     "stars": {
-      "BuilderIO/agent-native": 7891,
-      "langchain-ai/openwiki": 18467,
-      "morluto/rea": 510291,
+      "BuilderIO/agent-native": 7893,
+      "langchain-ai/openwiki": 18468,
+      "morluto/rea": 511136,
       "Nanako0129/coralline": 560,
-      "NVIDIA/skills": 4612,
-      "punkpeye/awesome-mcp-servers": 99572,
-      "ZhuLinsen/daily_stock_analysis": 78733
+      "NVIDIA/skills": 4624,
+      "punkpeye/awesome-mcp-servers": 99596,
+      "ZhuLinsen/daily_stock_analysis": 78768
     },
     "items": [
       {
