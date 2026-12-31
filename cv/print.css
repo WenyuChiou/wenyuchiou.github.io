@@ -542,3 +542,6 @@ html[lang="zh-Hant-TW"] .resume2 .skill-line,
 html[lang="zh-Hant-TW"] .resume2 .publine { font-size: 8.15pt; line-height: 1.16; }
 html[lang="zh-Hant-TW"] .cv2 { font-size: 8.9pt; line-height: 1.36; }
 html[lang="zh-Hant-TW"] .cv2 .card-body { font-size: 7.8pt; }
+
+/* Methods & Tools: each line sits right under its label, so the English CV stays on three pages. */
+.cv2 .two-col .detail { margin: 0 0 2pt; }

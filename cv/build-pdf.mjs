@@ -3,6 +3,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { withoutQuotedTitles } from "../scripts/quoted-titles.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outArg = process.argv.find((arg) => arg.startsWith("--out-dir="));
@@ -44,7 +45,7 @@ for (const doc of docs) {
   const html = fs.readFileSync(doc.src, "utf8");
   for (const pattern of banned) {
     pattern.lastIndex = 0;
-    const match = pattern.exec(html);
+    const match = pattern.exec(withoutQuotedTitles(html));
     if (match) throw new Error(`${doc.name}: banned copy ${JSON.stringify(match[0])}`);
   }
   if (doc.locale === "en" && cjk.test(html)) throw new Error(`${doc.name}: CJK text found on English surface`);

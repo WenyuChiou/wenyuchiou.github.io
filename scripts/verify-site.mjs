@@ -25,7 +25,7 @@ function checkCvChoices(file, section, markup, locale) {
     errors.push(`${file}: ${section} must offer the academic and industry PDFs in the page language`);
   }
 }
-// These two papers also appear in the downloadable academic CV in both languages.
+// These papers also appear in the downloadable academic CV in both languages.
 for (const file of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
   const cv = readFileSync(file, "utf8");
   const entries = [...cv.matchAll(/<span class="pubnum">\[\d+\]<\/span>(.*?)<em>([^<]+)<\/em>/gs)]
@@ -33,9 +33,10 @@ for (const file of ["cv/academic.html", "cv/academic.zh-TW.html"]) {
       citation: byline.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&").replace(/\s*\(\d{4}\)\.\s*$/, "").trim(),
       title: title.replace(/\.$/, ""),
     }));
-  for (const id of ["flood-survey-pathways", "household-spending"]) {
+  for (const id of ["flood-survey-pathways", "symptom-fluctuations", "household-spending"]) {
     const work = researchWorks.find((record) => record.id === id);
-    if (!work || !entries.some((entry) => entry.title === work.title && entry.citation === work.citation)) {
+    const authors = work?.citation.replace(/\s*\(\d{4}\)\..*$/, "");
+    if (!work || !entries.some((entry) => entry.title === work.title && entry.citation === authors)) {
       errors.push(`${file}: publication title and author order must match the site record for ${id}`);
     }
   }
