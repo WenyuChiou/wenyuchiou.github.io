@@ -50,6 +50,10 @@ for (const [file, counts] of [
   if (counts.some((label) => !resume.includes(`<strong>${label}</strong>`))) {
     errors.push(`${file}: distinguish households analyzed from survey responses received`);
   }
+  const preprint = researchWorks.find(({ id }) => id === "symptom-fluctuations");
+  if (!resume.includes(preprint.title) || !preprint.links.some(({ href }) => href.startsWith("https://doi.org/") && resume.includes(`href="${href}"`))) {
+    errors.push(`${file}: missing the PsyArXiv preprint or its DOI`);
+  }
 }
 if (new Set(workIds).size !== workIds.length || workIds.some((id) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) {
   errors.push("work and conference IDs must be unique and use lowercase letters, digits, and hyphens");
