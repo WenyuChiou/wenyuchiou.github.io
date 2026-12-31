@@ -10,6 +10,11 @@ const sourceFiles = ["features/provenance/copy.js", "features/provenance/workben
 const routeFiles = Object.keys(SEO.routes).map((route) => route === "/" ? "index.html" : `${route.slice(1)}index.html`);
 const files = [...sourceFiles, ...routeFiles];
 const publicInfrastructureHosts = ["wenyu-portfolio-navigator.wenyuchiou12.workers.dev"];
+// A paper's own title and the address of its code are quoted as they are; the site's own wording is still checked.
+const quoted = [
+  "Evaluating How Well Large Language Models Reproduce Within-Person Symptom Fluctuations in a Longitudinal Survey",
+  "https://github.com/WenyuChiou/typ-longitudinal-llm-reproduction",
+];
 const banned = [
   { name: "human-comparison-reproduce", pattern: /\breproduc(?:e|es|ed|ing|tion)\b/giu },
   { name: "human-substitute", pattern: /stand in for real people|human[- ]equivalent|validated human substitute/giu },
@@ -32,7 +37,7 @@ for (const file of files) {
     failures.push(`${file}: missing`);
     continue;
   }
-  const text = readFileSync(file, "utf8");
+  const text = quoted.reduce((value, words) => value.replaceAll(words, ""), readFileSync(file, "utf8"));
   for (const rule of banned) {
     if (file === "template.html" && rule.name === "placeholder") continue;
     const checkedText = rule.name === "private-email"

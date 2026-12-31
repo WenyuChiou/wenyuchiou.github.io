@@ -122,26 +122,28 @@ function workCard(record) {
     "</article>",
   ].filter(Boolean).join("\n");
 }
-const cardsOf = (groups) => researchWorks.filter((record) => record.card && groups.includes(record.category));
-const workCards = (groups) => cardsOf(groups).map(workCard).join("\n");
+/* journal articles and manuscripts are under Papers, the rest under Side Projects, unless the card names its tab */
+const tabOf = ({ card, category }) => card.tab ?? (["journals", "manuscripts"].includes(category) ? "papers" : "side");
+const cardsOf = (tab) => researchWorks.filter((record) => record.card && tabOf(record) === tab);
+const workCards = (tab) => cardsOf(tab).map(workCard).join("\n");
 const count = (value) => `<span class="ct" aria-hidden="true">${value}</span>`;
 const research = () => `<section id="research"><div class="wrap">
 <p class="eb">01 · ${t("Research", "研究")}</p>
 <div class="sec-h"><h2>${t(`How do people ${em("decide")}, and what do those decisions ${em("change")}?`, `人們怎麼${em("做決定")}？這些決定又${em("改變")}了什麼？`)}</h2></div>
 <div class="folder">
 ${tabs("rs", [
-  ["papers", `${icon("paper", 18)}${t("Papers", "論文")}${count(cardsOf(["journals", "manuscripts"]).length)}`],
+  ["papers", `${icon("paper", 18)}${t("Papers", "論文")}${count(cardsOf("papers").length)}`],
   ["conferences", `${icon("board", 18)}${t("Presentations", "演講與發表")}${count(events.length)}`],
-  ["side", `${icon("book", 18)}${t("Side Projects", "其他專案")}${count(cardsOf(["preprints", "projects"]).length)}`],
+  ["side", `${icon("book", 18)}${t("Side Projects", "其他專案")}${count(cardsOf("side").length)}`],
 ], zhPage ? "研究成果" : "Research work", " idx")}
 <div data-panel="rs:papers" class="leaf on">
-${workCards(["journals", "manuscripts"])}
+${workCards("papers")}
 </div>
 <div id="research-conferences" class="leaf pad" data-panel="rs:conferences">
 ${conferenceTimeline}
 </div>
 <div id="side-projects" class="leaf" data-panel="rs:side">
-${workCards(["preprints", "projects"])}
+${workCards("side")}
 </div>
 </div>
 </div></section>`;

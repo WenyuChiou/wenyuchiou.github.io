@@ -69,6 +69,36 @@
     ]
   },
   {
+    "id": "symptom-fluctuations",
+    "category": "preprints",
+    "year": "2026",
+    "status": ["Preprint", "預印本"],
+    "title": "Evaluating How Well Large Language Models Reproduce Within-Person Symptom Fluctuations in a Longitudinal Survey",
+    "summary": [
+      "We gave two language models the background and life events of 1,253 young people in Taiwan and had them answer 16 symptom questions as each person. We then compared those answers with what the same people had reported in 2005, 2007, and 2009.",
+      "我們把 1,253 位台灣年輕人的背景和生活事件交給兩個語言模型，請模型代替每個人回答 16 題症狀問題，再和他們本人在 2005、2007、2009 年的回答比對。"
+    ],
+    "citation": "Chiou, W., & Chiou, H. (2026). PsyArXiv.",
+    "links": [
+      { "label": ["Paper PDF on PsyArXiv", "PsyArXiv 論文 PDF"], "href": "https://www.psyarxiv.org/preprint/tw682/v1.pdf", "onCard": true },
+      { "label": ["Symptom study analysis code on GitHub", "在 GitHub 查看症狀研究的分析程式碼"], "href": "https://github.com/WenyuChiou/typ-longitudinal-llm-reproduction", "onCard": true },
+      { "label": ["PsyArXiv preprint", "PsyArXiv 預印本"], "href": "https://doi.org/10.31234/tw682", "onCard": true }
+    ],
+    "card": {
+      "tab": "papers",
+      "badge": ["Preprint · PsyArXiv, 2026", "預印本 · PsyArXiv，2026"],
+      "title": ["Can LLMs tell when a person feels worse than usual?", "症狀比平常更嚴重時，語言模型看得出來嗎？"],
+      "summary": [
+        "Two models answered symptom questions as young people in Taiwan. We compared the answers with what each person had reported over three surveys.",
+        "兩個模型代替台灣年輕人回答症狀問題，我們再和每個人在三次調查中的回答比對。"
+      ],
+      "findings": [
+        ["Both models got the overall share of worse-than-usual scores about right, but missed more than half of the times people reported them.", "兩個模型算出的「比平常嚴重」比例，整體和調查差不多；但本人回報比平常嚴重的時候，模型漏掉了一半以上。"],
+        ["Telling the models about earlier life events did not clearly improve their answers.", "再告訴模型更早的生活事件，回答也沒有明顯變準。"]
+      ]
+    }
+  },
+  {
     "id": "household-spending",
     "category": "preprints",
     "year": "2026",

@@ -673,6 +673,11 @@ const auditHomepage = async (route, width) => {
   } else {
     const visible = () => page.$eval(householdCard, (card) => card.getClientRects().length > 0);
     if (await visible()) failures.push(label + ": household spending is visible under Papers");
+    const preprintLinks = await page.$$eval("#symptom-fluctuations a", (links) =>
+      links.filter((link) => link.getClientRects().length > 0).map((link) => link.href));
+    for (const href of ["https://www.psyarxiv.org/preprint/tw682/v1.pdf", "https://github.com/WenyuChiou/typ-longitudinal-llm-reproduction", "https://doi.org/10.31234/tw682"]) {
+      if (!preprintLinks.includes(href)) failures.push(label + ": the PsyArXiv card under Papers must show " + href);
+    }
     const paperCode = await page.$$eval("#wrr-llm-flood .resource-icon, #flood-abm .resource-icon", (links) =>
       links.filter((link) => link.hostname === "github.com").map((link) => link.pathname).sort());
     if (paperCode.join(",") !== "/WenyuChiou/FLOODABM,/ethanyang28/LLM_ABM_Flood") {

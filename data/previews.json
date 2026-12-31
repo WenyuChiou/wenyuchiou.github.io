@@ -135,5 +135,10 @@
     "src": "/assets/previews/wrr-2026.webp",
     "width": 800,
     "height": 1050
+  },
+  "https://www.psyarxiv.org/preprint/tw682/v1.pdf": {
+    "src": "/assets/previews/symptom-fluctuations.webp",
+    "width": 800,
+    "height": 1036
   }
 }
